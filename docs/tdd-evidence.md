@@ -2,3 +2,5 @@
 
 | Card | Test | Red (commit) | Green (commit) | Refactor (commit) | Author |
 |------|------|--------------|----------------|-------------------|--------|
+| PET-26 | `PlacementStateTransitionTests` | `5abd93b` | `b36b056` | `2a7f53b` | Ayşegül YILDIZ |
+| PET-23 / PET-24 | `PlacementFinalizationServiceTests` | `57822ee` | `a7dd94c` | Planned after repository integration | Ayşegül YILDIZ |
