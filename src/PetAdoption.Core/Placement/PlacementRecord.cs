@@ -29,20 +29,16 @@ public sealed class PlacementRecord
 
     public void Confirm(DateTimeOffset confirmedAt)
     {
-        EnsureTransitionTo(PlacementStatus.Confirmed);
-
-        Status = PlacementStatus.Confirmed;
+        TransitionTo(PlacementStatus.Confirmed);
         ConfirmedAt = confirmedAt;
     }
 
     public void Cancel()
     {
-        EnsureTransitionTo(PlacementStatus.Cancelled);
-
-        Status = PlacementStatus.Cancelled;
+        TransitionTo(PlacementStatus.Cancelled);
     }
 
-    private void EnsureTransitionTo(PlacementStatus requestedStatus)
+    private void TransitionTo(PlacementStatus requestedStatus)
     {
         if (Status != PlacementStatus.Pending)
         {
@@ -50,5 +46,7 @@ public sealed class PlacementRecord
                 Status,
                 requestedStatus);
         }
+
+        Status = requestedStatus;
     }
 }
