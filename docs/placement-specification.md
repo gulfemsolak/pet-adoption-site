@@ -34,3 +34,11 @@
   review gate. Those rules are supplied through the eligibility policy.
 - Person 4 owns placement states, finalization, uniqueness, and concurrent
   placement integrity.
+
+## Current persistence limitation
+
+`InMemoryPlacementRepository` enforces atomic uniqueness inside one running
+application process and supports the concurrency test. It is not durable. When
+the team adds the database adapter, that adapter must enforce a unique
+constraint on confirmed placement by animal; an application-level
+check-then-insert is not sufficient across multiple processes.
