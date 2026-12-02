@@ -1,3 +1,5 @@
+[![CI](https://github.com/gulfemsolak/pet-adoption-site/actions/workflows/ci.yml/badge.svg)](https://github.com/gulfemsolak/pet-adoption-site/actions/workflows/ci.yml)
+
 # Online Pet Adoption Site
 
 A web application for an animal shelter (simulated client) that connects the
@@ -41,6 +43,30 @@ With the API running, check it is up:
 curl http://localhost:5195/health
 # {"status":"ok"}
 ```
+
+## Getting started for team members
+
+1. Install the .NET SDK version listed in `global.json` (currently 10.0.404; any
+   later 10.0.x feature band also works). Check with `dotnet --version`.
+2. Clone the repository:
+   ```bash
+   git clone https://github.com/gulfemsolak/pet-adoption-site.git
+   cd pet-adoption-site
+   ```
+3. Build and test, both must pass:
+   ```bash
+   dotnet build
+   dotnet test
+   ```
+4. Create a branch for your card from an up-to-date `main`:
+   ```bash
+   git switch main && git pull
+   git switch -c PET-<card>-short-description
+   ```
+5. Commit using `PET-<card>: message`, push your branch and open a pull request.
+   Fill in every field of the PR template.
+6. Ask the next person in the team's review order to review and approve the PR.
+   It can be merged once it has one approval and the `build-test` check is green.
 
 ## Workflow
 
