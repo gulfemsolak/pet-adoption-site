@@ -15,7 +15,7 @@ university Software Engineering team project, built by a team of 5 using Kanban.
 │   └── PetAdoption.Api/            # ASP.NET Core Web API (references Core)
 ├── tests/
 │   └── PetAdoption.Tests/          # xUnit tests (references Core)
-├── docs/                           # SRS, change log, defect log, TDD evidence, AI usage log
+├── docs/                           # SRS, Kanban config, change/defect/TDD/AI logs
 └── .github/
     ├── workflows/ci.yml            # Build and test on push to main and on pull requests
     └── pull_request_template.md
