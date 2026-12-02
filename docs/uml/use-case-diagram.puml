@@ -1,0 +1,42 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Applicant" as Applicant
+actor "Staff" as Staff
+actor "Admin" as Admin
+
+rectangle "Online Pet Adoption System" {
+  usecase "Browse Available Animals" as UC1
+  usecase "View Animal Details" as UC2
+  usecase "Submit Adoption Application" as UC3
+  usecase "Track Application Status" as UC4
+  usecase "Withdraw Application" as UC5
+
+  usecase "Review Adoption Applications" as UC6
+  usecase "Approve or Reject Application" as UC7
+  usecase "Record Placement Status" as UC8
+  usecase "View Application History" as UC9
+
+  usecase "Manage Animal Records" as UC10
+  usecase "Manage Staff & Roles" as UC11
+}
+
+Applicant --> UC1
+Applicant --> UC2
+Applicant --> UC3
+Applicant --> UC4
+Applicant --> UC5
+
+Staff --> UC1
+Staff --> UC2
+Staff --> UC6
+Staff --> UC7
+Staff --> UC8
+Staff --> UC9
+
+Admin --> UC10
+Admin --> UC11
+Admin --> UC6
+Admin --> UC9
+@enduml
