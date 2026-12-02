@@ -1,0 +1,12 @@
+---
+description: Never add Cursor as git commit or PR co-author
+alwaysApply: true
+---
+
+# Git commit attribution
+
+- Commits and pull requests must be authored only by the human teammate (`aysegulyildizz` / Ayşegül).
+- Never add `Co-authored-by: Cursor <cursoragent@cursor.com>` or any Cursor/agent trailer.
+- If the environment injects a Cursor co-author trailer, remove it before push (amend only the unpushed local commit you just created).
+- Do not list Cursor as a GitHub contributor, co-author, or PR participant.
+- AI assistance for the course is recorded only in `docs/ai-usage-log.md`, not in git authorship.
