@@ -1,0 +1,70 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+enum UserRole {
+  APPLICANT
+  STAFF
+  ADMIN
+}
+
+enum AnimalStatus {
+  AVAILABLE
+  ON_HOLD
+  ADOPTED
+  WITHDRAWN
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+enum PlacementStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+class User {
+  +id: string
+  +name: string
+  +role: UserRole
+}
+
+class Animal {
+  +id: string
+  +name: string
+  +species: string
+  +age: int
+  +status: AnimalStatus
+}
+
+class AdoptionApplication {
+  +id: string
+  +status: ApplicationStatus
+  +createdAt: datetime
+}
+
+class DecisionRecord {
+  +id: string
+  +decision: string
+  +reason: string
+  +decidedAt: datetime
+}
+
+class Placement {
+  +id: string
+  +status: PlacementStatus
+  +placedAt: datetime
+}
+
+User "1" --> "0..*" AdoptionApplication : submits >
+Animal "1" --> "0..*" AdoptionApplication : receives >
+AdoptionApplication "1" --> "0..*" DecisionRecord : has >
+User "1" --> "0..*" DecisionRecord : records >
+AdoptionApplication "0..1" --> "0..1" Placement : leads to >
+Animal "1" --> "0..1" Placement : finalized in >
+@enduml
