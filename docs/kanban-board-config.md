@@ -27,8 +27,15 @@ On 2026-12-02 the board UI reported:
 
 ## Instructor access
 
-Instructor read access to the Jira project/board is required by PET-22.  
-Status: confirm the instructor account is present under Project settings → People (Viewer or higher). Update this line with the instructor identity once added.
+Instructor read access to the Jira project/board is required by PET-22.
+
+Checked on 2026-12-02 via project roles:
+
+- Administrators: aysegul yildiz, Gülfem Solak
+- Members: ayşe yılmaz, Helin Harman, said karahasanoğlu
+- Viewer: empty
+
+Status: **instructor not yet added**. Add the instructor under Project settings → People with at least Viewer access, then update this section with their account name.
 
 ## Related cards
 
