@@ -1,3 +1,5 @@
+[![CI](https://github.com/gulfemsolak/pet-adoption-site/actions/workflows/ci.yml/badge.svg)](https://github.com/gulfemsolak/pet-adoption-site/actions/workflows/ci.yml)
+
 # Online Pet Adoption Site
 
 A web application for an animal shelter (simulated client) that connects the
