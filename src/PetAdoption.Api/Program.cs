@@ -1,8 +1,10 @@
 using PetAdoption.Api.Placement;
+using PetAdoption.Core.Applications;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
+builder.Services.AddSingleton<InMemoryApplicationStore>();
 builder.Services.AddPlacementApi();
 
 var app = builder.Build();

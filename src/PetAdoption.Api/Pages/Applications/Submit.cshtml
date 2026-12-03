@@ -1,0 +1,45 @@
+@page
+@model PetAdoption.Api.Pages.Applications.SubmitModel
+@{
+    ViewData["Title"] = "Adoption application";
+}
+
+<h1>Adoption application</h1>
+
+@if (Model.ApplicationReference is { } reference)
+{
+    <div class="flash ok" role="status">
+        Your application was submitted. Reference number <strong>@reference</strong>
+    </div>
+}
+
+<form method="post" class="panel" novalidate>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <p class="flash err" role="alert">Check the highlighted fields and submit the form again.</p>
+    }
+
+    <div class="application-field">
+        <label asp-for="Input.AnimalId">Animal</label>
+        <select asp-for="Input.AnimalId" asp-items="Model.AvailableAnimals" required
+                aria-describedby="animal-error">
+            <option value="">Select an animal</option>
+        </select>
+        <span asp-validation-for="Input.AnimalId" id="animal-error"></span>
+    </div>
+
+    <div class="application-field">
+        <label asp-for="Input.ContactEmail">Contact email</label>
+        <input asp-for="Input.ContactEmail" type="email" autocomplete="email" required
+               aria-describedby="email-error" />
+        <span asp-validation-for="Input.ContactEmail" id="email-error"></span>
+    </div>
+
+    <div class="application-field">
+        <label asp-for="Input.Reason">Why would you like to adopt this animal?</label>
+        <textarea asp-for="Input.Reason" rows="4" required aria-describedby="reason-error"></textarea>
+        <span asp-validation-for="Input.Reason" id="reason-error"></span>
+    </div>
+
+    <button type="submit">Submit application</button>
+</form>

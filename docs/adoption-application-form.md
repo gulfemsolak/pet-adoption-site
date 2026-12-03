@@ -1,0 +1,31 @@
+# APP-01 — Adoption application form
+
+| Item | Details |
+| --- | --- |
+| Owner | Ayşe Yılmaz (Person 2) |
+| Planned phase | W2 |
+| Jira | PET-10 |
+| Requirements | APP-UR-01 and APP-SR-01 in the [SRS](SRS.md) |
+| Entry point | **Apply to adopt** in the site navigation opens `/Applications/Submit`. |
+
+## Form specification
+
+| Field | Control | Required | Server validation and error |
+| --- | --- | --- | --- |
+| Animal | Select list | Yes | An empty selection shows “Select an animal.” The ID must match an available animal in the catalog. Unknown, malformed, or ineligible IDs show “Select an animal currently available for adoption.” |
+| Contact email | Email input | Yes | The form trims surrounding spaces. A blank value shows “Enter your email address.” An invalid address shows “Enter a valid email address.” The maximum is 254 characters. |
+| Adoption reason | Multiline text | Yes | The form trims surrounding spaces. A blank value shows “Enter a reason for adopting.” The maximum is 1,000 characters. |
+
+The server returns the same form for invalid submissions, with errors beside the relevant fields and the applicant's text preserved. It creates no application for an invalid submission. On success, it records the selected animal, email, reason, reference number, submission time and initial `Submitted` status. It redirects to the form and displays a receipt with the reference number. Refreshing the receipt page does not send the form again.
+
+For this W2 implementation, email is the contact method and applicants enter it on the form (OQ-01). Only `Available` animals accept applications. `On Hold` animals are ineligible (OQ-04). The demo uses sample animals and keeps submitted records in memory until the application process restarts.
+
+PET-12 covers second active applications. PET-13 covers status transitions. Person 4 owns placement.
+
+## Successful applicant scenario
+
+1. I open the site and select **Apply to adopt**.
+2. I choose **Miso (cat)** from the available animals.
+3. I enter `ada@example.test` and write “My household is ready to care for Miso.”
+4. I select **Submit application**.
+5. I see “Your application was submitted” and a reference number I can keep.
