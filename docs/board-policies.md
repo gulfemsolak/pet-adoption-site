@@ -1,0 +1,75 @@
+# Definition of Done and Board Policies (PET-70 / NEW-07)
+
+Board: [Online Pet Adoption Site](https://aysegulyildizy.atlassian.net/jira/software/projects/PET/boards/1)
+
+Recorded: 2026-12-02  
+Owner: Person 4 – Ayşegül Yıldız  
+Change log: any later edit must add a dated entry under [Change history](#change-history).
+
+Companion WIP numbers live in [`kanban-board-config.md`](./kanban-board-config.md).
+
+## Why Kanban suits this project
+
+- The course runs a short, fixed calendar (three weeks) with overlapping design, code, CI and evidence work.
+- Work arrives and finishes at uneven rates; a pull-based board with WIP limits keeps unfinished work visible instead of hiding it in a sprint backlog.
+- Placement, UI and integration cards often block on teammates’ merges; Kanban’s explicit **Blocked** handling and cycle-time tracking fit that dependency pattern better than fixed-length sprints.
+
+## What a card is
+
+A card is one Jira work item (`PET-xx`) that:
+
+- Has a clear owner (assignee) and a parent epic when applicable.
+- Names a single outcome (code, docs, diagram, or board evidence).
+- Carries acceptance criteria before it enters **Ready**.
+- Is developed on a branch named `PET-<card>-…` with commits and a PR that include the issue key so GitHub for Jira can link them.
+
+## Workflow start and end
+
+| Milestone | Definition |
+|-----------|------------|
+| **Workflow start (cycle-time start)** | The moment the card first moves into **In Progress**. |
+| **Workflow end (cycle-time end)** | The moment the card moves into **Done** after the PR is merged (or the evidence is accepted for non-code cards). |
+| **Review start** | PR opened and reviewer requested; card belongs in **Review**. |
+
+Throughput counts cards that enter **Done** in the measurement window. Work-item age is calendar time since workflow start for cards still not Done.
+
+## Column entry and exit rules
+
+| Column | Enter when | Exit when | WIP |
+|--------|------------|-----------|-----|
+| **Backlog** | Idea or plan item exists; may lack full acceptance criteria. | Prioritised and acceptance criteria written → **Ready**. | none |
+| **Ready** | Acceptance criteria exist; dependencies known; not started. | Owner pulls it → **In Progress** (one active card per person). | **6** |
+| **In Progress** | Owner is actively working the card. | PR opened / ready for peer check → **Review**, or returned to Ready if paused. | **5** |
+| **Review** | PR (or evidence pack) awaits peer approval. | Approved + CI green + merged (or evidence accepted) → **Done**; changes requested → back to **In Progress**. | **3** |
+| **Done** | Merged to `main` (or board/doc evidence accepted) and acceptance criteria met. | Terminal for this card. | none |
+
+Default reviewer: **Gülfem** for everyone’s PRs; Gülfem’s PRs are reviewed by **Ayşe**. AI tools are never listed as git co-authors or PR contributors; course AI use is recorded only in [`ai-usage-log.md`](./ai-usage-log.md).
+
+## Definition of Done (team)
+
+A card may move to **Done** only when all of the following hold:
+
+1. Acceptance criteria on the Jira card are satisfied.
+2. For code cards: branch uses the `PET-<card>` key; PR template filled; **one approving review**; **CI `build-test` green**; merged to `main` (no direct pushes).
+3. For domain logic: TDD evidence updated in `docs/tdd-evidence.md` when the card required it.
+4. For documentation / board cards: the agreed file lives under `docs/` (or the linked board evidence) and is referenced from README or the related card.
+5. Jira Development panel shows the linked PR/commits when the GitHub integration applies.
+6. No known Critical defect for that card remains open in `docs/defect-log.md`.
+
+## Blocked-work rule
+
+- If the owner cannot progress for more than half a working day (missing review, dependency on another card, access issue), mark the card **Blocked** in Jira (label `blocked` or a Blocked flag) and leave a short comment naming the blocker and the owner who can unblock it.
+- Blocked cards still count toward the **In Progress** WIP limit so the bottleneck stays visible.
+- Remove the blocked mark as soon as work can resume; do not open a second In Progress card for the same person while one remains blocked, unless the team explicitly agrees to swap.
+
+## Related evidence
+
+- WIP limits and instructor access notes: [`kanban-board-config.md`](./kanban-board-config.md)
+- Jira ↔ GitHub linking evidence: PET-49 (`docs/jira-github-integration.md` once that PR is merged)
+- Metrics snapshots (Week 2+): PET-51, PET-27, PET-28
+
+## Change history
+
+| Date | Change | Author |
+|------|--------|--------|
+| 2026-12-02 | Initial Definition of Done and board policies recorded for PET-70. | Ayşegül Yıldız |

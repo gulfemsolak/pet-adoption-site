@@ -39,6 +39,6 @@ Status: **instructor not yet added**. Add the instructor under Project settings 
 
 ## Related cards
 
-- PET-70 / NEW-07 – Definition of Done and board policies (see `board-policies.md` / PR #12)
+- PET-70 / NEW-07 – Definition of Done and board policies → [`board-policies.md`](./board-policies.md)
 - PET-71 / NEW-16 – Plan import and board cleanup → [`board-plan-import.md`](./board-plan-import.md)
 - PET-51, PET-27, PET-28 – metrics snapshots that use this board

@@ -17,7 +17,7 @@ university Software Engineering team project, built by a team of 5 using Kanban.
 │   └── PetAdoption.Api/            # ASP.NET Core Web API (references Core)
 ├── tests/
 │   └── PetAdoption.Tests/          # xUnit tests (references Core)
-├── docs/                           # SRS, Kanban config, change/defect/TDD/AI logs
+├── docs/                           # SRS, Kanban/DoD policies, change/defect/TDD/AI logs
 └── .github/
     ├── workflows/ci.yml            # Build and test on push to main and on pull requests
     └── pull_request_template.md
@@ -92,4 +92,5 @@ Example: `PET-12: add pet listing endpoint`
 - Every change goes through a pull request.
 - A pull request needs **one approving review** and a **green CI run** (`build-test`) before it can be merged.
 - Domain logic is developed with TDD (Red-Green-Refactor); record evidence in `docs/tdd-evidence.md`.
+- Board policies and Definition of Done: `docs/board-policies.md`.
 - Do **not** add Cursor (or any AI agent) as a git co-author, PR contributor, or reviewer. See `docs/git-commit-attribution.md`.
