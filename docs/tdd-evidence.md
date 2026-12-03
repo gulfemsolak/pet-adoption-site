@@ -1,7 +1,8 @@
 # TDD Evidence
 
 Owner of this log format: Person 4 – Ayşegül Yıldız (PET-75 / NEW-12)  
-Recorded: 2026-12-02
+Recorded: 2026-12-02  
+Updated: 2026-12-03 (merge main — add PET-73 cycle)
 
 Each row is one Red → Green (→ Refactor) cycle. Commit SHAs link to GitHub so authorship is verifiable (`git show <sha> --format='%an %ae'`).
 
@@ -23,6 +24,7 @@ Each row is one Red → Green (→ Refactor) cycle. Commit SHAs link to GitHub s
 | PET-23 / PET-24 | `PlacementFinalizationServiceTests` | No finalization path: eligible apps were not confirmed; ineligible apps and duplicate confirmed placements were not rejected. | [`57822ee`](https://github.com/gulfemsolak/pet-adoption-site/commit/57822ee) — failing service tests. | [`a7dd94c`](https://github.com/gulfemsolak/pet-adoption-site/commit/a7dd94c) | Deferred until persistent repository integration | Ayşegül YILDIZ (P4) |
 | PET-25 | `ConcurrentPlacementFinalizationTests` | Concurrent confirmations for one animal could both succeed; uniqueness was not atomic under competition. | [`c250eb8`](https://github.com/gulfemsolak/pet-adoption-site/commit/c250eb8) — failing concurrency test. | [`3b8b49f`](https://github.com/gulfemsolak/pet-adoption-site/commit/3b8b49f) | Deferred until durable DB unique constraint | Ayşegül YILDIZ (P4) |
 | PET-23 | `PlacementApiTests` | HTTP API did not expose finalize placement or map domain errors to status codes. | [`e056eb1`](https://github.com/gulfemsolak/pet-adoption-site/commit/e056eb1) — failing API integration tests. | [`0072afb`](https://github.com/gulfemsolak/pet-adoption-site/commit/0072afb) | API DTO/DI kept in Placement adapters | Ayşegül YILDIZ (P4) |
+| PET-73 | `ApprovedApplicationEligibilityTests` | Placement could finalize without a staff **Approved** decision; eligibility was unconfigured / not tied to Person 3 decisions. | Red locally (compile fail before policy/store existed) | [`10e3253`](https://github.com/gulfemsolak/pet-adoption-site/commit/10e3253) | Eligibility reads `DecisionOutcome.Approved` via decision store | Ayşegül YILDIZ (P4) |
 
 ## Team coverage (all five members)
 
@@ -33,7 +35,7 @@ Acceptance (PET-75): every teammate must have **at least one** cycle in the tabl
 | P1 | Gülfem Solak | PET-3 Animal create/edit (or next code card) | **Open** — add Red/Green row when first failing domain test lands |
 | P2 | Ayşe Yılmaz | PET-11 Application submission | **Open** — add Red/Green row when first failing domain test lands |
 | P3 | Helin Harman | PET-17 Authorization / PET-18 decisions | **Open** — add Red/Green row when first failing domain test lands |
-| P4 | Ayşegül Yıldız | PET-23…26 (above) | **Complete** — four cycles recorded |
+| P4 | Ayşegül Yıldız | PET-23…26, PET-73 (above) | **Complete** — five cycles recorded |
 | P5 | Said Karahasanoğlu | PET-30 Audit / PET-31 dashboard domain tests | **Open** — add Red/Green row when first failing domain test lands |
 
 Bootstrap note: `SmokeTests` ([`3c795b4`](https://github.com/gulfemsolak/pet-adoption-site/commit/3c795b4), Gülfem) only proves the runner starts; it is **not** counted as a domain Red/Green cycle for PET-75.
@@ -49,3 +51,4 @@ Bootstrap note: `SmokeTests` ([`3c795b4`](https://github.com/gulfemsolak/pet-ado
 | Date | Change | Author |
 |------|--------|--------|
 | 2026-12-02 | PET-75: added Red-failure explanation + Red/Green output columns; team coverage table for all five members. | Ayşegül Yıldız |
+| 2026-12-03 | Merged `main`: kept attributable format; added PET-73 eligibility cycle. | Ayşegül Yıldız |
