@@ -17,6 +17,8 @@
 | ANM-UR-01 | User requirement | As shelter staff, I want to create and edit animal records so that each animal's name, species, age, and description are kept up to date. | High | Person 1 / PET-3 |
 | ANM-SR-01 | System requirement | The system shall require a non-blank name, a non-blank species, and an age from 0 to 30 years for every animal record. Leading and trailing whitespace shall be trimmed. If any field is invalid, the system shall reject the request with an error for every invalid field and store nothing. | High | Person 1 / PET-3 |
 | ANM-SR-02 | System requirement | When an existing animal record is edited, the system shall keep its Id. It shall reject invalid data without changing the stored record, and it shall reject edits to an unknown Id with a not-found error. | High | Person 1 / PET-3 |
+| ANM-SR-03 | System requirement | The system shall support the animal statuses `Available`, `On Hold`, `Adopted`, and `Withdrawn`, and new animals shall start as `Available`. Staff shall be able to make only these transitions: `Available` → `On Hold`/`Withdrawn`, `On Hold` → `Available`/`Withdrawn`, and `Withdrawn` → `Available`. Any other transition, including a transition to the same status, shall be rejected with an error naming both statuses, and the stored status shall not change. Editing an animal's details shall keep its current status. | High | Person 1 / PET-5 |
+| ANM-SR-04 | System requirement | The system shall set `Adopted` only through placement finalization, and only from `Available` or `On Hold`. Staff shall not be able to set `Adopted` directly. `Adopted` is terminal, so no transition out of it is allowed. | High | Person 1 / PET-5 |
 
 ## Adoption Application Requirements
 
