@@ -93,3 +93,4 @@ Example: `PET-12: add pet listing endpoint`
 - A pull request needs **one approving review** and a **green CI run** (`build-test`) before it can be merged.
 - Domain logic is developed with TDD (Red-Green-Refactor); record evidence in `docs/tdd-evidence.md`.
 - Board policies and Definition of Done: `docs/board-policies.md`.
+- Do **not** add Cursor (or any AI agent) as a git co-author, PR contributor, or reviewer. See `docs/git-commit-attribution.md`.
