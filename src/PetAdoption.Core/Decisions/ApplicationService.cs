@@ -6,10 +6,16 @@ namespace PetAdoption.Core.Decisions;
 public class ApplicationDecisionService
 {
     private readonly AuthorizationService _authorizationService;
+    private readonly IApplicationDecisionStore _decisionStore;
 
-    public ApplicationDecisionService(AuthorizationService authorizationService)
+    public ApplicationDecisionService(
+        AuthorizationService authorizationService,
+        IApplicationDecisionStore decisionStore)
     {
-        _authorizationService = authorizationService ?? throw new ArgumentNullException(nameof(authorizationService));
+        _authorizationService = authorizationService
+            ?? throw new ArgumentNullException(nameof(authorizationService));
+        _decisionStore = decisionStore
+            ?? throw new ArgumentNullException(nameof(decisionStore));
     }
 
     public DecisionRecord Approve(string applicationId, Role actorRole, string reason)
@@ -22,7 +28,11 @@ public class ApplicationDecisionService
         return Decide(applicationId, actorRole, reason, DecisionOutcome.Rejected);
     }
 
-    private DecisionRecord Decide(string applicationId, Role actorRole, string reason, DecisionOutcome outcome)
+    private DecisionRecord Decide(
+        string applicationId,
+        Role actorRole,
+        string reason,
+        DecisionOutcome outcome)
     {
         _authorizationService.EnsureAuthorized(actorRole, ProtectedAction.StaffOperation);
 
@@ -36,12 +46,14 @@ public class ApplicationDecisionService
             throw new ArgumentException("A decision reason is required.", nameof(reason));
         }
 
-        return new DecisionRecord(
+        var record = new DecisionRecord(
             ApplicationId: applicationId.Trim(),
             Outcome: outcome,
             DecidedByRole: actorRole,
             Reason: reason.Trim(),
-            DecidedAtUtc: DateTimeOffset.UtcNow
-        );
+            DecidedAtUtc: DateTimeOffset.UtcNow);
+
+        _decisionStore.Save(record);
+        return record;
     }
 }
