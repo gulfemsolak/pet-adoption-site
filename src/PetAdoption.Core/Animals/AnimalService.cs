@@ -2,6 +2,10 @@ namespace PetAdoption.Core.Animals;
 
 public sealed class AnimalService(IAnimalRepository animalRepository)
 {
+    public const int MinAgeInYears = 0;
+
+    public const int MaxAgeInYears = 30;
+
     public async Task<Animal> CreateAsync(
         string name,
         string species,
@@ -9,33 +13,12 @@ public sealed class AnimalService(IAnimalRepository animalRepository)
         string? description = null,
         CancellationToken cancellationToken = default)
     {
-        var errors = new Dictionary<string, string>();
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            errors["Name"] = "Name is required.";
-        }
-
-        if (string.IsNullOrWhiteSpace(species))
-        {
-            errors["Species"] = "Species is required.";
-        }
-
-        if (ageInYears < 0 || ageInYears > 30)
-        {
-            errors["AgeInYears"] = "Age must be between 0 and 30 years.";
-        }
-
-        if (errors.Count > 0)
-        {
-            throw new AnimalValidationException(errors);
-        }
-
-        var animal = new Animal(
+        var animal = BuildValidAnimal(
             Guid.NewGuid(),
-            name.Trim(),
-            species.Trim(),
+            name,
+            species,
             ageInYears,
-            description?.Trim());
+            description);
 
         await animalRepository.AddAsync(animal, cancellationToken);
         return animal;
@@ -49,33 +32,12 @@ public sealed class AnimalService(IAnimalRepository animalRepository)
         string? description = null,
         CancellationToken cancellationToken = default)
     {
-        var errors = new Dictionary<string, string>();
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            errors["Name"] = "Name is required.";
-        }
-
-        if (string.IsNullOrWhiteSpace(species))
-        {
-            errors["Species"] = "Species is required.";
-        }
-
-        if (ageInYears < 0 || ageInYears > 30)
-        {
-            errors["AgeInYears"] = "Age must be between 0 and 30 years.";
-        }
-
-        if (errors.Count > 0)
-        {
-            throw new AnimalValidationException(errors);
-        }
-
-        var animal = new Animal(
+        var animal = BuildValidAnimal(
             id,
-            name.Trim(),
-            species.Trim(),
+            name,
+            species,
             ageInYears,
-            description?.Trim());
+            description);
 
         if (!await animalRepository.TryUpdateAsync(animal, cancellationToken))
         {
@@ -83,5 +45,56 @@ public sealed class AnimalService(IAnimalRepository animalRepository)
         }
 
         return animal;
+    }
+
+    /// <summary>
+    /// Validates every field before anything is stored, so a rejected
+    /// request never creates or changes an animal record.
+    /// </summary>
+    private static Animal BuildValidAnimal(
+        Guid id,
+        string? name,
+        string? species,
+        int ageInYears,
+        string? description)
+    {
+        var errors = Validate(name, species, ageInYears);
+        if (errors.Count > 0)
+        {
+            throw new AnimalValidationException(errors);
+        }
+
+        return new Animal(
+            id,
+            name!.Trim(),
+            species!.Trim(),
+            ageInYears,
+            description?.Trim());
+    }
+
+    private static Dictionary<string, string> Validate(
+        string? name,
+        string? species,
+        int ageInYears)
+    {
+        var errors = new Dictionary<string, string>();
+
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            errors[nameof(Animal.Name)] = "Name is required.";
+        }
+
+        if (string.IsNullOrWhiteSpace(species))
+        {
+            errors[nameof(Animal.Species)] = "Species is required.";
+        }
+
+        if (ageInYears is < MinAgeInYears or > MaxAgeInYears)
+        {
+            errors[nameof(Animal.AgeInYears)] =
+                $"Age must be between {MinAgeInYears} and {MaxAgeInYears} years.";
+        }
+
+        return errors;
     }
 }
