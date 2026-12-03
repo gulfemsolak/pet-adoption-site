@@ -5,4 +5,7 @@ public sealed record Animal(
     string Name,
     string Species,
     int AgeInYears,
-    string? Description);
+    string? Description)
+{
+    public AnimalStatus Status => throw new NotImplementedException();
+}

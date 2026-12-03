@@ -1,6 +1,7 @@
 namespace PetAdoption.Core.Animals;
 
 public sealed class AnimalService(IAnimalRepository animalRepository)
+    : IAnimalAdoptionRecorder
 {
     public const int MinAgeInYears = 0;
 
@@ -46,6 +47,17 @@ public sealed class AnimalService(IAnimalRepository animalRepository)
 
         return animal;
     }
+
+    public Task<Animal> ChangeStatusAsync(
+        Guid id,
+        AnimalStatus newStatus,
+        CancellationToken cancellationToken = default)
+        => throw new NotImplementedException();
+
+    public Task MarkAdoptedAsync(
+        Guid animalId,
+        CancellationToken cancellationToken = default)
+        => throw new NotImplementedException();
 
     /// <summary>
     /// Validates every field before anything is stored, so a rejected
