@@ -57,7 +57,39 @@ stateDiagram-v2
     end note
 ```
 
-## 3. Invalid & Excluded Transitions Summary
+## 3. Animal Status State Diagram
+
+**Work reference:** PET-5 (Person 1)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Available : Animal record created by Staff
+
+    Available --> OnHold : Put on hold by Staff
+    Available --> Withdrawn : Withdrawn from listing by Staff
+    Available --> Adopted : Placement confirmed (IAnimalAdoptionRecorder)
+
+    OnHold --> Available : Hold released by Staff
+    OnHold --> Withdrawn : Withdrawn from listing by Staff
+    OnHold --> Adopted : Placement confirmed (IAnimalAdoptionRecorder)
+
+    Withdrawn --> Available : Listed again by Staff
+
+    Adopted --> [*]
+
+    note right of Adopted
+        Invalid / prohibited transitions:
+        - Adopted -> any other state is rejected
+        - Staff cannot set Adopted directly
+    end note
+
+    note right of Withdrawn
+        Invalid / prohibited transitions:
+        - Withdrawn -> OnHold or Adopted is rejected
+    end note
+```
+
+## 4. Invalid & Excluded Transitions Summary
 
 | Lifecycle | Transition / Action | Status | Rule / Reason |
 |-----------|---------------------|--------|---------------|
@@ -67,3 +99,7 @@ stateDiagram-v2
 | Placement | `Confirmed` -> `Pending` or `Cancelled` | Rejected | Terminal state transitions are rejected. |
 | Placement | `Cancelled` -> `Pending` or `Confirmed` | Rejected | Terminal state transitions are rejected. |
 | Placement | Second `Confirmed` placement for same animal | Rejected | At most one confirmed placement per animal. |
+| Animal | `Adopted` -> `Available` / `OnHold` / `Withdrawn` | Rejected | Adopted is terminal. |
+| Animal | `Withdrawn` -> `OnHold` or `Adopted` | Rejected | A withdrawn animal must be listed again (`Available`) first. |
+| Animal | Staff sets `Adopted` directly | Rejected | Adopted is set only by placement finalization. |
+| Animal | Any status -> the same status | Rejected | Not a valid transition; the stored status is kept. |

@@ -25,6 +25,8 @@ Each row is one Red → Green (→ Refactor) cycle. Commit SHAs link to GitHub s
 | PET-25 | `ConcurrentPlacementFinalizationTests` | Concurrent confirmations for one animal could both succeed; uniqueness was not atomic under competition. | [`c250eb8`](https://github.com/gulfemsolak/pet-adoption-site/commit/c250eb8) — failing concurrency test. | [`3b8b49f`](https://github.com/gulfemsolak/pet-adoption-site/commit/3b8b49f) | Deferred until durable DB unique constraint | Ayşegül YILDIZ (P4) |
 | PET-23 | `PlacementApiTests` | HTTP API did not expose finalize placement or map domain errors to status codes. | [`e056eb1`](https://github.com/gulfemsolak/pet-adoption-site/commit/e056eb1) — failing API integration tests. | [`0072afb`](https://github.com/gulfemsolak/pet-adoption-site/commit/0072afb) | API DTO/DI kept in Placement adapters | Ayşegül YILDIZ (P4) |
 | PET-73 | `ApprovedApplicationEligibilityTests` | Placement could finalize without a staff **Approved** decision; eligibility was unconfigured / not tied to Person 3 decisions. | Red locally (compile fail before policy/store existed) | [`10e3253`](https://github.com/gulfemsolak/pet-adoption-site/commit/10e3253) | Eligibility reads `DecisionOutcome.Approved` via decision store | Ayşegül YILDIZ (P4) |
+| PET-3 | `AnimalServiceTests` | Animals could not be created or edited; missing name/species or age outside 0–30 was not rejected with `AnimalValidationException`, and unknown ids did not raise `AnimalNotFoundException`. | [`60dd004`](https://github.com/gulfemsolak/pet-adoption-site/commit/60dd004) — 15 failing tests against stubs (`dotnet test`: Failed 15, Passed 29, Total 44; `NotImplementedException`). | [`56bee53`](https://github.com/gulfemsolak/pet-adoption-site/commit/56bee53) — `dotnet test`: Passed 44, Total 44. | [`efc2f33`](https://github.com/gulfemsolak/pet-adoption-site/commit/efc2f33) — validation extracted into one `Validate`/`BuildValidAnimal` path; 44/44 green. | Gülfem Solak (P1) |
+| PET-5 | `AnimalStatusTransitionTests` | Animals had no status: new animals were not `Available`, staff transitions were not enforced, invalid ones (e.g. Withdrawn → OnHold, Adopted → Available) were not rejected, and `Adopted` could not be restricted to placement finalization. | [`cd7ca40`](https://github.com/gulfemsolak/pet-adoption-site/commit/cd7ca40) — 25 failing tests against stubs (`dotnet test`: Failed 25, Passed 44, Total 69; `NotImplementedException`). | [`10b5d46`](https://github.com/gulfemsolak/pet-adoption-site/commit/10b5d46) — `dotnet test`: Passed 69, Total 69. | [`7054d25`](https://github.com/gulfemsolak/pet-adoption-site/commit/7054d25) — rules moved into one `AnimalStatusTransitions` table; 69/69 green. | Gülfem Solak (P1) |
 
 ## Team coverage (all five members)
 
@@ -32,7 +34,7 @@ Acceptance (PET-75): every teammate must have **at least one** cycle in the tabl
 
 | Person | Member | First domain TDD card (planned) | Cycle status |
 |--------|--------|----------------------------------|--------------|
-| P1 | Gülfem Solak | PET-3 Animal create/edit (or next code card) | **Open** — add Red/Green row when first failing domain test lands |
+| P1 | Gülfem Solak | PET-3 Animal create/edit, PET-5 Animal status (above) | **Complete** — PET-3 and PET-5 Red/Green/Refactor cycles recorded |
 | P2 | Ayşe Yılmaz | PET-11 Application submission | **Open** — add Red/Green row when first failing domain test lands |
 | P3 | Helin Harman | PET-17 Authorization / PET-18 decisions | **Open** — add Red/Green row when first failing domain test lands |
 | P4 | Ayşegül Yıldız | PET-23…26, PET-73 (above) | **Complete** — five cycles recorded |
@@ -52,3 +54,5 @@ Bootstrap note: `SmokeTests` ([`3c795b4`](https://github.com/gulfemsolak/pet-ado
 |------|--------|--------|
 | 2026-12-02 | PET-75: added Red-failure explanation + Red/Green output columns; team coverage table for all five members. | Ayşegül Yıldız |
 | 2026-12-03 | Merged `main`: kept attributable format; added PET-73 eligibility cycle. | Ayşegül Yıldız |
+| 2026-12-03 | PET-3: added animal create/edit Red/Green/Refactor cycle; P1 coverage marked Complete. | Gülfem Solak |
+| 2026-12-03 | PET-5: added animal status transition Red/Green/Refactor cycle. | Gülfem Solak |
