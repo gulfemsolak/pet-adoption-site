@@ -130,7 +130,7 @@ public class PlacementApiTests
     }
 
     [Fact]
-    public async Task Finalize_WhenEligibilityIntegrationIsMissing_ReturnsServiceUnavailable()
+    public async Task Finalize_WhenApplicationHasNoApproval_ReturnsUnprocessableEntity()
     {
         await using var factory = new WebApplicationFactory<Program>();
         using var client = factory.CreateClient();
@@ -141,10 +141,10 @@ public class PlacementApiTests
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
 
         Assert.Equal(
-            HttpStatusCode.ServiceUnavailable,
+            HttpStatusCode.UnprocessableEntity,
             response.StatusCode);
         Assert.Equal(
-            "placement_eligibility_unavailable",
+            "ineligible_application",
             body.GetProperty("code").GetString());
     }
 

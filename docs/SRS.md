@@ -30,3 +30,65 @@
 | OQ-02 | Can an applicant reapply after rejection or withdrawal? Should an `Approved` application block a new submission while placement is pending? | PET-12 |
 | OQ-03 | At which stages can an applicant withdraw an application? | PET-13 |
 | OQ-04 | Can applicants submit an application for an animal marked `On Hold`? | PET-10 |
+
+## Authorization Requirements
+
+**Work reference:** PET-17 / AUTH-01  
+**Phase:** W2  
+
+| ID | Type | Description | Priority | Source |
+|----|------|-------------|----------|--------|
+| AUTH-UR-01 | User requirement | As a shelter staff member or administrator, I want protected staff operations to be restricted to authorized roles so that unauthorized applicants or unauthenticated callers cannot perform staff-only actions. | High | PET-17 / AUTH-01 |
+| AUTH-SR-01 | System requirement | The system shall represent `Applicant`, `Staff`, and `Admin` roles and enforce role-based access rules on protected operations, rejecting unauthorized requests before state mutations occur. | High | PET-17 / AUTH-01 |
+| AUTH-SR-02 | System requirement | The system shall reject attempts by an `Applicant` or unauthenticated/missing role caller to access staff-only operations and preserve existing application and placement state. | High | PET-17 / AUTH-01 |
+| AUTH-NFR-01 | Non-functional requirement | Every protected authorization check shall deterministically reject 100% of unauthorized role invocations in unit and integration tests without side effects or partial state changes. | High | PET-17 / AUTH-01 |
+
+### Scenario: Applicant Blocked from Staff-Only Operation
+* **Actor:** `Applicant` (and unauthenticated/anonymous caller)
+* **Precondition:** A protected staff-only operation is invoked with a role other than `Staff` or `Admin`.
+* **Main Flow:**
+  1. Caller invokes a protected staff operation with role `Applicant` (or missing/empty role).
+  2. Authorization check evaluates the caller's role against allowed roles (`Staff`, `Admin`).
+  3. System denies access and returns an authorization failure result/exception.
+  4. No domain state is mutated.
+
+## Scope and Feasibility
+
+**Work reference:** PET-67 / DES-06  
+**Owner:** Person 3 — Helin Harman  
+
+### Problem Statement and Intended Outcome
+Shelters and adoption coordinators often track animal availability, adoption applications, staff review decisions, and placements across disconnected notes or messages, risking duplicate submissions, invalid status transitions, or conflicting placements. The intended outcome is an auditable web workflow where applicants submit applications for eligible animals, authorized shelter staff record reasoned decisions, and placements enforce single-confirmed-placement rules with decision history.
+
+### System Boundary and Interfaces
+* **In-Boundary System:** Web application and backend domain/service layer managing animal records, adoption applications (`Submitted`, `Under Review`, `Approved`, `Rejected`, `Withdrawn`), staff review decisions, placement records, application history, and role-based access (`Applicant`, `Staff`, `Admin`).
+* **Interfaces:**
+  * Browser UI for applicants, shelter staff, and administrators.
+  * Internal application/API layer enforcing input validation, duplicate checks, role permissions, state transitions, and audit logging.
+  * Relational/local database store with synthetic seed data and reset support.
+  * CI/CD pipeline running automated build, unit, and integration tests outside runtime user traffic.
+
+### Out of Scope
+* Automated applicant scoring, recommendation engines, or AI/ML decision-making.
+* External identity verification, background checks, or government/citizen registries.
+* Real payment processing, online donations, or financial accounting.
+* Physical shelter door/lock hardware, microchip scanners, or external SMS/email notification gateways.
+
+### Minimum Viable Product (MVP) and Deferred Features
+* **MVP (5 Core Capabilities):**
+  1. Animal record management (create, update, list, view details, and manage availability statuses).
+  2. Adoption application submission with validation against ineligible animal states and duplicate active applications.
+  3. Role-based access control (`Applicant`, `Staff`, `Admin`) and staff approve/reject workflow requiring a documented reason.
+  4. Placement finalization enforcing at most one confirmed placement per animal and valid terminal states.
+  5. Application decision history audit log and basic staff operational summary view.
+* **Deferred Features:**
+  * Advanced reporting, analytics exports, and multi-field filtering/search.
+  * Self-service applicant profile editing and file/document attachments.
+  * Multi-stage or tiered approval workflows beyond core and planned change rules.
+
+### Feasibility Assessment
+* **Technology:** Feasible using the team's web/backend stack, relational persistence, and automated unit/integration test tools.
+* **Team:** Feasible across five team members with clear feature/process ownership, WIP limits, and peer PR reviews (`1 -> 2 -> 3 -> 4 -> 5 -> 1`).
+* **Data:** Feasible using synthetic seed data and reset scripts, avoiding real personal data and external data feeds.
+* **Infrastructure:** Feasible on local development environments, GitHub/CI, and lightweight test setups without paid cloud infrastructure.
+* **Time:** Feasible within the schedule up to `Dec 6, 2026` (and the wider sprint) by holding a focused MVP and deferring non-core features.

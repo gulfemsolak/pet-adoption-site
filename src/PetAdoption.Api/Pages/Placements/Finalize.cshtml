@@ -1,0 +1,52 @@
+@page
+@model PetAdoption.Api.Pages.Placements.FinalizeModel
+@{
+    ViewData["Title"] = "Finalize placement";
+}
+
+<h1>Finalize placement</h1>
+<p class="lede">Staff confirms an approved application for one animal. Status badges show the outcome.</p>
+
+<div class="badge-row" aria-label="Status badge legend">
+    <span class="status-badge pending">Pending</span>
+    <span class="status-badge confirmed">Confirmed</span>
+    <span class="status-badge rejected">Rejected</span>
+    <span class="status-badge error">Error</span>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <p class="flash ok">@Model.SuccessMessage
+        @if (!string.IsNullOrWhiteSpace(Model.ResultStatus))
+        {
+            <span class="status-badge confirmed">@Model.ResultStatus</span>
+        }
+    </p>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <p class="flash err">@Model.ErrorMessage
+        <span class="status-badge error">@(Model.ResultStatus ?? "error")</span>
+    </p>
+}
+
+<section class="panel">
+    <form method="post">
+        <label asp-for="Input.AnimalId">Animal ID</label>
+        <input asp-for="Input.AnimalId" />
+
+        <label asp-for="Input.ApplicationId">Application ID</label>
+        <input asp-for="Input.ApplicationId" />
+
+        <label class="checkbox-row">
+            <input asp-for="Input.SeedApproval" />
+            <span>Also record staff approval before finalize (demo helper)</span>
+        </label>
+
+        <label asp-for="Input.ApprovalReason">Approval reason (optional)</label>
+        <input asp-for="Input.ApprovalReason" />
+
+        <button type="submit">Finalize placement</button>
+    </form>
+</section>
