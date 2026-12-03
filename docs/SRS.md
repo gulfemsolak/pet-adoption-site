@@ -30,3 +30,24 @@
 | OQ-02 | Can an applicant reapply after rejection or withdrawal? Should an `Approved` application block a new submission while placement is pending? | PET-12 |
 | OQ-03 | At which stages can an applicant withdraw an application? | PET-13 |
 | OQ-04 | Can applicants submit an application for an animal marked `On Hold`? | PET-10 |
+
+## Authorization Requirements
+
+**Work reference:** PET-17 / AUTH-01  
+**Phase:** W2  
+
+| ID | Type | Description | Priority | Source |
+|----|------|-------------|----------|--------|
+| AUTH-UR-01 | User requirement | As a shelter staff member or administrator, I want protected staff operations to be restricted to authorized roles so that unauthorized applicants or unauthenticated callers cannot perform staff-only actions. | High | PET-17 / AUTH-01 |
+| AUTH-SR-01 | System requirement | The system shall represent `Applicant`, `Staff`, and `Admin` roles and enforce role-based access rules on protected operations, rejecting unauthorized requests before state mutations occur. | High | PET-17 / AUTH-01 |
+| AUTH-SR-02 | System requirement | The system shall reject attempts by an `Applicant` or unauthenticated/missing role caller to access staff-only operations and preserve existing application and placement state. | High | PET-17 / AUTH-01 |
+| AUTH-NFR-01 | Non-functional requirement | Every protected authorization check shall deterministically reject 100% of unauthorized role invocations in unit and integration tests without side effects or partial state changes. | High | PET-17 / AUTH-01 |
+
+### Scenario: Applicant Blocked from Staff-Only Operation
+* **Actor:** `Applicant` (and unauthenticated/anonymous caller)
+* **Precondition:** A protected staff-only operation is invoked with a role other than `Staff` or `Admin`.
+* **Main Flow:**
+  1. Caller invokes a protected staff operation with role `Applicant` (or missing/empty role).
+  2. Authorization check evaluates the caller's role against allowed roles (`Staff`, `Admin`).
+  3. System denies access and returns an authorization failure result/exception.
+  4. No domain state is mutated.
