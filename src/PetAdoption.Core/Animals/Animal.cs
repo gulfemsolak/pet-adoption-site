@@ -5,7 +5,5 @@ public sealed record Animal(
     string Name,
     string Species,
     int AgeInYears,
-    string? Description)
-{
-    public AnimalStatus Status => throw new NotImplementedException();
-}
+    string? Description,
+    AnimalStatus Status = AnimalStatus.Available);

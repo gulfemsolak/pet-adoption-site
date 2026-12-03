@@ -40,24 +40,66 @@ public sealed class AnimalService(IAnimalRepository animalRepository)
             ageInYears,
             description);
 
-        if (!await animalRepository.TryUpdateAsync(animal, cancellationToken))
-        {
-            throw new AnimalNotFoundException(id);
-        }
-
-        return animal;
+        return await animalRepository.TryUpdateAsync(
+                id,
+                current => animal with { Status = current.Status },
+                cancellationToken)
+            ?? throw new AnimalNotFoundException(id);
     }
 
-    public Task<Animal> ChangeStatusAsync(
+    public async Task<Animal> ChangeStatusAsync(
         Guid id,
         AnimalStatus newStatus,
         CancellationToken cancellationToken = default)
-        => throw new NotImplementedException();
+    {
+        return await animalRepository.TryUpdateAsync(
+                id,
+                current =>
+                {
+                    var allowed = (current.Status, newStatus) switch
+                    {
+                        (AnimalStatus.Available, AnimalStatus.OnHold) => true,
+                        (AnimalStatus.Available, AnimalStatus.Withdrawn) => true,
+                        (AnimalStatus.OnHold, AnimalStatus.Available) => true,
+                        (AnimalStatus.OnHold, AnimalStatus.Withdrawn) => true,
+                        (AnimalStatus.Withdrawn, AnimalStatus.Available) => true,
+                        _ => false
+                    };
 
-    public Task MarkAdoptedAsync(
+                    if (!allowed)
+                    {
+                        throw new InvalidAnimalStatusTransitionException(
+                            current.Status,
+                            newStatus);
+                    }
+
+                    return current with { Status = newStatus };
+                },
+                cancellationToken)
+            ?? throw new AnimalNotFoundException(id);
+    }
+
+    public async Task MarkAdoptedAsync(
         Guid animalId,
         CancellationToken cancellationToken = default)
-        => throw new NotImplementedException();
+    {
+        _ = await animalRepository.TryUpdateAsync(
+                animalId,
+                current =>
+                {
+                    if (current.Status is not (AnimalStatus.Available
+                        or AnimalStatus.OnHold))
+                    {
+                        throw new InvalidAnimalStatusTransitionException(
+                            current.Status,
+                            AnimalStatus.Adopted);
+                    }
+
+                    return current with { Status = AnimalStatus.Adopted };
+                },
+                cancellationToken)
+            ?? throw new AnimalNotFoundException(animalId);
+    }
 
     /// <summary>
     /// Validates every field before anything is stored, so a rejected
