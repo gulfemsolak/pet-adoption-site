@@ -8,6 +8,16 @@
 | PLC-SR-03 | System requirement | The system shall permit a pending placement to become confirmed or cancelled and shall reject transitions from either terminal state. | High | Person 4 / PET-26 |
 | PLC-NFR-01 | Non-functional requirement | In a test of 20 concurrent confirmation attempts for one animal, exactly one attempt shall create a confirmed placement and the stored data shall contain no duplicate confirmed placement. | Critical | Person 4 / PET-25 |
 
+## Animal Record Requirements
+
+**Work reference:** PET-3
+
+| ID | Type | Description | Priority | Source |
+|----|------|-------------|----------|--------|
+| ANM-UR-01 | User requirement | As shelter staff, I want to create and edit animal records so that each animal's name, species, age, and description are kept up to date. | High | Person 1 / PET-3 |
+| ANM-SR-01 | System requirement | The system shall require a non-blank name, a non-blank species, and an age from 0 to 30 years for every animal record. Leading and trailing whitespace shall be trimmed. If any field is invalid, the system shall reject the request with an error for every invalid field and store nothing. | High | Person 1 / PET-3 |
+| ANM-SR-02 | System requirement | When an existing animal record is edited, the system shall keep its Id. It shall reject invalid data without changing the stored record, and it shall reject edits to an unknown Id with a not-found error. | High | Person 1 / PET-3 |
+
 ## Adoption Application Requirements
 
 **Work reference:** PET-9 / REQ-02  

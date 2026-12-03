@@ -8,3 +8,4 @@
 | 2026-12-02 | Gemini | Draft scope, system boundaries, MVP/deferred features, and feasibility section (`PET-67` / `DES-06`) for SRS. | PET-67 | Yes; reviewed and integrated with existing SRS requirements. | Helin HARMAN |
 | 2026-12-02 | Gemini | Draft initial system architecture document (`docs/architecture.md`) covering responsibilities, interfaces, trade-offs, and dependencies. | PET-16 | Yes; reviewed and adapted to repository structure and project stack. | Helin HARMAN |
 | 2026-12-03 | Cursor | Draft first Kanban metrics snapshot (WIP/throughput/cycle time/age) for PET-51. | PET-51 | Yes; `docs/kanban-metrics-snapshot-2026-12-02.md` retained after Jira count check. | Ayşegül YILDIZ |
+| 2026-12-03 | Claude Code | Draft animal create/edit domain code, validation, unit tests (Red/Green/Refactor), TDD evidence row, and ANM requirements. | PET-3 | Yes; code, tests and docs retained after local `dotnet test` review (44/44 passing). | Gülfem Solak |
