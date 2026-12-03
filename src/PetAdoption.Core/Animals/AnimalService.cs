@@ -1,6 +1,7 @@
 namespace PetAdoption.Core.Animals;
 
 public sealed class AnimalService(IAnimalRepository animalRepository)
+    : IAnimalAdoptionRecorder
 {
     public const int MinAgeInYears = 0;
 
@@ -39,12 +40,57 @@ public sealed class AnimalService(IAnimalRepository animalRepository)
             ageInYears,
             description);
 
-        if (!await animalRepository.TryUpdateAsync(animal, cancellationToken))
-        {
-            throw new AnimalNotFoundException(id);
-        }
+        return await animalRepository.TryUpdateAsync(
+                id,
+                current => animal with { Status = current.Status },
+                cancellationToken)
+            ?? throw new AnimalNotFoundException(id);
+    }
 
-        return animal;
+    public Task<Animal> ChangeStatusAsync(
+        Guid id,
+        AnimalStatus newStatus,
+        CancellationToken cancellationToken = default)
+    {
+        return TransitionAsync(
+            id,
+            newStatus,
+            from => AnimalStatusTransitions.IsAllowedForStaff(from, newStatus),
+            cancellationToken);
+    }
+
+    public Task MarkAdoptedAsync(
+        Guid animalId,
+        CancellationToken cancellationToken = default)
+    {
+        return TransitionAsync(
+            animalId,
+            AnimalStatus.Adopted,
+            AnimalStatusTransitions.IsAllowedForAdoption,
+            cancellationToken);
+    }
+
+    private async Task<Animal> TransitionAsync(
+        Guid id,
+        AnimalStatus newStatus,
+        Func<AnimalStatus, bool> isAllowedFrom,
+        CancellationToken cancellationToken)
+    {
+        return await animalRepository.TryUpdateAsync(
+                id,
+                current =>
+                {
+                    if (!isAllowedFrom(current.Status))
+                    {
+                        throw new InvalidAnimalStatusTransitionException(
+                            current.Status,
+                            newStatus);
+                    }
+
+                    return current with { Status = newStatus };
+                },
+                cancellationToken)
+            ?? throw new AnimalNotFoundException(id);
     }
 
     /// <summary>

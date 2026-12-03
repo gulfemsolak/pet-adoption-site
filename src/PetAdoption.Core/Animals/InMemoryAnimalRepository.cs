@@ -38,21 +38,29 @@ public sealed class InMemoryAnimalRepository : IAnimalRepository
         return Task.FromResult(animal);
     }
 
-    public Task<bool> TryUpdateAsync(
-        Animal animal,
+    public Task<Animal?> TryUpdateAsync(
+        Guid id,
+        Func<Animal, Animal> update,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(animal);
+        ArgumentNullException.ThrowIfNull(update);
         cancellationToken.ThrowIfCancellationRequested();
 
-        while (animalsById.TryGetValue(animal.Id, out var current))
+        while (animalsById.TryGetValue(id, out var current))
         {
-            if (animalsById.TryUpdate(animal.Id, animal, current))
+            var updated = update(current);
+            if (updated.Id != id)
             {
-                return Task.FromResult(true);
+                throw new InvalidOperationException(
+                    "An update cannot change the animal Id.");
+            }
+
+            if (animalsById.TryUpdate(id, updated, current))
+            {
+                return Task.FromResult<Animal?>(updated);
             }
         }
 
-        return Task.FromResult(false);
+        return Task.FromResult<Animal?>(null);
     }
 }

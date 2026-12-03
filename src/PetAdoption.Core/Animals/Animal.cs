@@ -5,4 +5,5 @@ public sealed record Animal(
     string Name,
     string Species,
     int AgeInYears,
-    string? Description);
+    string? Description,
+    AnimalStatus Status = AnimalStatus.Available);

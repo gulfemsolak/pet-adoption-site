@@ -10,7 +10,13 @@ public interface IAnimalRepository
         Guid id,
         CancellationToken cancellationToken = default);
 
-    Task<bool> TryUpdateAsync(
-        Animal animal,
+    /// <summary>
+    /// Atomically replaces the stored animal with the result of
+    /// <paramref name="update"/>. Returns null when the id is unknown.
+    /// If <paramref name="update"/> throws, the stored animal is unchanged.
+    /// </summary>
+    Task<Animal?> TryUpdateAsync(
+        Guid id,
+        Func<Animal, Animal> update,
         CancellationToken cancellationToken = default);
 }
