@@ -1,6 +1,6 @@
 using System;
 using Xunit;
-using PetAdoption.Core.Authorization; // Kendi namespace yapına göre uyarlayabilirsin
+using PetAdoption.Core.Authorization;
 
 namespace PetAdoption.Tests.Authorization;
 
