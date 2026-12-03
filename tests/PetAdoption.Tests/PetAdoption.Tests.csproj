@@ -24,4 +24,8 @@
     <ProjectReference Include="..\..\src\PetAdoption.Api\PetAdoption.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PetAdoption.Core\PetAdoption.Core.csproj" />
+  </ItemGroup>
+
 </Project>
