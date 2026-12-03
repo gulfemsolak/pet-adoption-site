@@ -32,7 +32,7 @@ sequenceDiagram
         UI-->>Reviewer: Show updated status and recorded decision reason
     else Missing/blank reason or terminal state
         AppSvc-->>UI: DecisionOutcome.Failure(validationError)
-        UI-->>Reviewer: Show validation/state error; keep current state
+        UI-->>Reviewer: Show validation error and keep current state
     end
 ```
 
@@ -53,12 +53,12 @@ sequenceDiagram
     AppSvc->>Auth: VerifyStaffOperation(Applicant)
     Auth-->>AppSvc: Denied (Unauthorized)
     AppSvc-->>UI: DecisionOutcome.Failure("Unauthorized")
-    UI-->>Applicant: Reject action (403 / Access Denied); state unchanged
+    UI-->>Applicant: Reject action (403 / Access Denied) with state unchanged
 
     Reviewer->>UI: Submit decision without reason (empty/whitespace)
     UI->>AppSvc: Decide(applicationId, Staff, Rejected, "")
     AppSvc->>Auth: VerifyStaffOperation(Staff)
     Auth-->>AppSvc: Allowed
     AppSvc-->>UI: DecisionOutcome.Failure("Reason is required")
-    UI-->>Reviewer: Prompt for decision reason; do not persist change
+    UI-->>Reviewer: Prompt for decision reason without persisting change
 ```
