@@ -22,6 +22,8 @@
 
 ## Adoption Application Requirements
 
+See the [APP-01 form specification and applicant scenario](adoption-application-form.md) for the W2 implementation.
+
 **Work reference:** PET-9 / REQ-02  
 **Source:** PET-8 stakeholder and requirements notes
 
