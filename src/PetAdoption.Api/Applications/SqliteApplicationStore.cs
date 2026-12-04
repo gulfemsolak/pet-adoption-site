@@ -62,13 +62,22 @@ internal sealed class SqliteApplicationStore : IApplicationStore
         }
     }
 
-    public void Add(AdoptionApplication application)
+    public bool TryAdd(AdoptionApplication application)
     {
         using var connection = OpenConnection();
         using var command = connection.CreateCommand();
+        // SQLite serializes the duplicate check and insert as one write statement.
         command.CommandText = """
             INSERT INTO AdoptionApplications (Id, AnimalId, ContactEmail, Reason, SubmittedAt, Status)
-            VALUES ($id, $animalId, $contactEmail, $reason, $submittedAt, $status);
+            SELECT $id, $animalId, $contactEmail, $reason, $submittedAt, $status
+            WHERE $status NOT IN ('Submitted', 'Under Review')
+               OR NOT EXISTS (
+                   SELECT 1
+                   FROM AdoptionApplications
+                   WHERE AnimalId = $animalId COLLATE NOCASE
+                     AND ContactEmail = $contactEmail COLLATE APPLICANT_EMAIL
+                     AND Status IN ('Submitted', 'Under Review')
+               );
             """;
         command.Parameters.AddWithValue("$id", application.Id);
         command.Parameters.AddWithValue("$animalId", application.AnimalId);
@@ -76,7 +85,7 @@ internal sealed class SqliteApplicationStore : IApplicationStore
         command.Parameters.AddWithValue("$reason", application.Reason);
         command.Parameters.AddWithValue("$submittedAt", application.SubmittedAt.ToString("O", CultureInfo.InvariantCulture));
         command.Parameters.AddWithValue("$status", application.Status);
-        command.ExecuteNonQuery();
+        return command.ExecuteNonQuery() == 1;
     }
 
     private SqliteConnection OpenConnection()
@@ -84,6 +93,8 @@ internal sealed class SqliteApplicationStore : IApplicationStore
         var connection = new SqliteConnection(connectionString);
         try
         {
+            connection.CreateCollation("APPLICANT_EMAIL", (left, right) =>
+                string.Compare(left, right, StringComparison.OrdinalIgnoreCase));
             connection.Open();
             return connection;
         }

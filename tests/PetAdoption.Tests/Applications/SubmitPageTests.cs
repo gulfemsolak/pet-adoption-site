@@ -100,7 +100,7 @@ public class SubmitPageTests : IDisposable
         {
             Status = status
         };
-        store.Add(original);
+        Assert.True(store.TryAdd(original));
 
         using var response = await SubmitAsync(client, AvailableAnimalId, email, "A different reason.");
         var html = await response.Content.ReadAsStringAsync();
@@ -128,14 +128,14 @@ public class SubmitPageTests : IDisposable
         {
             Status = status
         };
-        store.Add(original);
+        Assert.True(store.TryAdd(original));
 
         using var response = await SubmitAsync(client, animalId, email, "A new application.");
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var applications = store.Applications;
         Assert.Contains(original, applications);
-        var newApplication = Assert.Single(applications.Where(application => application.Id != original.Id));
+        var newApplication = Assert.Single(applications, application => application.Id != original.Id);
         Assert.Equal(Guid.Parse(animalId), newApplication.AnimalId);
         Assert.Equal(email, newApplication.ContactEmail);
         Assert.Equal("Submitted", newApplication.Status);
