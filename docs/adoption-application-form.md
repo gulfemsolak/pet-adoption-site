@@ -18,7 +18,9 @@
 
 The server returns the same form for invalid submissions, with errors beside the relevant fields and the applicant's text preserved. It creates no application for an invalid submission. On success, it records the selected animal, email, reason, reference number, submission time and initial `Submitted` status. It redirects to the form and displays a receipt with the reference number. Refreshing the receipt page does not send the form again.
 
-For this W2 implementation, email is the contact method and applicants enter it on the form (OQ-01). Only `Available` animals accept applications. `On Hold` animals are ineligible (OQ-04). The demo uses sample animals and keeps submitted records in memory until the application process restarts.
+For this W2 implementation, the email address entered on the form identifies the applicant (OQ-01). Only `Available` animals accept applications. `On Hold` animals are ineligible (OQ-04). The form uses the demo animal catalog.
+
+PET-11 (APP-02) stores submitted applications in SQLite. The database is created in `App_Data/applications.db` under the API content root. To specify a different file, set `ApplicationStorage:Path` in configuration or use the `ApplicationStorage__Path` environment variable. The receipt is shown after the insert succeeds. Each application can be read from the same database after the host restarts.
 
 PET-12 covers second active applications. PET-13 covers status transitions. Person 4 owns placement.
 
