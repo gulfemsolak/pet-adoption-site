@@ -12,3 +12,4 @@
 | 2026-12-03 | Claude Code | Draft animal status transitions, `IAnimalAdoptionRecorder`, unit tests (Red/Green/Refactor), state diagram, TDD evidence row, and ANM-SR-03/04. | PET-5 | Yes; code, tests and docs retained after local `dotnet test` review (69/69 passing). | Gülfem Solak |
 | 2026-12-03 | ChatGPT Codex | Draft the adoption application form, validation, submission tests, form specification, and applicant scenario. | PET-10 / APP-01 | Proposed implementation and documentation. | Ayşe Yılmaz |
 | 2026-12-03 | ChatGPT Codex | Draft SRS sections and requirement attributes for the course template. | PET-64 / NEW-03 | Proposed SRS revision and requirement checks. | Ayşe Yılmaz |
+| 2026-12-04 | ChatGPT Codex | Implement SQLite submission persistence, extend integration tests, and record TDD evidence. | PET-11 / APP-02 | Implementation, tests and evidence recorded in the task branch. | Review pending |

@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Local adoption application database
+/src/PetAdoption.Api/App_Data/
