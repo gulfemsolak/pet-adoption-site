@@ -5,12 +5,17 @@ using PetAdoption.Core.Applications;
 using PetAdoption.Core.Decisions;
 
 var builder = WebApplication.CreateBuilder(args);
+if (builder.Environment.IsDevelopment())
+{
+    builder.Configuration.AddJsonFile("App_Data/application-review.local.json", optional: true);
+}
 
 builder.Services.AddRazorPages();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
         options.LoginPath = "/Applications/StaffSignIn";
+        options.Cookie.Name = "PetAdoption.Staff";
         options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
             ? CookieSecurePolicy.SameAsRequest
             : CookieSecurePolicy.Always;

@@ -8,6 +8,7 @@ using PetAdoption.Core.Authorization;
 namespace PetAdoption.Api.Pages.Applications;
 
 [Authorize(Roles = nameof(Role.Staff) + "," + nameof(Role.Admin))]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class ReviewModel(IApplicationStore store) : PageModel
 {
     public IReadOnlyCollection<AdoptionApplication> Applications { get; private set; } = [];

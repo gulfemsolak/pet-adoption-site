@@ -8,6 +8,7 @@ using PetAdoption.Core.Decisions;
 
 namespace PetAdoption.Api.Pages.Applications;
 
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class StatusModel(
     IApplicationStore store,
     ApplicationWorkflow workflow,

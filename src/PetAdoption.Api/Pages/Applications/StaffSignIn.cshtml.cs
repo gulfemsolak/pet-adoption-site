@@ -14,11 +14,14 @@ public sealed class StaffSignInModel(IConfiguration configuration) : PageModel
     [BindProperty]
     public string? AccessCode { get; set; }
 
-    public bool IsConfigured => !string.IsNullOrWhiteSpace(configuration["ApplicationReview:AccessCode"]);
+    private string? ConfiguredCode => configuration["ApplicationReview:AccessCode"]
+        ?? configuration["ApplicationReview:LocalAccessCode"];
+
+    public bool IsConfigured => !string.IsNullOrWhiteSpace(ConfiguredCode);
 
     public async Task<IActionResult> OnPostAsync()
     {
-        var expected = configuration["ApplicationReview:AccessCode"];
+        var expected = ConfiguredCode;
         if (string.IsNullOrWhiteSpace(expected) || string.IsNullOrEmpty(AccessCode)
             || !CryptographicOperations.FixedTimeEquals(Hash(expected), Hash(AccessCode)))
         {

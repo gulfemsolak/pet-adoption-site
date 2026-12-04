@@ -38,6 +38,9 @@ public sealed class ApplicationWorkflowPageTests : IDisposable
         initial.EnsureSuccessStatusCode();
         var initialHtml = await initial.Content.ReadAsStringAsync();
         Assert.Contains("Submitted", initialHtml);
+        using var staffAction = await Post(owner, statusPath, [], ReadToken(initialHtml), "StartReview");
+        Assert.Equal(HttpStatusCode.NotFound, staffAction.StatusCode);
+
         using var withdrawal = await Submit(owner, statusPath, [], "Withdraw");
         Assert.Equal(HttpStatusCode.Redirect, withdrawal.StatusCode);
         using var current = await owner.GetAsync(statusPath);
@@ -56,6 +59,11 @@ public sealed class ApplicationWorkflowPageTests : IDisposable
         using var staff = CreateClient(factory);
         using var locked = await staff.GetAsync("/Applications/Review");
         Assert.Equal(HttpStatusCode.Redirect, locked.StatusCode);
+        using var deniedSignIn = await Submit(staff, "/Applications/StaffSignIn", new() { ["AccessCode"] = "wrong" });
+        Assert.Equal(HttpStatusCode.OK, deniedSignIn.StatusCode);
+        using var stillLocked = await staff.GetAsync("/Applications/Review");
+        Assert.Equal(HttpStatusCode.Redirect, stillLocked.StatusCode);
+
         using var signIn = await Submit(staff, "/Applications/StaffSignIn", new() { ["AccessCode"] = AccessCode });
         Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
 
@@ -76,11 +84,40 @@ public sealed class ApplicationWorkflowPageTests : IDisposable
         Assert.Equal(HttpStatusCode.Redirect, started.StatusCode);
         using var reviewing = await staff.GetAsync(statusPath);
         Assert.Contains("Under Review", await reviewing.Content.ReadAsStringAsync());
+        using var staffWithdrawal = await Submit(staff, statusPath, [], "Withdraw");
+        Assert.Equal(HttpStatusCode.NotFound, staffWithdrawal.StatusCode);
+        using var missingReason = await Submit(staff, statusPath, [], handler);
+        Assert.Equal(HttpStatusCode.BadRequest, missingReason.StatusCode);
+        Assert.Equal("Under Review", Assert.Single(store.Applications).Status);
+
         using var decided = await Submit(staff, statusPath, new() { ["DecisionReason"] = "Reviewed details." }, handler);
         Assert.Equal(HttpStatusCode.Redirect, decided.StatusCode);
         using var current = await staff.GetAsync(statusPath);
         Assert.Contains(expected, await current.Content.ReadAsStringAsync());
         Assert.Equal(expected, Assert.Single(store.Applications).Status);
+
+        await using var restartedFactory = CreateFactory();
+        Assert.Equal(expected, restartedFactory.Services.GetRequiredService<IApplicationStore>().Get(application.Id)?.Status);
+    }
+
+    [Fact]
+    public void StateDiagram_AllowsOnlyTheFiveDocumentedTransitions()
+    {
+        string[] statuses = ["Submitted", "Under Review", "Approved", "Rejected", "Withdrawn"];
+        var allowed = new HashSet<(string Current, string Target)>
+        {
+            ("Submitted", "Under Review"),
+            ("Submitted", "Withdrawn"),
+            ("Under Review", "Approved"),
+            ("Under Review", "Rejected"),
+            ("Under Review", "Withdrawn")
+        };
+
+        foreach (var current in statuses)
+        foreach (var target in statuses)
+        {
+            Assert.Equal(allowed.Contains((current, target)), ApplicationStatus.CanTransition(current, target));
+        }
     }
 
     private WebApplicationFactory<Program> CreateFactory() => new WorkflowFactory(Path.Combine(directory.FullName, "applications.db"));
