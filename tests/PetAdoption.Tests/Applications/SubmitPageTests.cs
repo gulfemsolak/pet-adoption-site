@@ -95,12 +95,7 @@ public class SubmitPageTests : IDisposable
         await using var factory = CreateFactory();
         using var client = factory.CreateClient(new() { AllowAutoRedirect = false });
         var store = factory.Services.GetRequiredService<IApplicationStore>();
-        var original = new AdoptionApplication(
-            Guid.NewGuid(), Guid.Parse(AvailableAnimalId), ApplicantEmail, Reason, DateTimeOffset.UtcNow)
-        {
-            Status = status
-        };
-        Assert.True(store.TryAdd(original));
+        var original = SeedApplication(store, status);
 
         using var response = await SubmitAsync(client, AvailableAnimalId, email, "A different reason.");
         var html = await response.Content.ReadAsStringAsync();
@@ -123,12 +118,7 @@ public class SubmitPageTests : IDisposable
         await using var factory = CreateFactory();
         using var client = factory.CreateClient(new() { AllowAutoRedirect = false });
         var store = factory.Services.GetRequiredService<IApplicationStore>();
-        var original = new AdoptionApplication(
-            Guid.NewGuid(), Guid.Parse(AvailableAnimalId), ApplicantEmail, Reason, DateTimeOffset.UtcNow)
-        {
-            Status = status
-        };
-        Assert.True(store.TryAdd(original));
+        var original = SeedApplication(store, status);
 
         using var response = await SubmitAsync(client, animalId, email, "A new application.");
 
@@ -188,6 +178,17 @@ public class SubmitPageTests : IDisposable
 
         var store = factory.Services.GetRequiredService<IApplicationStore>();
         Assert.Empty(store.Applications);
+    }
+
+    private static AdoptionApplication SeedApplication(IApplicationStore store, string status)
+    {
+        var application = new AdoptionApplication(
+            Guid.NewGuid(), Guid.Parse(AvailableAnimalId), ApplicantEmail, Reason, DateTimeOffset.UtcNow)
+        {
+            Status = status
+        };
+        Assert.True(store.TryAdd(application));
+        return application;
     }
 
     private ApplicationFactory CreateFactory() => new(DatabasePath);

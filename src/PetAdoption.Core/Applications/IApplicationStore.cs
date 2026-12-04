@@ -5,8 +5,8 @@ public interface IApplicationStore
     IReadOnlyCollection<AdoptionApplication> Applications { get; }
 
     /// <summary>
-    /// Saves the application unless an active application already exists for the same applicant and animal.
-    /// Returns true when a new record is saved.
+    /// Inserts an application and returns true. Returns false if inserting it
+    /// would create a second active application for the same applicant and animal.
     /// </summary>
     bool TryAdd(AdoptionApplication application);
 }
