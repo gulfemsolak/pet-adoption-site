@@ -50,7 +50,14 @@ public class SubmitModel(IApplicationStore store, TimeProvider timeProvider) : P
             Input.Reason!,
             timeProvider.GetUtcNow());
 
-        store.Add(application);
+        if (!store.TryAdd(application))
+        {
+            ModelState.AddModelError(
+                $"{nameof(Input)}.{nameof(InputModel.ContactEmail)}",
+                "You already have an active application for this animal.");
+            return Page();
+        }
+
         ApplicationReference = application.Id;
         return RedirectToPage("./Submit");
     }

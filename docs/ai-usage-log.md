@@ -13,3 +13,4 @@
 | 2026-12-03 | ChatGPT Codex | Draft the adoption application form, validation, submission tests, form specification, and applicant scenario. | PET-10 / APP-01 | Proposed implementation and documentation. | Ayşe Yılmaz |
 | 2026-12-03 | ChatGPT Codex | Draft SRS sections and requirement attributes for the course template. | PET-64 / NEW-03 | Proposed SRS revision and requirement checks. | Ayşe Yılmaz |
 | 2026-12-04 | ChatGPT Codex | Implement SQLite submission persistence, extend integration tests, and record TDD evidence. | PET-11 / APP-02 | Implementation, tests and evidence recorded in the task branch. | Review pending |
+| 2026-12-04 | ChatGPT Codex | Implement duplicate active application rejection, form feedback, and integration tests. | PET-12 / APP-03 | Implementation, tests, and TDD evidence. | Pending team review |

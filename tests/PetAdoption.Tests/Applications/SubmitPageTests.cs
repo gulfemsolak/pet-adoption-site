@@ -17,9 +17,11 @@ public class SubmitPageTests : IDisposable
 
     private const string PagePath = "/Applications/Submit";
     private const string AvailableAnimalId = "baf598c3-705b-4019-b5cd-aee6b051a283";
+    private const string OtherAvailableAnimalId = "df11638d-c993-4c87-baae-3ed249df6d06";
     private const string OnHoldAnimalId = "aa79d809-bdec-464a-b777-eeccf08b9ee4";
     private const string ApplicantEmail = "ada@example.test";
     private const string Reason = "My household is ready to care for Miso.";
+    private const string DuplicateMessage = "You already have an active application for this animal.";
 
     [Fact]
     public async Task ValidSubmission_StoresApplicationAndShowsReceiptWithoutResubmission()
@@ -86,6 +88,72 @@ public class SubmitPageTests : IDisposable
     }
 
     [Theory]
+    [InlineData("Submitted", ApplicantEmail)]
+    [InlineData("Under Review", "  ADA@EXAMPLE.TEST  ")]
+    public async Task DuplicateActiveApplication_ShowsExplanationAndKeepsOriginal(string status, string email)
+    {
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient(new() { AllowAutoRedirect = false });
+        var store = factory.Services.GetRequiredService<IApplicationStore>();
+        var original = SeedApplication(store, status);
+
+        using var response = await SubmitAsync(client, AvailableAnimalId, email, "A different reason.");
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains(DuplicateMessage, html);
+        Assert.Contains("A different reason.", html);
+        Assert.DoesNotContain("Your application was submitted.", html);
+        Assert.Equal(original, Assert.Single(store.Applications));
+    }
+
+    [Theory]
+    [InlineData("Approved", AvailableAnimalId, ApplicantEmail)]
+    [InlineData("Rejected", AvailableAnimalId, ApplicantEmail)]
+    [InlineData("Withdrawn", AvailableAnimalId, ApplicantEmail)]
+    [InlineData("Submitted", OtherAvailableAnimalId, ApplicantEmail)]
+    [InlineData("Submitted", AvailableAnimalId, "other@example.test")]
+    public async Task DistinctOrInactiveApplication_AllowsSubmission(string status, string animalId, string email)
+    {
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient(new() { AllowAutoRedirect = false });
+        var store = factory.Services.GetRequiredService<IApplicationStore>();
+        var original = SeedApplication(store, status);
+
+        using var response = await SubmitAsync(client, animalId, email, "A new application.");
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        var applications = store.Applications;
+        Assert.Contains(original, applications);
+        var newApplication = Assert.Single(applications, application => application.Id != original.Id);
+        Assert.Equal(Guid.Parse(animalId), newApplication.AnimalId);
+        Assert.Equal(email, newApplication.ContactEmail);
+        Assert.Equal("Submitted", newApplication.Status);
+    }
+
+    [Fact]
+    public async Task ConcurrentDuplicateSubmissions_StoreOnlyOneApplication()
+    {
+        await using var firstFactory = CreateFactory();
+        await using var secondFactory = CreateFactory();
+        using var firstClient = firstFactory.CreateClient(new() { AllowAutoRedirect = false });
+        using var secondClient = secondFactory.CreateClient(new() { AllowAutoRedirect = false });
+
+        var submissions = await Task.WhenAll(
+            SubmitAsync(firstClient, AvailableAnimalId, ApplicantEmail, Reason),
+            SubmitAsync(secondClient, AvailableAnimalId, ApplicantEmail, "A different reason."));
+        using var firstResponse = submissions[0];
+        using var secondResponse = submissions[1];
+
+        Assert.Single(submissions, response => response.StatusCode == HttpStatusCode.Redirect);
+        var rejected = Assert.Single(submissions, response => response.StatusCode == HttpStatusCode.OK);
+        Assert.Contains(DuplicateMessage, await rejected.Content.ReadAsStringAsync());
+        var store = firstFactory.Services.GetRequiredService<IApplicationStore>();
+        var saved = Assert.Single(store.Applications);
+        Assert.Equal(firstResponse.StatusCode == HttpStatusCode.Redirect ? Reason : "A different reason.", saved.Reason);
+    }
+
+    [Theory]
     [InlineData("", "", "", "Select an animal.", "Enter your email address.", "Enter a reason for adopting.")]
     [InlineData(AvailableAnimalId, "invalid", "   ", "Enter a valid email address.", "Enter a reason for adopting.", null)]
     [InlineData(OnHoldAnimalId, ApplicantEmail, Reason, "Select an animal currently available for adoption.", Reason, null)]
@@ -110,6 +178,17 @@ public class SubmitPageTests : IDisposable
 
         var store = factory.Services.GetRequiredService<IApplicationStore>();
         Assert.Empty(store.Applications);
+    }
+
+    private static AdoptionApplication SeedApplication(IApplicationStore store, string status)
+    {
+        var application = new AdoptionApplication(
+            Guid.NewGuid(), Guid.Parse(AvailableAnimalId), ApplicantEmail, Reason, DateTimeOffset.UtcNow)
+        {
+            Status = status
+        };
+        Assert.True(store.TryAdd(application));
+        return application;
     }
 
     private ApplicationFactory CreateFactory() => new(DatabasePath);

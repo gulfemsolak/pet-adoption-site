@@ -21,6 +21,7 @@ Each row is one Red → Green (→ Refactor) cycle. Commit SHAs link to GitHub s
 | Card | Test | Red failure (what was missing) | Red output | Green output | Refactor | Author |
 |------|------|--------------------------------|------------|--------------|----------|--------|
 | PET-11 | `SubmitPageTests.ValidSubmission_PersistsApplicationAfterHostStops` | A valid submission returned a receipt, but the application disappeared when the host stopped. | `daa1b56` - restart test failed because there was no database file. | `94cf6dd` - restart test passed and verified the receipt reference, animal ID, applicant email, reason, timestamp and Submitted status after creating a new host. | `70e9f78` - test host configuration isolated in a dedicated factory. | Ayşe Yılmaz (P2) |
+| PET-12 | `SubmitPageTests` | Duplicate submissions received success redirects, including when two hosts shared one database. | `cd913d9` - both active-state rejection cases and the concurrent case failed. | `acee878` - all submission cases passed. | `1561167` - shared test setup for seeded applications. | Ayşe Yılmaz (P2) |
 | PET-26 | `PlacementStateTransitionTests` | Pending placement could not enforce Confirm/Cancel rules; invalid transitions were not rejected with `InvalidPlacementTransitionException`. | Commit [`5abd93b`](https://github.com/gulfemsolak/pet-adoption-site/commit/5abd93b) — failing tests added before domain API existed (`dotnet test` fails: type/member missing). | [`b36b056`](https://github.com/gulfemsolak/pet-adoption-site/commit/b36b056) | [`2a7f53b`](https://github.com/gulfemsolak/pet-adoption-site/commit/2a7f53b) | Ayşegül YILDIZ (P4) |
 | PET-23 / PET-24 | `PlacementFinalizationServiceTests` | No finalization path: eligible apps were not confirmed; ineligible apps and duplicate confirmed placements were not rejected. | [`57822ee`](https://github.com/gulfemsolak/pet-adoption-site/commit/57822ee) — failing service tests. | [`a7dd94c`](https://github.com/gulfemsolak/pet-adoption-site/commit/a7dd94c) | Deferred until persistent repository integration | Ayşegül YILDIZ (P4) |
 | PET-25 | `ConcurrentPlacementFinalizationTests` | Concurrent confirmations for one animal could both succeed; uniqueness was not atomic under competition. | [`c250eb8`](https://github.com/gulfemsolak/pet-adoption-site/commit/c250eb8) — failing concurrency test. | [`3b8b49f`](https://github.com/gulfemsolak/pet-adoption-site/commit/3b8b49f) | Deferred until durable DB unique constraint | Ayşegül YILDIZ (P4) |
@@ -53,6 +54,10 @@ Bootstrap note: `SmokeTests` ([`3c795b4`](https://github.com/gulfemsolak/pet-ado
 
 The .NET 10 build succeeded. VSTest's localhost connection was blocked in this environment (socket error 10013), so the compiled xUnit tests were invoked in-process. Red: 72/75 passed. Green and Refactor: 73/75 passed, including all six submission cases. The same two placement-page tests failed in both snapshots because the local process could not write ASP.NET Core data-protection keys.
 
+### PET-12 local verification
+
+The .NET 10 build succeeded. Compiled xUnit tests were invoked in-process because VSTest could not connect over localhost in this environment. Red: 78/83 passed. Green and Refactor: 81/83 passed, including all 14 submission cases. The same two placement-page cases failed in both runs due to ASP.NET Core data-protection key write permissions.
+
 ## Change history
 
 | Date | Change | Author |
@@ -62,3 +67,4 @@ The .NET 10 build succeeded. VSTest's localhost connection was blocked in this e
 | 2026-12-03 | PET-3: added animal create/edit Red/Green/Refactor cycle; P1 coverage marked Complete. | Gülfem Solak |
 | 2026-12-03 | PET-5: added animal status transition Red/Green/Refactor cycle. | Gülfem Solak |
 | 2026-12-04 | PET-11: recorded submission persistence Red, Green and Refactor. | Ayşe Yılmaz |
+| 2026-12-04 | PET-12: recorded duplicate application Red, Green and Refactor. | Ayşe Yılmaz |
