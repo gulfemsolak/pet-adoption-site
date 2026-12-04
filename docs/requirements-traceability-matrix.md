@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
 - **Work reference** PET-14 / REQ-03, Week 3
-- **Source** [SRS revision 0.3](SRS.md#requirements)
+- **Source** [SRS revision 0.4](SRS.md#requirements)
 - **Change record** [CR-01](requirements-change-log.md#cr-01-pre-placement-review)
 
 Each row identifies the design and verification evidence for one SRS requirement. Coverage describes what the linked checks exercise. Release approval and test results are tracked separately in [TDD evidence](tdd-evidence.md) and the linked PRs.
@@ -11,10 +11,10 @@ Each row identifies the design and verification evidence for one SRS requirement
 | Requirement | Design | Verification or evidence | Coverage |
 | --- | --- | --- | --- |
 | PLC-UR-01 | [Placement form and scenario](placement-specification.md) | [Finalize page tests](../tests/PetAdoption.Tests/Placements/FinalizePageTests.cs) and [successful finalization API test](../tests/PetAdoption.Tests/Placement/PlacementApiTests.cs) | Page rendering and API success covered. Verify the full authorized staff workflow separately. |
-| PLC-SR-01 | [Eligibility precondition](placement-specification.md#form-based-specification) | [Approval eligibility tests](../tests/PetAdoption.Tests/Placement/ApprovedApplicationEligibilityTests.cs) and [placement API tests](../tests/PetAdoption.Tests/Placement/PlacementApiTests.cs) | Baseline approval gate covered. CR-01 adds a separate proposed gate under PLC-SR-04. |
+| PLC-SR-01 | [Eligibility precondition](placement-specification.md#form-based-specification) | [Approval eligibility tests](../tests/PetAdoption.Tests/Placement/ApprovedApplicationEligibilityTests.cs) and [placement API tests](../tests/PetAdoption.Tests/Placement/PlacementApiTests.cs) | Baseline approval gate covered. CR-01 adds a separate gate under PLC-SR-04. |
 | PLC-SR-02 | [Conflicting placement scenario](placement-specification.md#scenario-conflicting-second-placement) | [Duplicate placement service tests](../tests/PetAdoption.Tests/Placement/PlacementFinalizationServiceTests.cs) and [concurrent finalization tests](../tests/PetAdoption.Tests/Placement/ConcurrentPlacementFinalizationTests.cs) | Uniqueness covered in the current in-memory placement repository. |
 | PLC-SR-03 | [Placement state diagram](uml/state-diagrams.md#2-placement-state-diagram) | [Placement state tests](../tests/PetAdoption.Tests/Placement/PlacementStateTransitionTests.cs) | Covers confirmation from Pending and selected terminal-state rejections. |
-| PLC-SR-04 | [Proposed gate and design impact](requirements-change-log.md#cr-01-pre-placement-review), [eligibility ownership](placement-specification.md#ownership-boundaries) | [Planned pre-placement review cases](#plc-sr-04-pre-placement-review) | Proposed after CR-01. Review and PET-21 verification pending. |
+| PLC-SR-04 | [Simulated review decision](requirements-change-log.md#simulated-customer-review) and [eligibility ownership](placement-specification.md#ownership-boundaries) | [Planned pre-placement review cases](#plc-sr-04-pre-placement-review) | Accepted in simulation. Implementation and verification planned under PET-21. |
 | PLC-NFR-01 | [Atomic uniqueness in the placement specification](placement-specification.md#current-persistence-limitation) | [20-attempt concurrency test](../tests/PetAdoption.Tests/Placement/ConcurrentPlacementFinalizationTests.cs) and [concurrent API test](../tests/PetAdoption.Tests/Placement/PlacementApiTests.cs) | Twenty attempts against one animal covered. |
 
 ## Animal records
@@ -53,7 +53,9 @@ Each row identifies the design and verification evidence for one SRS requirement
 
 ### PLC-SR-04 pre-placement review
 
-After the review rule is agreed, test an approved application with a completed review and an approved application with a missing or incomplete review. Hold other eligibility conditions constant. Verify that only the completed-review case can be confirmed, and that the blocked attempts create no confirmed placement. Include a regression case where the application itself lacks approval.
+1. Verify that authorized shelter staff can record completion and unauthorized actors cannot.
+2. Submit confirmation for otherwise eligible applications with missing and incomplete reviews. Verify rejection, an explanation, and unchanged placement data.
+3. Submit confirmation for an approved application with a completed review and verify success. Repeat for an application without approval and for an animal that already has a confirmed placement. Both attempts must be refused.
 
 ### ANM-UR-02 animal browsing
 
