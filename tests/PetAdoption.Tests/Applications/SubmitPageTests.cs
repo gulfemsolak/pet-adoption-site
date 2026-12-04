@@ -1,13 +1,20 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using PetAdoption.Core.Applications;
 
 namespace PetAdoption.Tests.Applications;
 
-public class SubmitPageTests
+public class SubmitPageTests : IDisposable
 {
+    private readonly DirectoryInfo databaseDirectory = Directory.CreateTempSubdirectory("pet-adoption-tests-");
+
+    private string DatabasePath => Path.Combine(databaseDirectory.FullName, "applications.db");
+
     private const string PagePath = "/Applications/Submit";
     private const string AvailableAnimalId = "baf598c3-705b-4019-b5cd-aee6b051a283";
     private const string OnHoldAnimalId = "aa79d809-bdec-464a-b777-eeccf08b9ee4";
@@ -17,7 +24,7 @@ public class SubmitPageTests
     [Fact]
     public async Task ValidSubmission_StoresApplicationAndShowsReceiptWithoutResubmission()
     {
-        await using var factory = new WebApplicationFactory<Program>();
+        await using var factory = CreateFactory();
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
         {
             AllowAutoRedirect = false
@@ -46,6 +53,23 @@ public class SubmitPageTests
         Assert.Equal("Submitted", application.Status);
     }
 
+    [Fact]
+    public async Task ValidSubmission_PersistsApplicationAfterHostStops()
+    {
+        await using (var factory = CreateFactory())
+        {
+            using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+            {
+                AllowAutoRedirect = false
+            });
+
+            using var response = await SubmitAsync(client, AvailableAnimalId, ApplicantEmail, Reason);
+            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        }
+
+        Assert.True(File.Exists(DatabasePath), "A submitted application must survive stopping the host.");
+    }
+
     [Theory]
     [InlineData("", "", "", "Select an animal.", "Enter your email address.", "Enter a reason for adopting.")]
     [InlineData(AvailableAnimalId, "invalid", "   ", "Enter a valid email address.", "Enter a reason for adopting.", null)]
@@ -55,7 +79,7 @@ public class SubmitPageTests
         string animalId, string email, string reason, string firstMessage,
         string secondMessage, string? thirdMessage)
     {
-        await using var factory = new WebApplicationFactory<Program>();
+        await using var factory = CreateFactory();
         using var client = factory.CreateClient();
 
         using var response = await SubmitAsync(client, animalId, email, reason);
@@ -71,6 +95,20 @@ public class SubmitPageTests
 
         var store = factory.Services.GetRequiredService<InMemoryApplicationStore>();
         Assert.Empty(store.Applications);
+    }
+
+    private WebApplicationFactory<Program> CreateFactory() =>
+        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("ApplicationStorage:Path", DatabasePath);
+            builder.ConfigureTestServices(services =>
+                services.AddDataProtection().UseEphemeralDataProtectionProvider());
+        });
+
+    public void Dispose()
+    {
+        File.Delete(DatabasePath);
+        databaseDirectory.Delete();
     }
 
     private static async Task<HttpResponseMessage> SubmitAsync(
