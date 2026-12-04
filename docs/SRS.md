@@ -4,8 +4,8 @@
 
 - **Project:** Online Pet Adoption Site
 - **Audience:** Project team, course reviewers, and shelter representatives
-- **Document revision:** 0.2
-- **Work reference:** PET-64 / NEW-03
+- **Document revision:** 0.3
+- **Work references:** PET-64 / NEW-03 and PET-14 / REQ-03
 
 This software requirements specification (SRS) defines the adoption workflow, the people and interfaces that interact with it, and the criteria used to verify each requirement. The requirements describe the intended system. Implementation and test evidence are tracked separately in the linked work items and [TDD evidence](tdd-evidence.md).
 
@@ -97,10 +97,10 @@ See [architecture](architecture.md) for layer responsibilities and [APP-01](adop
 | Type | Count |
 | --- | ---: |
 | User requirements | 6 |
-| System requirements | 12 |
+| System requirements | 13 |
 | Measurable non-functional requirements | 4 |
 
-Each functional area records the identifier, type, statement, priority and source. [Requirement attributes and verification](#requirement-attributes-and-verification) records the owner, status, rationale, traceability and acceptance checks by the same identifier. **Baseline** identifies an existing requirement carried forward in this revision. **Proposed** identifies a requirement added in NEW-03 for team review. Neither status asserts implementation or test completion.
+Each functional area records the identifier, type, statement, priority and source. [Requirement attributes and verification](#requirement-attributes-and-verification) records the owner, status, rationale, traceability and acceptance checks by the same identifier. The [traceability matrix](requirements-traceability-matrix.md) links every requirement to its design and verification evidence. **Baseline** identifies an existing requirement carried forward in this revision. **Proposed** identifies a requirement pending review. Implementation and test results are tracked separately.
 
 ### Placement Requirements
 
@@ -110,6 +110,7 @@ Each functional area records the identifier, type, statement, priority and sourc
 | PLC-SR-01 | System requirement | The system shall finalize a placement only when the referenced application satisfies the placement eligibility policy. | High | Person 4 / PET-23 |
 | PLC-SR-02 | System requirement | The system shall atomically enforce at most one confirmed placement for each animal. | Critical | Person 4 / PET-24 |
 | PLC-SR-03 | System requirement | The system shall permit a pending placement to become confirmed or cancelled and shall reject transitions from either terminal state. | High | Person 4 / PET-26 |
+| PLC-SR-04 | System requirement (proposed) | Before confirming a placement, the system shall require an eligible approved application and a completed additional staff review. If the additional review is missing or incomplete, the system shall reject confirmation and preserve existing placement data. | High (proposed) | [CR-01](requirements-change-log.md#cr-01-pre-placement-review) / PET-21 |
 | PLC-NFR-01 | Non-functional requirement | In a test of 20 concurrent confirmation attempts for one animal, exactly one attempt shall create a confirmed placement and the stored data shall contain no duplicate confirmed placement. | Critical | Person 4 / PET-25 |
 
 ### Animal Record Requirements
@@ -177,9 +178,10 @@ See the [APP-01 form specification and applicant scenario](adoption-application-
 | ID | Owner | Status | Rationale | Traceability and dependencies | Verification and acceptance criterion |
 | --- | --- | --- | --- | --- | --- |
 | PLC-UR-01 | Person 4 | Baseline | Staff need a consistent way to record final adoption. | PLC-SR-01, PLC-SR-02, PLC-SR-03 | Browser scenario. An authorized staff member finalizes an eligible application and sees a confirmed placement for the correct animal. |
-| PLC-SR-01 | Person 4 | Baseline | Placement depends on application eligibility. | PLC-UR-01, APP-SR-03 | Service test. An eligible application can be finalized. An ineligible application is rejected and produces no confirmed placement. |
+| PLC-SR-01 | Person 4 | Baseline | Placement depends on application eligibility. | PLC-UR-01, APP-SR-03, PLC-SR-04 (proposed) | Service test. An eligible application can be finalized. An ineligible application is rejected and produces no confirmed placement. |
 | PLC-SR-02 | Person 4 | Baseline | Each animal can only be placed once. | PLC-UR-01, PLC-SR-01, PLC-NFR-01 | Integration test. Try two confirmations for one animal. At most one confirmed placement is retained. |
 | PLC-SR-03 | Person 4 | Baseline | Terminal placement states protect the outcome recorded by staff. | PLC-UR-01, PLC-SR-01 | State transition tests. Pending can become Confirmed or Cancelled. Attempts to change a Confirmed or Cancelled record leave its state intact. |
+| PLC-SR-04 | Person 3 (PET-21) | Proposed | An explicit pre-placement review supports a consistent final adoption decision. | PLC-SR-01, APP-SR-03, [CR-01](requirements-change-log.md#cr-01-pre-placement-review) | [Planned eligibility integration tests](requirements-traceability-matrix.md#plc-sr-04-pre-placement-review). Verify rejection for missing or incomplete review and allow an otherwise eligible application with a completed review. |
 | PLC-NFR-01 | Person 4 | Baseline | Concurrent staff actions must preserve single-placement consistency. | PLC-SR-02 | Concurrency test. Start 20 simultaneous valid confirmations for one eligible animal. Exactly one succeeds, and storage contains exactly one confirmed placement for that animal. |
 | ANM-UR-01 | Person 1 | Baseline | Review decisions rely on current animal details. | ANM-SR-01, ANM-SR-02 | Staff workflow. Create an animal and change its details. The saved values appear when the same animal is opened again. |
 | ANM-UR-02 | Person 1 | Proposed | Applicants need to identify available animals before starting an application. | ANM-SR-03, ANM-NFR-01, APP-UR-01 | Browser scenario. With one Available and one On Hold fixture, the available listing includes the Available animal and opens its details. The On Hold fixture is absent from the available list. |
@@ -205,3 +207,4 @@ See the [APP-01 form specification and applicant scenario](adoption-application-
 | --- | --- | --- | --- |
 | 0.1 | Baseline | Initial adoption, animal record, authorization, placement and scope requirements. | PET-9, PET-3, PET-5, PET-17, PET-50, PET-67 |
 | 0.2 | 2026-12-03 | Added the course template sections, completed requirement attributes, and added the proposed animal browsing requirement and measurable performance target. | PET-64 / NEW-03 |
+| 0.3 | 2026-12-04 | Added design and test traceability for the full SRS and recorded the proposed pre-placement review requirement. Customer review is pending. | [PET-14 / REQ-03, CR-01](requirements-change-log.md#cr-01-pre-placement-review) |

@@ -1,0 +1,72 @@
+# Requirements Traceability Matrix
+
+- **Work reference** PET-14 / REQ-03, Week 3
+- **Source** [SRS revision 0.3](SRS.md#requirements)
+- **Change record** [CR-01](requirements-change-log.md#cr-01-pre-placement-review)
+
+Each row identifies the design and verification evidence for one SRS requirement. Coverage describes what the linked checks exercise. Release approval and test results are tracked separately in [TDD evidence](tdd-evidence.md) and the linked PRs.
+
+## Placement
+
+| Requirement | Design | Verification or evidence | Coverage |
+| --- | --- | --- | --- |
+| PLC-UR-01 | [Placement form and scenario](placement-specification.md) | [Finalize page tests](../tests/PetAdoption.Tests/Placements/FinalizePageTests.cs) and [successful finalization API test](../tests/PetAdoption.Tests/Placement/PlacementApiTests.cs) | Page rendering and API success covered. Verify the full authorized staff workflow separately. |
+| PLC-SR-01 | [Eligibility precondition](placement-specification.md#form-based-specification) | [Approval eligibility tests](../tests/PetAdoption.Tests/Placement/ApprovedApplicationEligibilityTests.cs) and [placement API tests](../tests/PetAdoption.Tests/Placement/PlacementApiTests.cs) | Baseline approval gate covered. CR-01 adds a separate proposed gate under PLC-SR-04. |
+| PLC-SR-02 | [Conflicting placement scenario](placement-specification.md#scenario-conflicting-second-placement) | [Duplicate placement service tests](../tests/PetAdoption.Tests/Placement/PlacementFinalizationServiceTests.cs) and [concurrent finalization tests](../tests/PetAdoption.Tests/Placement/ConcurrentPlacementFinalizationTests.cs) | Uniqueness covered in the current in-memory placement repository. |
+| PLC-SR-03 | [Placement state diagram](uml/state-diagrams.md#2-placement-state-diagram) | [Placement state tests](../tests/PetAdoption.Tests/Placement/PlacementStateTransitionTests.cs) | Covers confirmation from Pending and selected terminal-state rejections. |
+| PLC-SR-04 | [Proposed gate and design impact](requirements-change-log.md#cr-01-pre-placement-review), [eligibility ownership](placement-specification.md#ownership-boundaries) | [Planned pre-placement review cases](#plc-sr-04-pre-placement-review) | Proposed after CR-01. Review and PET-21 verification pending. |
+| PLC-NFR-01 | [Atomic uniqueness in the placement specification](placement-specification.md#current-persistence-limitation) | [20-attempt concurrency test](../tests/PetAdoption.Tests/Placement/ConcurrentPlacementFinalizationTests.cs) and [concurrent API test](../tests/PetAdoption.Tests/Placement/PlacementApiTests.cs) | Twenty attempts against one animal covered. |
+
+## Animal records
+
+| Requirement | Design | Verification or evidence | Coverage |
+| --- | --- | --- | --- |
+| ANM-UR-01 | [Animal service](../src/PetAdoption.Core/Animals/AnimalService.cs) and [staff use cases](uml/use-case-diagram.puml) | [Animal create and edit tests](../tests/PetAdoption.Tests/Animals/AnimalServiceTests.cs) | Domain workflow covered. A staff browser walkthrough is planned in the SRS. |
+| ANM-UR-02 | [Applicant browsing use case](uml/use-case-diagram.puml) and [animal availability diagram](uml/state-diagrams.md#3-animal-status-state-diagram) | [Planned animal browsing check](#anm-ur-02-animal-browsing) | Browser coverage planned. |
+| ANM-SR-01 | [Animal service validation](../src/PetAdoption.Core/Animals/AnimalService.cs) | [Required fields, age limits and validation tests](../tests/PetAdoption.Tests/Animals/AnimalServiceTests.cs) | Domain validation covered. |
+| ANM-SR-02 | [Animal update service](../src/PetAdoption.Core/Animals/AnimalService.cs) | [Update, invalid input and missing record tests](../tests/PetAdoption.Tests/Animals/AnimalServiceTests.cs) | ID, validation and missing-record behavior covered. |
+| ANM-SR-03 | [Animal state diagram](uml/state-diagrams.md#3-animal-status-state-diagram) | [Animal status transition tests](../tests/PetAdoption.Tests/Animals/AnimalStatusTransitionTests.cs) | Initial status, transitions and preservation after edits covered. |
+| ANM-SR-04 | [Adoption status rules](uml/state-diagrams.md#3-animal-status-state-diagram) | [Animal adoption transition tests](../tests/PetAdoption.Tests/Animals/AnimalStatusTransitionTests.cs) | Domain adoption and terminal-state rules covered. |
+| ANM-NFR-01 | [Applicant interface](SRS.md#interfaces) and [architecture](architecture.md#1-responsibilities-and-interfaces) | [Planned animal-list performance check](#anm-nfr-01-animal-list-performance) | Timing run pending. |
+
+## Adoption applications
+
+| Requirement | Design | Verification or evidence | Coverage |
+| --- | --- | --- | --- |
+| APP-UR-01 | [Applicant submission scenario](adoption-application-form.md#successful-applicant-scenario) | [Receipt and refresh test](../tests/PetAdoption.Tests/Applications/SubmitPageTests.cs) | Successful form submission and confirmation covered. |
+| APP-UR-02 | [Staff review sequence](uml/sequence-diagram.md) and [PET-13 status design](https://github.com/gulfemsolak/pet-adoption-site/blob/8062b694ad73808308753baeaebc8681ad403352/docs/application-status-workflow.md) | [PET-13 workflow page tests](https://github.com/gulfemsolak/pet-adoption-site/blob/8062b694ad73808308753baeaebc8681ad403352/tests/PetAdoption.Tests/Applications/ApplicationWorkflowPageTests.cs) | Staff queue, sign-in and status display evidence in [PET-13 PR #31](https://github.com/gulfemsolak/pet-adoption-site/pull/31). |
+| APP-SR-01 | [Form specification](adoption-application-form.md#form-specification) | [Form validation, submission and restart tests](../tests/PetAdoption.Tests/Applications/SubmitPageTests.cs) | Valid and invalid submissions, initial status, and persistence covered. |
+| APP-SR-02 | [Duplicate submission rule](adoption-application-form.md#form-specification) | [Duplicate and concurrent submission tests](../tests/PetAdoption.Tests/Applications/SubmitPageTests.cs) | Active statuses, original-record preservation and concurrent attempts covered. |
+| APP-SR-03 | [Application state diagram](uml/state-diagrams.md#1-adoption-application-state-diagram) and [decision authorization table](auth/application-decision-authorization.md) | [PET-13 transition and roles tests](https://github.com/gulfemsolak/pet-adoption-site/blob/8062b694ad73808308753baeaebc8681ad403352/tests/PetAdoption.Tests/Applications/ApplicationWorkflowPageTests.cs) | Transition matrix, denied actions and restart persistence evidence in [PET-13 PR #31](https://github.com/gulfemsolak/pet-adoption-site/pull/31). |
+| APP-NFR-01 | [Submission form and persistence](adoption-application-form.md#form-specification) | [Planned submission performance check](#app-nfr-01-submission-performance) | Timing run pending. |
+
+## Authorization
+
+| Requirement | Design | Verification or evidence | Coverage |
+| --- | --- | --- | --- |
+| AUTH-UR-01 | [Authorization scenario](SRS.md#scenario-applicant-blocked-from-staff-only-operation) and [decision permissions](auth/application-decision-authorization.md) | [Authorization tests](../tests/PetAdoption.Tests/Authorization/AuthorizationTests.cs) and [PET-13 staff sign-in cases](https://github.com/gulfemsolak/pet-adoption-site/blob/8062b694ad73808308753baeaebc8681ad403352/tests/PetAdoption.Tests/Applications/ApplicationWorkflowPageTests.cs) | Role rules and selected browser checks covered. |
+| AUTH-SR-01 | [Protected-operation roles](../src/PetAdoption.Core/Authorization/AuthorizationService.cs) and [authorization decision table](auth/application-decision-authorization.md) | [Role matrix tests](../tests/PetAdoption.Tests/Authorization/AuthorizationTests.cs) and [decision role tests](../tests/PetAdoption.Tests/Decisions/ApplicationDecisionTest.cs) | Role service and decision checks covered. Full operation-level verification remains open. |
+| AUTH-SR-02 | [Unauthorized caller scenario](SRS.md#scenario-applicant-blocked-from-staff-only-operation) | [Decision denials](../tests/PetAdoption.Tests/Decisions/ApplicationDecisionTest.cs) and [PET-13 protected application actions](https://github.com/gulfemsolak/pet-adoption-site/blob/8062b694ad73808308753baeaebc8681ad403352/tests/PetAdoption.Tests/Applications/ApplicationWorkflowPageTests.cs) | Selected application denials covered. Verify anonymous and applicant denials, including unchanged data, at every protected entry point. |
+| AUTH-NFR-01 | [Authorization decision table](auth/application-decision-authorization.md) | [Planned complete authorization check](#auth-nfr-01-authorization-coverage) | Complete 100% denial measurement pending. |
+
+## Planned checks
+
+### PLC-SR-04 pre-placement review
+
+After the review rule is agreed, test an approved application with a completed review and an approved application with a missing or incomplete review. Hold other eligibility conditions constant. Verify that only the completed-review case can be confirmed, and that the blocked attempts create no confirmed placement. Include a regression case where the application itself lacks approval.
+
+### ANM-UR-02 animal browsing
+
+Seed one Available and one On Hold animal. Open the applicant listing, verify that only the Available fixture is offered, and open its details.
+
+### ANM-NFR-01 animal-list performance
+
+Seed 100 synthetic animal records in CI. After one warm-up, time 100 sequential listing requests. At least 95 must succeed within 2 seconds.
+
+### APP-NFR-01 submission performance
+
+Run 100 sequential valid submissions for distinct applicant and animal pairs in CI. Measure request-to-response time, including persistence. At least 95 must succeed within 2 seconds.
+
+### AUTH-NFR-01 authorization coverage
+
+Enumerate every protected operation and run its unauthorized role cases in unit and integration tests. Verify that every invocation is denied and the state before and after the attempted operation matches.
