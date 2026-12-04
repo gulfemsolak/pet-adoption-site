@@ -1,0 +1,40 @@
+@page "{id:guid}"
+@model PetAdoption.Api.Pages.Applications.StatusModel
+@{
+    ViewData["Title"] = "Application status";
+}
+<h1>Application status</h1>
+<div class="panel">
+    <dl>
+        <dt>Reference number</dt>
+        <dd>@Model.Application.Id</dd>
+        <dt>Current status</dt>
+        <dd><strong>@Model.Application.Status</strong></dd>
+    </dl>
+    @if (Model.ErrorMessage is { } error)
+    {
+        <p class="flash err" role="alert">@error</p>
+    }
+    @if (Model.CanStartReview)
+    {
+        <form method="post" asp-page-handler="StartReview">
+            <button type="submit">Start review</button>
+        </form>
+    }
+    @if (Model.CanDecide)
+    {
+        <form method="post">
+            <label asp-for="DecisionReason">Decision reason</label>
+            <textarea asp-for="DecisionReason" required maxlength="1000"></textarea>
+            <span asp-validation-for="DecisionReason"></span>
+            <button type="submit" asp-page-handler="Approve">Approve</button>
+            <button type="submit" asp-page-handler="Reject">Reject</button>
+        </form>
+    }
+    @if (Model.CanWithdraw)
+    {
+        <form method="post" asp-page-handler="Withdraw">
+            <button type="submit">Withdraw application</button>
+        </form>
+    }
+</div>

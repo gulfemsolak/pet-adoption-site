@@ -36,12 +36,13 @@ public sealed class ApplicationWorkflowPageTests : IDisposable
 
         using var initial = await owner.GetAsync(statusPath);
         initial.EnsureSuccessStatusCode();
-        Assert.Contains("Submitted", await initial.Content.ReadAsStringAsync());
+        var initialHtml = await initial.Content.ReadAsStringAsync();
+        Assert.Contains("Submitted", initialHtml);
         using var withdrawal = await Submit(owner, statusPath, [], "Withdraw");
         Assert.Equal(HttpStatusCode.Redirect, withdrawal.StatusCode);
         using var current = await owner.GetAsync(statusPath);
         Assert.Contains("Withdrawn", await current.Content.ReadAsStringAsync());
-        using var invalid = await Submit(owner, statusPath, [], "Withdraw");
+        using var invalid = await Post(owner, statusPath, [], ReadToken(initialHtml), "Withdraw");
         Assert.Equal(HttpStatusCode.Conflict, invalid.StatusCode);
         Assert.Equal("Withdrawn", Assert.Single(factory.Services.GetRequiredService<IApplicationStore>().Applications).Status);
     }
@@ -92,10 +93,20 @@ public sealed class ApplicationWorkflowPageTests : IDisposable
     {
         using var page = await client.GetAsync(path);
         page.EnsureSuccessStatusCode();
-        var html = await page.Content.ReadAsStringAsync();
+        return await Post(client, path, fields, ReadToken(await page.Content.ReadAsStringAsync()), handler);
+    }
+
+    private static string ReadToken(string html)
+    {
         var token = Regex.Match(html, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"");
         Assert.True(token.Success, "The form should include an antiforgery token.");
-        fields["__RequestVerificationToken"] = token.Groups[1].Value;
+        return token.Groups[1].Value;
+    }
+
+    private static async Task<HttpResponseMessage> Post(
+        HttpClient client, string path, Dictionary<string, string> fields, string token, string? handler)
+    {
+        fields["__RequestVerificationToken"] = token;
         using var form = new FormUrlEncodedContent(fields);
         return await client.PostAsync(handler is null ? path : $"{path}?handler={handler}", form);
     }

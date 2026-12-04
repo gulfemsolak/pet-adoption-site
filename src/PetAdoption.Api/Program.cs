@@ -1,10 +1,25 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using PetAdoption.Api.Applications;
 using PetAdoption.Api.Placement;
 using PetAdoption.Core.Applications;
+using PetAdoption.Core.Decisions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Applications/StaffSignIn";
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = false;
+    });
+builder.Services.AddAuthorization();
+builder.Services.AddSingleton<ApplicationReceiptAccess>();
+builder.Services.AddSingleton<ApplicationWorkflow>();
 builder.Services.AddSingleton<IApplicationStore>(services =>
 {
     var configuration = services.GetRequiredService<IConfiguration>();
@@ -13,11 +28,15 @@ builder.Services.AddSingleton<IApplicationStore>(services =>
     return new SqliteApplicationStore(Path.GetFullPath(path, environment.ContentRootPath));
 });
 builder.Services.AddPlacementApi();
+builder.Services.AddSingleton<InMemoryApplicationDecisionStore>();
+builder.Services.AddSingleton<IApplicationDecisionStore, ApplicationDecisionStatusStore>();
 
 var app = builder.Build();
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UseAuthentication();
+app.UseAuthorization();
 
 // Liveness check used to confirm the API is running.
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
