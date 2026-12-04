@@ -6,7 +6,7 @@ using PetAdoption.Core.Applications;
 
 namespace PetAdoption.Api.Pages.Applications;
 
-public class SubmitModel(InMemoryApplicationStore store, TimeProvider timeProvider) : PageModel
+public class SubmitModel(IApplicationStore store, TimeProvider timeProvider) : PageModel
 {
     // The application form uses sample animals until the shared animal catalog is available.
     private static readonly DemoAnimal[] Animals =

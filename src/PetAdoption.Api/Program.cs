@@ -1,10 +1,17 @@
+using PetAdoption.Api.Applications;
 using PetAdoption.Api.Placement;
 using PetAdoption.Core.Applications;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
-builder.Services.AddSingleton<InMemoryApplicationStore>();
+builder.Services.AddSingleton<IApplicationStore>(services =>
+{
+    var configuration = services.GetRequiredService<IConfiguration>();
+    var environment = services.GetRequiredService<IHostEnvironment>();
+    var path = configuration["ApplicationStorage:Path"] ?? "App_Data/applications.db";
+    return new SqliteApplicationStore(Path.GetFullPath(path, environment.ContentRootPath));
+});
 builder.Services.AddPlacementApi();
 
 var app = builder.Build();

@@ -7,5 +7,5 @@ public sealed record AdoptionApplication(
     string Reason,
     DateTimeOffset SubmittedAt)
 {
-    public string Status => "Submitted";
+    public string Status { get; init; } = "Submitted";
 }

@@ -44,7 +44,7 @@ public class SubmitPageTests : IDisposable
         using var refresh = await client.GetAsync(response.Headers.Location);
         Assert.Equal(HttpStatusCode.OK, refresh.StatusCode);
 
-        var store = factory.Services.GetRequiredService<InMemoryApplicationStore>();
+        var store = factory.Services.GetRequiredService<IApplicationStore>();
         var application = Assert.Single(store.Applications);
         Assert.Equal(Guid.Parse(reference.Groups[1].Value), application.Id);
         Assert.Equal(Guid.Parse(AvailableAnimalId), application.AnimalId);
@@ -56,6 +56,7 @@ public class SubmitPageTests : IDisposable
     [Fact]
     public async Task ValidSubmission_PersistsApplicationAfterHostStops()
     {
+        Guid reference;
         await using (var factory = CreateFactory())
         {
             using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
@@ -65,9 +66,23 @@ public class SubmitPageTests : IDisposable
 
             using var response = await SubmitAsync(client, AvailableAnimalId, ApplicantEmail, Reason);
             Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+
+            using var receipt = await client.GetAsync(response.Headers.Location);
+            var html = await receipt.Content.ReadAsStringAsync();
+            var match = Regex.Match(html, @"Reference number <strong>([a-f0-9-]+)</strong>");
+            Assert.True(match.Success, "The receipt must show an application reference.");
+            reference = Guid.Parse(match.Groups[1].Value);
         }
 
-        Assert.True(File.Exists(DatabasePath), "A submitted application must survive stopping the host.");
+        await using var restartedFactory = CreateFactory();
+        var store = restartedFactory.Services.GetRequiredService<IApplicationStore>();
+        var application = Assert.Single(store.Applications);
+        Assert.Equal(reference, application.Id);
+        Assert.Equal(Guid.Parse(AvailableAnimalId), application.AnimalId);
+        Assert.Equal(ApplicantEmail, application.ContactEmail);
+        Assert.Equal(Reason, application.Reason);
+        Assert.NotEqual(default, application.SubmittedAt);
+        Assert.Equal("Submitted", application.Status);
     }
 
     [Theory]
@@ -93,7 +108,7 @@ public class SubmitPageTests : IDisposable
             Assert.Contains(thirdMessage, html);
         }
 
-        var store = factory.Services.GetRequiredService<InMemoryApplicationStore>();
+        var store = factory.Services.GetRequiredService<IApplicationStore>();
         Assert.Empty(store.Applications);
     }
 
