@@ -112,13 +112,17 @@ public class SubmitPageTests : IDisposable
         Assert.Empty(store.Applications);
     }
 
-    private WebApplicationFactory<Program> CreateFactory() =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+    private ApplicationFactory CreateFactory() => new(DatabasePath);
+
+    private sealed class ApplicationFactory(string databasePath) : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-            builder.UseSetting("ApplicationStorage:Path", DatabasePath);
+            builder.UseSetting("ApplicationStorage:Path", databasePath);
             builder.ConfigureTestServices(services =>
                 services.AddDataProtection().UseEphemeralDataProtectionProvider());
-        });
+        }
+    }
 
     public void Dispose()
     {
