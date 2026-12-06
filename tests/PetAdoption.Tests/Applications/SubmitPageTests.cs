@@ -34,17 +34,26 @@ public class SubmitPageTests : IDisposable
 
         using var response = await SubmitAsync(client, AvailableAnimalId, ApplicantEmail, Reason);
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.NotNull(response.Headers.Location);
+        var location = Assert.IsType<Uri>(response.Headers.Location);
+        Assert.StartsWith("/Applications/Confirmation/", location.OriginalString);
 
-        using var receipt = await client.GetAsync(response.Headers.Location);
+        using var receipt = await client.GetAsync(location);
         var html = await receipt.Content.ReadAsStringAsync();
         Assert.Equal(HttpStatusCode.OK, receipt.StatusCode);
+        Assert.Contains("<h1>Application confirmation</h1>", html);
         Assert.Contains("Your application was submitted.", html);
+        Assert.Contains(">Submitted</span>", html);
+        Assert.DoesNotContain("Submit application</button>", html);
         var reference = Regex.Match(html, @"Reference number <strong>([\da-f-]+)</strong>");
         Assert.True(reference.Success);
 
-        using var refresh = await client.GetAsync(response.Headers.Location);
+        using var refresh = await client.GetAsync(location);
         Assert.Equal(HttpStatusCode.OK, refresh.StatusCode);
+        Assert.Contains(reference.Groups[1].Value, await refresh.Content.ReadAsStringAsync());
+
+        using var otherBrowser = factory.CreateClient(new() { AllowAutoRedirect = false });
+        using var unownedReceipt = await otherBrowser.GetAsync(location);
+        Assert.Equal(HttpStatusCode.NotFound, unownedReceipt.StatusCode);
 
         var store = factory.Services.GetRequiredService<IApplicationStore>();
         var application = Assert.Single(store.Applications);
@@ -53,6 +62,7 @@ public class SubmitPageTests : IDisposable
         Assert.Equal(ApplicantEmail, application.ContactEmail);
         Assert.Equal(Reason, application.Reason);
         Assert.Equal("Submitted", application.Status);
+        Assert.Contains($"/Applications/Status/{application.Id}", html);
     }
 
     [Fact]
@@ -104,6 +114,7 @@ public class SubmitPageTests : IDisposable
         Assert.Contains(DuplicateMessage, html);
         Assert.Contains("A different reason.", html);
         Assert.DoesNotContain("Your application was submitted.", html);
+        Assert.Contains("Submit application</button>", html);
         Assert.Equal(original, Assert.Single(store.Applications));
     }
 
