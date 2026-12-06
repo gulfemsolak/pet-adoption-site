@@ -31,7 +31,7 @@ public sealed class ApplicationHistoryService
         if (string.IsNullOrWhiteSpace(decision))
             throw new ArgumentException("Decision is required.", nameof(decision));
 
-        string? normalizedReason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
+        string? normalizedReason = NormalizeOptionalText(reason);
 
         _entries.Add(new ApplicationHistoryEntry(
             applicationId.Trim(),
@@ -45,11 +45,18 @@ public sealed class ApplicationHistoryService
     {
         EnsureAuthorizedRole(requesterRole);
 
+        var normalizedApplicationId = applicationId.Trim();
+
         return _entries
-            .Where(e => e.ApplicationId == applicationId.Trim())
+            .Where(e => e.ApplicationId == normalizedApplicationId)
             .OrderBy(e => e.Timestamp)
             .ToList()
             .AsReadOnly();
+    }
+
+    private static string? NormalizeOptionalText(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }
 
     private static void EnsureAuthorizedRole(string role)
