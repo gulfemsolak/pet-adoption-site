@@ -6,14 +6,6 @@
 
 <h1>Adoption application</h1>
 
-@if (Model.ApplicationReference is { } reference)
-{
-    <div class="flash ok" role="status">
-        Your application was submitted. Reference number <strong>@reference</strong>
-        <a asp-page="./Status" asp-route-id="@reference">View application status</a>
-    </div>
-}
-
 <form method="post" class="panel" novalidate>
     @if (!ViewData.ModelState.IsValid)
     {

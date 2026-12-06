@@ -21,9 +21,6 @@ public class SubmitModel(IApplicationStore store, TimeProvider timeProvider, App
     [BindProperty]
     public InputModel Input { get; set; } = new();
 
-    [TempData]
-    public Guid? ApplicationReference { get; set; }
-
     public IEnumerable<SelectListItem> AvailableAnimals => Animals
         .Where(animal => animal.IsAvailable)
         .Select(animal => new SelectListItem(animal.Name, animal.Id.ToString()));
@@ -61,8 +58,7 @@ public class SubmitModel(IApplicationStore store, TimeProvider timeProvider, App
         }
 
         receiptAccess.Grant(HttpContext, application.Id);
-        ApplicationReference = application.Id;
-        return RedirectToPage("./Submit");
+        return RedirectToPage("./Confirmation", new { id = application.Id });
     }
 
     private sealed record DemoAnimal(Guid Id, string Name, bool IsAvailable);
