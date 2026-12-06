@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using PetAdoption.Core.Applications;
 using PetAdoption.Core.Authorization;
 using PetAdoption.Core.Decisions;
 using PetAdoption.Core.Placement;
@@ -10,6 +11,7 @@ namespace PetAdoption.Api.Pages.Placements;
 public class FinalizeModel(
     PlacementFinalizationService placementService,
     ApplicationDecisionService decisionService,
+    IApplicationStore applications,
     TimeProvider timeProvider) : PageModel
 {
     [BindProperty]
@@ -40,9 +42,16 @@ public class FinalizeModel(
         {
             if (Input.SeedApproval)
             {
+                var actor = User.IsInRole(nameof(Role.Admin)) ? Role.Admin : Role.Staff;
+                if (applications.Get(Input.ApplicationId) is not null
+                    && !User.IsInRole(nameof(Role.Staff)) && !User.IsInRole(nameof(Role.Admin)))
+                {
+                    return Forbid();
+                }
+
                 decisionService.Approve(
                     Input.ApplicationId.ToString(),
-                    Role.Staff,
+                    actor,
                     string.IsNullOrWhiteSpace(Input.ApprovalReason)
                         ? "Approved via finalize page"
                         : Input.ApprovalReason.Trim());
@@ -57,6 +66,12 @@ public class FinalizeModel(
             SuccessMessage =
                 $"Placement confirmed for animal {placement.AnimalId}.";
             ResultStatus = placement.Status.ToString();
+            return Page();
+        }
+        catch (InvalidApplicationStatusTransitionException exception)
+        {
+            ErrorMessage = exception.Message;
+            ResultStatus = "error";
             return Page();
         }
         catch (IneligiblePlacementApplicationException)

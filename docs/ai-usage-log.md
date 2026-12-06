@@ -15,5 +15,6 @@
 | 2026-12-06 | ChatGPT Codex | Run a simulated scenario walkthrough and artifact-based requirements review. | PET-65 / REQ-07 | Elicitation and review notes, OQ-02 resolution, and weekly feedback log. | Pending independent team review |
 | 2026-12-04 | ChatGPT Codex | Implement SQLite submission persistence, extend integration tests, and record TDD evidence. | PET-11 / APP-02 | Implementation, tests and evidence recorded in the task branch. | Review pending |
 | 2026-12-04 | ChatGPT Codex | Implement duplicate active application rejection, form feedback, and integration tests. | PET-12 / APP-03 | Implementation, tests, and TDD evidence. | Pending team review |
+| 2026-12-04 | ChatGPT Codex | Implement the application status workflow, access checks, and integration tests. | PET-13 / APP-04 | Implementation, tests, and TDD evidence. | Pending team review |
 | 2026-12-04 | ChatGPT Codex | Map SRS requirements to design and verification evidence, and document the first change and simulated review. | PET-14 / REQ-03 | Traceability matrix, CR-01, and review scenario. | Pending team review |
 | 2026-12-06 | ChatGPT Codex | Document CR-02 and map the proposed review outcome and reason requirement to design and planned checks. | PET-45 / REQ-04 | Change log, SRS, and traceability matrix updated. | Pending team review |
