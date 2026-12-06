@@ -1,4 +1,4 @@
-using PetAdoption.Core.Audit;
+using PetAdoption.Core;
 using Xunit;
 
 namespace PetAdoption.Tests;
