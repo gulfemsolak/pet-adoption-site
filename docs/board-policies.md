@@ -87,19 +87,13 @@ Before/after evidence: [`process-improvement-2-2026-12-08.md`](./process-improve
 - WIP limits and instructor access notes: [`kanban-board-config.md`](./kanban-board-config.md)
 - Jira ↔ GitHub linking evidence: PET-49 (`docs/jira-github-integration.md` once that PR is merged)
 - Metrics snapshots (Week 2+): PET-51, PET-27, PET-28
-<<<<<<< HEAD
 - Bottleneck / Review-queue improvement: PET-27 (`kanban-metrics-bottleneck-2026-12-08.md`)
-=======
 - Process improvement #2 (PR mergeability): PET-77 (`process-improvement-2-2026-12-08.md`)
->>>>>>> origin/main
 
 ## Change history
 
 | Date | Change | Author |
 |------|--------|--------|
 | 2026-12-02 | Initial Definition of Done and board policies recorded for PET-70. | Ayşegül Yıldız |
-<<<<<<< HEAD
 | 2026-12-08 | PET-27: added Review-queue rule after Review WIP bottleneck. | Ayşegül Yıldız |
-=======
 | 2026-12-08 | PET-77: added PR mergeability check after AI-usage-log conflicts. | Ayşegül Yıldız |
->>>>>>> origin/main
