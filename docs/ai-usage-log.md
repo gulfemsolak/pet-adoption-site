@@ -23,3 +23,7 @@
 | 2026-12-08 | Cursor | Record process improvement #2: PR mergeability check after AI-usage-log conflicts, with before/after PR evidence. | PET-77 | Yes; `docs/process-improvement-2-2026-12-08.md` and `board-policies.md` update retained after mergeability re-check on open PRs. | Ayşegül YILDIZ |
 | 2026-12-08 | Cursor | Automate three main-workflow acceptance scenarios in CI and link each to requirement IDs. | PET-78 | Yes; `MainWorkflowAcceptanceTests` and `docs/acceptance-scenarios-pet-78.md` retained after local green run (3/3). | Ayşegül YILDIZ |
 | 2026-12-08 | Cursor | Draft coordinated integrated progress report linking team evidence for Dec 20 hand-in. | PET-76 | Yes; `docs/integrated-progress-report.md` retained after section checklist review. | Ayşegül YILDIZ |
+| 2026-12-08 | Cursor | Record PET-56 board review (WIP, blocked check, improvement, rota). | PET-56 | Yes; `docs/board-review-2026-12-08-pet-56.md` retained after board check. | Ayşegül YILDIZ |
+| 2026-12-08 | Cursor | Prep PET-57 20 December board review notes. | PET-57 | Yes; `docs/board-review-2026-12-08-pet-57.md` retained after metrics check. | Ayşegül YILDIZ |
+| 2026-12-08 | Cursor | Prep PET-58 final submission check notes. | PET-58 | Yes; `docs/board-review-2026-12-08-pet-58.md` retained after column inventory. | Ayşegül YILDIZ |
+| 2026-12-08 | Cursor | Draft PET-59 report/presentation pack with Person 4 Kanban section. | PET-59 | Yes; `docs/report-and-presentation-draft-pet-59.md` retained after section review. | Ayşegül YILDIZ |
