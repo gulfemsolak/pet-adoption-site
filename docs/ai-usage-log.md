@@ -25,3 +25,7 @@
 | 2026-12-08 | Cursor | Draft coordinated integrated progress report linking team evidence for Dec 20 hand-in. | PET-76 | Yes; `docs/integrated-progress-report.md` retained after section checklist review. | Ayşegül YILDIZ |
 | 2026-12-08 | Cursor | Draft weekly Kanban metrics, name Review bottleneck, and add Review-queue working-agreement rule. | PET-27 | Yes; `docs/kanban-metrics-bottleneck-2026-12-08.md` and `board-policies.md` update retained after Jira WIP check. | Ayşegül YILDIZ |
 | 2026-12-08 | Cursor | Draft final Kanban metrics pack and capture board evidence screenshot. | PET-28 | Yes; `docs/kanban-final-metrics-2026-12-08.md` and `docs/evidence/kanban-board-2026-12-08.png` retained after board UI check. | Ayşegül YILDIZ |
+| 2026-12-08 | Cursor | Record PET-56 board review (WIP, blocked check, improvement, rota). | PET-56 | Yes; `docs/board-review-2026-12-08-pet-56.md` retained after board check. | Ayşegül YILDIZ |
+| 2026-12-08 | Cursor | Prep PET-57 20 December board review notes. | PET-57 | Yes; `docs/board-review-2026-12-08-pet-57.md` retained after metrics check. | Ayşegül YILDIZ |
+| 2026-12-08 | Cursor | Prep PET-58 final submission check notes. | PET-58 | Yes; `docs/board-review-2026-12-08-pet-58.md` retained after column inventory. | Ayşegül YILDIZ |
+| 2026-12-08 | Cursor | Draft PET-59 report/presentation pack with Person 4 Kanban section. | PET-59 | Yes; `docs/report-and-presentation-draft-pet-59.md` retained after section review. | Ayşegül YILDIZ |
