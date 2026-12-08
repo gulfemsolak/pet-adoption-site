@@ -45,6 +45,16 @@ Throughput counts cards that enter **Done** in the measurement window. Work-item
 
 Default reviewer: **Gülfem** for everyone’s PRs; Gülfem’s PRs are reviewed by **Ayşe**. AI tools are never listed as git co-authors or PR contributors; course AI use is recorded only in [`ai-usage-log.md`](./ai-usage-log.md).
 
+### Review-queue rule (PET-27 process improvement)
+
+PET-51 showed **Review** as the only column over its WIP cap (6 cards vs limit 3). To keep that bottleneck from returning:
+
+1. **Respect Review WIP hard:** do not move a card into **Review** while Review already has **3** cards. Finish or return one Review card first.
+2. **Enter Review only when mergeable:** the PR must already request the default reviewer, and conflicts with `main` must be resolved (or clearly owned) before the card leaves In Progress.
+3. **Prefer draining Review:** when Review is near its limit, teammates prioritise approve/merge or conflict fixes over opening additional Review-bound PRs.
+
+Effect check and metrics: [`kanban-metrics-bottleneck-2026-12-08.md`](./kanban-metrics-bottleneck-2026-12-08.md).
+
 ## Definition of Done (team)
 
 A card may move to **Done** only when all of the following hold:
@@ -77,6 +87,7 @@ Before/after evidence: [`process-improvement-2-2026-12-08.md`](./process-improve
 - WIP limits and instructor access notes: [`kanban-board-config.md`](./kanban-board-config.md)
 - Jira ↔ GitHub linking evidence: PET-49 (`docs/jira-github-integration.md` once that PR is merged)
 - Metrics snapshots (Week 2+): PET-51, PET-27, PET-28
+- Bottleneck / Review-queue improvement: PET-27 (`kanban-metrics-bottleneck-2026-12-08.md`)
 - Process improvement #2 (PR mergeability): PET-77 (`process-improvement-2-2026-12-08.md`)
 
 ## Change history
@@ -84,4 +95,5 @@ Before/after evidence: [`process-improvement-2-2026-12-08.md`](./process-improve
 | Date | Change | Author |
 |------|--------|--------|
 | 2026-12-02 | Initial Definition of Done and board policies recorded for PET-70. | Ayşegül Yıldız |
+| 2026-12-08 | PET-27: added Review-queue rule after Review WIP bottleneck. | Ayşegül Yıldız |
 | 2026-12-08 | PET-77: added PR mergeability check after AI-usage-log conflicts. | Ayşegül Yıldız |
