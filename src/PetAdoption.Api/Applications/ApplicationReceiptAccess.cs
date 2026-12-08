@@ -10,13 +10,20 @@ public sealed class ApplicationReceiptAccess(IDataProtectionProvider protection,
 
     public void Grant(HttpContext context, Guid applicationId)
     {
-        context.Response.Cookies.Append(CookieName, protector.Protect(applicationId.ToString("D")), new CookieOptions
+        var receipt = protector.Protect(applicationId.ToString("D"));
+        GrantForPage("Confirmation");
+        GrantForPage("Status");
+
+        void GrantForPage(string page)
         {
-            Path = $"/Applications/Status/{applicationId:D}",
-            HttpOnly = true,
-            SameSite = SameSiteMode.Lax,
-            Secure = context.Request.IsHttps || !environment.IsDevelopment()
-        });
+            context.Response.Cookies.Append(CookieName, receipt, new CookieOptions
+            {
+                Path = $"{context.Request.PathBase}/Applications/{page}/{applicationId:D}",
+                HttpOnly = true,
+                SameSite = SameSiteMode.Lax,
+                Secure = context.Request.IsHttps || !environment.IsDevelopment()
+            });
+        }
     }
 
     public bool Owns(HttpContext context, Guid applicationId)

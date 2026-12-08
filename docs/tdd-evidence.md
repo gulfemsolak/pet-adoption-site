@@ -23,6 +23,7 @@ Each row is one Red → Green (→ Refactor) cycle. Commit SHAs link to GitHub s
 | PET-11 | `SubmitPageTests.ValidSubmission_PersistsApplicationAfterHostStops` | A valid submission returned a receipt, but the application disappeared when the host stopped. | `daa1b56` - restart test failed because there was no database file. | `94cf6dd` - restart test passed and verified the receipt reference, animal ID, applicant email, reason, timestamp and Submitted status after creating a new host. | `70e9f78` - test host configuration isolated in a dedicated factory. | Ayşe Yılmaz (P2) |
 | PET-12 | `SubmitPageTests` | Duplicate submissions received success redirects, including when two hosts shared one database. | `cd913d9` - both active-state rejection cases and the concurrent case failed. | `acee878` - all submission cases passed. | `1561167` - shared test setup for seeded applications. | Ayşe Yılmaz (P2) |
 | PET-13 | `ApplicationWorkflowPageTests` | Applicants could not see or withdraw applications, and staff review and decision transitions had no application status page. | `7b98f84` - three workflow cases failed because workflow routes were missing. | `461fc35` - all three workflow cases passed. | `fd403c7` - verified permissions, decision reason validation, restart persistence, and the complete transition matrix. | Ayşe Yılmaz (P2) |
+| PET-66 | `SubmitPageTests.ValidSubmission_StoresApplicationAndShowsReceiptWithoutResubmission` | A valid POST redirected to the blank submission form instead of a dedicated confirmation page. | `90803de` - the redirect-path assertion failed. | `470207a` - the receipt shows Submitted, survives refresh, and requires the submitting browser's receipt cookie. Duplicate errors remain on the form. | No separate refactor was required. | Ayşe Yılmaz (P2) |
 | PET-26 | `PlacementStateTransitionTests` | Pending placement could not enforce Confirm/Cancel rules; invalid transitions were not rejected with `InvalidPlacementTransitionException`. | Commit [`5abd93b`](https://github.com/gulfemsolak/pet-adoption-site/commit/5abd93b) — failing tests added before domain API existed (`dotnet test` fails: type/member missing). | [`b36b056`](https://github.com/gulfemsolak/pet-adoption-site/commit/b36b056) | [`2a7f53b`](https://github.com/gulfemsolak/pet-adoption-site/commit/2a7f53b) | Ayşegül YILDIZ (P4) |
 | PET-23 / PET-24 | `PlacementFinalizationServiceTests` | No finalization path: eligible apps were not confirmed; ineligible apps and duplicate confirmed placements were not rejected. | [`57822ee`](https://github.com/gulfemsolak/pet-adoption-site/commit/57822ee) — failing service tests. | [`a7dd94c`](https://github.com/gulfemsolak/pet-adoption-site/commit/a7dd94c) | Deferred until persistent repository integration | Ayşegül YILDIZ (P4) |
 | PET-25 | `ConcurrentPlacementFinalizationTests` | Concurrent confirmations for one animal could both succeed; uniqueness was not atomic under competition. | [`c250eb8`](https://github.com/gulfemsolak/pet-adoption-site/commit/c250eb8) — failing concurrency test. | [`3b8b49f`](https://github.com/gulfemsolak/pet-adoption-site/commit/3b8b49f) | Deferred until durable DB unique constraint | Ayşegül YILDIZ (P4) |
@@ -63,6 +64,10 @@ The .NET 10 build succeeded. Compiled xUnit tests were invoked in-process becaus
 
 The .NET 10 build succeeded. The compiled xUnit tests were invoked in-process because localhost VSTest connections are blocked in this environment. Red: 81/86 passed. Green: 84/86 passed. Refactor: 85/87 passed, including all application workflow and submission cases. The same two placement-page cases failed in each run due to ASP.NET Core data-protection key write permissions.
 
+### PET-66 local verification
+
+The .NET 10 build succeeded. The xUnit cases were invoked in-process because VSTest loopback is restricted in this environment. Red: the targeted receipt case failed on its route assertion. Green: 85 of 87 cases passed, including all submission and workflow cases. Two existing placement-page cases failed due to local ASP.NET Core data-protection key write permissions.
+
 ## Change history
 
 | Date | Change | Author |
@@ -74,3 +79,4 @@ The .NET 10 build succeeded. The compiled xUnit tests were invoked in-process be
 | 2026-12-04 | PET-11: recorded submission persistence Red, Green and Refactor. | Ayşe Yılmaz |
 | 2026-12-04 | PET-12: recorded duplicate application Red, Green and Refactor. | Ayşe Yılmaz |
 | 2026-12-04 | PET-13: recorded application status workflow Red, Green and Refactor. | Ayşe Yılmaz |
+| 2026-12-06 | PET-66: recorded dedicated confirmation page Red and Green evidence. | Ayşe Yılmaz |

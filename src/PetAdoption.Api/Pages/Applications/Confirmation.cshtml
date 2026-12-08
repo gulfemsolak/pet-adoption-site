@@ -1,0 +1,15 @@
+@page "{id:guid}"
+@using PetAdoption.Core.Applications
+@model PetAdoption.Api.Pages.Applications.ConfirmationModel
+@{
+    ViewData["Title"] = "Application confirmation";
+}
+
+<h1>Application confirmation</h1>
+<section class="panel">
+    <p class="flash ok" role="status">
+        Your application was submitted. Reference number <strong>@Model.ApplicationReference</strong>
+    </p>
+    <p>Initial status <span class="status-badge pending">@ApplicationStatus.Submitted</span></p>
+    <a asp-page="./Status" asp-route-id="@Model.ApplicationReference">View application status</a>
+</section>
