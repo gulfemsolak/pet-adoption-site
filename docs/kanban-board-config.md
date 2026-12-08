@@ -42,5 +42,7 @@ Status: **instructor not yet added**. Add the instructor under Project settings 
 - PET-70 / NEW-07 – Definition of Done and board policies → [`board-policies.md`](./board-policies.md)
 - PET-71 / NEW-16 – Plan import and board cleanup → [`board-plan-import.md`](./board-plan-import.md)
 - PET-51 – first metrics snapshot → [`kanban-metrics-snapshot-2026-12-02.md`](./kanban-metrics-snapshot-2026-12-02.md)
+- PET-27 – weekly metrics + Review bottleneck improvement → [`kanban-metrics-bottleneck-2026-12-08.md`](./kanban-metrics-bottleneck-2026-12-08.md)
+- PET-28 – final Kanban metrics / board evidence (later)
 - PET-27 – weekly metrics + Review bottleneck → [`kanban-metrics-bottleneck-2026-12-08.md`](./kanban-metrics-bottleneck-2026-12-08.md)
 - PET-28 – final Kanban metrics / board evidence → [`kanban-final-metrics-2026-12-08.md`](./kanban-final-metrics-2026-12-08.md)
