@@ -2,11 +2,13 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using PetAdoption.Api.Applications;
 using PetAdoption.Core.Applications;
 
 namespace PetAdoption.Api.Pages.Applications;
 
-public class SubmitModel(IApplicationStore store, TimeProvider timeProvider) : PageModel
+public class SubmitModel(IApplicationStore store, TimeProvider timeProvider, ApplicationReceiptAccess receiptAccess)
+    : PageModel
 {
     // The application form uses sample animals until the shared animal catalog is available.
     private static readonly DemoAnimal[] Animals =
@@ -58,6 +60,7 @@ public class SubmitModel(IApplicationStore store, TimeProvider timeProvider) : P
             return Page();
         }
 
+        receiptAccess.Grant(HttpContext, application.Id);
         ApplicationReference = application.Id;
         return RedirectToPage("./Submit");
     }

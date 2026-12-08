@@ -1,0 +1,30 @@
+@page
+@model PetAdoption.Api.Pages.Applications.ReviewModel
+@{
+    ViewData["Title"] = "Application review";
+}
+<h1>Application review</h1>
+<div class="panel">
+    @if (Model.Applications.Count == 0)
+    {
+        <p>No applications have been submitted.</p>
+    }
+    else
+    {
+        <table>
+            <thead><tr><th scope="col">Reference</th><th scope="col">Current status</th></tr></thead>
+            <tbody>
+                @foreach (var application in Model.Applications)
+                {
+                    <tr>
+                        <td><a asp-page="./Status" asp-route-id="@application.Id">@application.Id</a></td>
+                        <td>@application.Status</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+<form method="post" asp-page-handler="SignOut">
+    <button type="submit">Sign out</button>
+</form>
