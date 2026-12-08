@@ -40,3 +40,5 @@
 ## Follow-up
 
 Use these notes as input for PET-9, the initial SRS. Track open questions until the team agrees on the corresponding rules.
+
+See the [PET-65 scenario walkthrough and requirements review](PET-65-elicitation-and-review.md) for the second elicitation technique and the OQ-02 decision.

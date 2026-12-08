@@ -33,3 +33,24 @@ This review is a simulated course-project exercise using stakeholder roles.
 [SRS revision 0.4](SRS.md#placement-requirements) records PLC-SR-04 as accepted in the simulation and retains PLC-SR-01 for the current eligibility baseline. The [traceability matrix](requirements-traceability-matrix.md#placement) links both requirements to the affected design and the [planned review-gate tests](requirements-traceability-matrix.md#plc-sr-04-pre-placement-review).
 
 [PET-45](https://aysegulyildizy.atlassian.net/browse/PET-45) tracks the second requirements change in Week 4.
+
+## CR-02 pre-placement review outcome and reason
+
+| Field | Record |
+| --- | --- |
+| Recorded on | 2026-12-06 |
+| Owner | Ayşe Yılmaz, Person 2 |
+| Work reference | [PET-45 / REQ-04](https://aysegulyildizy.atlassian.net/browse/PET-45), Week 4 |
+| Status | Proposed for team review |
+| Requirement impact | New PLC-SR-05, which specifies the outcome and reason for the review required by PLC-SR-04 |
+| Reason | A review marked complete can represent either a favorable or an unfavorable decision. A recorded outcome and reason let staff explain why a placement was permitted or blocked. |
+
+### Requirement change
+
+CR-01 requires authorized staff to complete a pre-placement review. CR-02 proposes that staff record an explicit outcome, `Cleared` or `Not Cleared`, and a non-blank reason for that outcome. A submission with a missing outcome or a blank or whitespace-only reason is rejected and retains any existing review record. Only a recorded `Cleared` outcome with a reason satisfies this review gate. Other placement eligibility and uniqueness rules still apply.
+
+### Design and verification impact
+
+- The pre-placement review record carries the outcome and reason. The [placement eligibility policy](../src/PetAdoption.Core/Placement/ApprovedApplicationEligibilityPolicy.cs) consumes the recorded result before placement confirmation.
+- The [placement form specification](placement-specification.md#form-based-specification) and [staff role design](auth/application-decision-authorization.md#authorization-decision-table-application-review--decision) are the affected design references.
+- [SRS revision 0.5](SRS.md#placement-requirements) defines PLC-SR-05. The [traceability matrix](requirements-traceability-matrix.md#placement) links it to existing regression coverage and the [planned CR-02 verification cases](requirements-traceability-matrix.md#plc-sr-05-review-outcome-and-reason).

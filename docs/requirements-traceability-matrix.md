@@ -1,8 +1,8 @@
 # Requirements Traceability Matrix
 
-- **Work reference** PET-14 / REQ-03, Week 3
-- **Source** [SRS revision 0.4](SRS.md#requirements)
-- **Change record** [CR-01](requirements-change-log.md#cr-01-pre-placement-review)
+- **Work references** PET-14 / REQ-03, Week 3, and PET-45 / REQ-04, Week 4
+- **Source** [SRS revision 0.5](SRS.md#requirements)
+- **Change records** [CR-01](requirements-change-log.md#cr-01-pre-placement-review) and [CR-02](requirements-change-log.md#cr-02-pre-placement-review-outcome-and-reason)
 
 Each row identifies the design and verification evidence for one SRS requirement. Coverage describes what the linked checks exercise. Release approval and test results are tracked separately in [TDD evidence](tdd-evidence.md) and the linked PRs.
 
@@ -15,6 +15,7 @@ Each row identifies the design and verification evidence for one SRS requirement
 | PLC-SR-02 | [Conflicting placement scenario](placement-specification.md#scenario-conflicting-second-placement) | [Duplicate placement service tests](../tests/PetAdoption.Tests/Placement/PlacementFinalizationServiceTests.cs) and [concurrent finalization tests](../tests/PetAdoption.Tests/Placement/ConcurrentPlacementFinalizationTests.cs) | Uniqueness covered in the current in-memory placement repository. |
 | PLC-SR-03 | [Placement state diagram](uml/state-diagrams.md#2-placement-state-diagram) | [Placement state tests](../tests/PetAdoption.Tests/Placement/PlacementStateTransitionTests.cs) | Covers confirmation from Pending and selected terminal-state rejections. |
 | PLC-SR-04 | [Simulated review decision](requirements-change-log.md#simulated-customer-review) and [eligibility ownership](placement-specification.md#ownership-boundaries) | [Planned pre-placement review cases](#plc-sr-04-pre-placement-review) | Accepted in simulation. Implementation and verification planned under PET-21. |
+| PLC-SR-05 | [Outcome and reason change](requirements-change-log.md#requirement-change), [placement form](placement-specification.md#form-based-specification), and [eligibility policy](../src/PetAdoption.Core/Placement/ApprovedApplicationEligibilityPolicy.cs) | [Planned outcome and reason cases](#plc-sr-05-review-outcome-and-reason). Extend the [eligibility tests](../tests/PetAdoption.Tests/Placement/ApprovedApplicationEligibilityTests.cs) and [placement API tests](../tests/PetAdoption.Tests/Placement/PlacementApiTests.cs). | Proposed under CR-02. Existing tests cover the application approval gate and placement conflicts. Outcome and reason coverage is planned. |
 | PLC-NFR-01 | [Atomic uniqueness in the placement specification](placement-specification.md#current-persistence-limitation) | [20-attempt concurrency test](../tests/PetAdoption.Tests/Placement/ConcurrentPlacementFinalizationTests.cs) and [concurrent API test](../tests/PetAdoption.Tests/Placement/PlacementApiTests.cs) | Twenty attempts against one animal covered. |
 
 ## Animal records
@@ -56,6 +57,16 @@ Each row identifies the design and verification evidence for one SRS requirement
 1. Verify that authorized shelter staff can record completion and unauthorized actors cannot.
 2. Submit confirmation for otherwise eligible applications with missing and incomplete reviews. Verify rejection, an explanation, and unchanged placement data.
 3. Submit confirmation for an approved application with a completed review and verify success. Repeat for an application without approval and for an animal that already has a confirmed placement. Both attempts must be refused.
+
+### PLC-SR-05 review outcome and reason
+
+| Case | Scenario | Expected result |
+| --- | --- | --- |
+| CR-02-T01 | Authorized staff records each valid outcome with a reason. | The outcome and reason are stored together. |
+| CR-02-T02 | Authorized staff submits a missing outcome or a missing, empty, or whitespace-only reason. | The request is rejected with a validation message. Any previous review record is retained. |
+| CR-02-T03 | An applicant or unauthenticated caller tries to record a review outcome. | The request is denied and the review record is preserved. |
+| CR-02-T04 | Confirm an otherwise eligible placement with a missing review, a review missing its reason, or a `Not Cleared` outcome. | Confirmation is rejected with an explanation. No new confirmed placement is created and existing placement data is preserved. |
+| CR-02-T05 | Confirm a placement with an approved application and a `Cleared` review with a reason. Repeat with application approval missing and with a previously placed animal. | Only the fully eligible case succeeds. The approval and uniqueness rules still block the other cases. |
 
 ### ANM-UR-02 animal browsing
 
