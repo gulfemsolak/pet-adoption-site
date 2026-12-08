@@ -4,10 +4,22 @@
 
 - **Project:** Online Pet Adoption Site
 - **Audience:** Project team, course reviewers, and shelter representatives
-- **Document revision:** 0.5
-- **Work references:** PET-64 / NEW-03, PET-14 / REQ-03, and PET-45 / REQ-04
+- **Document revision:** 1.0 (final course-project SRS)
+- **Work references:** PET-64 / NEW-03, PET-14 / REQ-03, PET-45 / REQ-04, and PET-46 / REQ-05
+- **Final review:** [Simulated customer decision and remaining objections](customer-approval.md)
 
 This software requirements specification (SRS) defines the adoption workflow, the people and interfaces that interact with it, and the criteria used to verify each requirement. The requirements describe the intended system. Implementation and test evidence are tracked separately in the linked work items and [TDD evidence](tdd-evidence.md).
+
+### Deliverable index
+
+| Item | Location |
+| --- | --- |
+| User, system, and non-functional requirements | [Requirements by functional area](#requirements) and [requirement attributes and verification](#requirement-attributes-and-verification) |
+| Form-based specification | [APP-01 adoption application form](adoption-application-form.md#form-specification) |
+| Applicant scenario | [Successful applicant submission](adoption-application-form.md#successful-applicant-scenario) |
+| Requirements changes and verification | [Change log](requirements-change-log.md) and [traceability matrix](requirements-traceability-matrix.md) |
+| Customer disposition | [Simulated review decision and open items](customer-approval.md#decision) |
+| Work-item references | [Jira alignment](#jira-alignment) |
 
 ## Scope and Feasibility
 
@@ -89,7 +101,7 @@ See [architecture](architecture.md) for layer responsibilities and [APP-01](adop
 
 - The course project uses synthetic applicants, animals and shelter staff. External identity verification and real customer data are outside the project scope.
 - CI verification uses a fresh, repeatable data set for each test run. Timing targets apply to the designated CI fixture and are verified separately from functionality.
-- Availability and prior application state are evaluated from the current records. [Open Decisions](#open-decisions) tracks policy questions that still need team confirmation.
+- Availability and prior application state are evaluated from the current records. [Adoption workflow decisions](#adoption-workflow-decisions) records how the project resolved the application policy questions.
 - Browser workflows depend on the application and domain services. Local relational storage and reset support follow the architecture plan.
 
 ## Requirements
@@ -130,7 +142,7 @@ Each functional area records the identifier, type, statement, priority and sourc
 
 ### Adoption Application Requirements
 
-See the [APP-01 form specification and applicant scenario](adoption-application-form.md) for the W2 implementation.
+See the [APP-01 form specification](adoption-application-form.md#form-specification) and [successful applicant scenario](adoption-application-form.md#successful-applicant-scenario) for the W2 implementation.
 
 **Work reference:** PET-9 / REQ-02  
 **Source:** PET-8 stakeholder and requirements notes
@@ -144,14 +156,14 @@ See the [APP-01 form specification and applicant scenario](adoption-application-
 | APP-SR-03 | System requirement | The system shall support `Submitted`, `Under Review`, `Approved`, `Rejected`, and `Withdrawn` as application statuses. It shall reject transitions outside the defined workflow and retain the current status. Only authorized shelter staff may approve or reject an application. | High | PET-8 / PET-13 |
 | APP-NFR-01 | Non-functional requirement | In the CI test environment, at least 95 of 100 sequential valid submissions for distinct applicant–animal pairs shall return a successful response within 2 seconds each, measured from request to response. | Medium | PET-9 / REQ-02 |
 
-#### Open Decisions
+#### Adoption workflow decisions
 
-| ID | Question | Follow-up |
+| ID | Decision | Work item |
 |----|----------|-----------|
-| OQ-01 | Which form fields are mandatory, and can contact details be reused from the applicant's profile? | PET-10 |
-| OQ-02 | Can an applicant reapply after rejection or withdrawal? Should an `Approved` application block a new submission while placement is pending? | PET-12 |
-| OQ-03 | At which stages can an applicant withdraw an application? | PET-13 |
-| OQ-04 | Can applicants submit an application for an animal marked `On Hold`? | PET-10 |
+| OQ-01 | The applicant selects an animal and enters a contact email and adoption reason on the form. All three fields are required. | [PET-10](https://aysegulyildizy.atlassian.net/browse/PET-10) |
+| OQ-02 | Only `Submitted` and `Under Review` block a second application for the same applicant and animal under the duplicate rule. | [PET-12](https://aysegulyildizy.atlassian.net/browse/PET-12) |
+| OQ-03 | The applicant can withdraw their own application while it is `Submitted` or `Under Review`. | [PET-13](https://aysegulyildizy.atlassian.net/browse/PET-13) |
+| OQ-04 | Only `Available` animals accept applications. | [PET-10](https://aysegulyildizy.atlassian.net/browse/PET-10) |
 
 ### Authorization Requirements
 
@@ -203,6 +215,22 @@ See the [APP-01 form specification and applicant scenario](adoption-application-
 | AUTH-SR-02 | Person 3 | Baseline | A caller without staff privileges must be unable to alter protected records. | AUTH-UR-01, AUTH-SR-01, APP-SR-03, PLC-SR-01 | Integration tests. Call each staff-only operation as Applicant and as anonymous. Both are denied and application and placement data remain unchanged. |
 | AUTH-NFR-01 | Person 3 | Baseline | Authorization behavior must be reliable for every protected operation. | AUTH-SR-01, AUTH-SR-02 | Run the unauthorized cases from the protected-operation matrix in unit and integration tests. Verify 100% are denied with zero state changes. |
 
+## Jira alignment
+
+Jira work references identify tasks. SRS requirement IDs identify behavior and remain stable across revisions.
+
+| Jira card | Work reference | SRS coverage or artifact |
+| --- | --- | --- |
+| [PET-8](https://aysegulyildizy.atlassian.net/browse/PET-8) | REQ-01 | [Stakeholder and requirements discovery](PET-8-stakeholders-and-requirements.md) |
+| [PET-9](https://aysegulyildizy.atlassian.net/browse/PET-9) | REQ-02 | Adoption application requirements and `APP-NFR-01` |
+| [PET-10](https://aysegulyildizy.atlassian.net/browse/PET-10) | APP-01 | Form validation for `APP-SR-01` and [form specification](adoption-application-form.md#form-specification) |
+| [PET-11](https://aysegulyildizy.atlassian.net/browse/PET-11) | APP-02 | `APP-UR-01`, `APP-SR-01`, and the [successful submission scenario](adoption-application-form.md#successful-applicant-scenario) |
+| [PET-12](https://aysegulyildizy.atlassian.net/browse/PET-12) | APP-03 | `APP-SR-02` |
+| [PET-13](https://aysegulyildizy.atlassian.net/browse/PET-13) | APP-04 | `APP-UR-02`, `APP-SR-03` |
+| [PET-14](https://aysegulyildizy.atlassian.net/browse/PET-14) | REQ-03 | [CR-01](requirements-change-log.md#cr-01-pre-placement-review), `PLC-SR-04`, and traceability matrix |
+| [PET-45](https://aysegulyildizy.atlassian.net/browse/PET-45) | REQ-04 | [CR-02](requirements-change-log.md#cr-02-pre-placement-review-outcome-and-reason) and `PLC-SR-05` |
+| [PET-46](https://aysegulyildizy.atlassian.net/browse/PET-46) | REQ-05 | Final SRS and [simulated customer decision](customer-approval.md#decision) |
+
 ## Change History
 
 | Revision | Date | Change | Reference |
@@ -212,3 +240,4 @@ See the [APP-01 form specification and applicant scenario](adoption-application-
 | 0.3 | 2026-12-04 | Added design and test traceability for the full SRS and recorded the proposed pre-placement review requirement. | [PET-14 / REQ-03, CR-01](requirements-change-log.md#cr-01-pre-placement-review) |
 | 0.4 | 2026-12-04 | Recorded the simulated acceptance of CR-01 and aligned the requirement and planned verification with the review outcome. | [PET-14 simulated customer review](requirements-change-log.md#simulated-customer-review) |
 | 0.5 | 2026-12-06 | Added proposed PLC-SR-05 for explicit pre-placement review outcomes and reasons. Linked affected design and verification cases. | [PET-45 / REQ-04, CR-02](requirements-change-log.md#cr-02-pre-placement-review-outcome-and-reason) |
+| 1.0 | 2026-12-06 | Published the final course-project requirements baseline, indexed the form specification and scenario, checked Jira alignment, and recorded the simulated customer disposition. | [PET-46 / REQ-05](customer-approval.md) |

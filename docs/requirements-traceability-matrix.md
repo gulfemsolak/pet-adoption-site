@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
-- **Work references** PET-14 / REQ-03, Week 3, and PET-45 / REQ-04, Week 4
-- **Source** [SRS revision 0.5](SRS.md#requirements)
+- **Work references** PET-14 / REQ-03, Week 3, PET-45 / REQ-04, Week 4, and PET-46 / REQ-05, Week 5
+- **Source** [SRS revision 1.0](SRS.md#requirements) and [Jira alignment](SRS.md#jira-alignment)
 - **Change records** [CR-01](requirements-change-log.md#cr-01-pre-placement-review) and [CR-02](requirements-change-log.md#cr-02-pre-placement-review-outcome-and-reason)
 
 Each row identifies the design and verification evidence for one SRS requirement. Coverage describes what the linked checks exercise. Release approval and test results are tracked separately in [TDD evidence](tdd-evidence.md) and the linked PRs.

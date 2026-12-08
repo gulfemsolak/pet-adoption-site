@@ -16,7 +16,7 @@
 | Contact email | Email input | Yes | The form trims surrounding spaces. A blank value shows “Enter your email address.” An invalid address shows “Enter a valid email address.” The maximum is 254 characters. |
 | Adoption reason | Multiline text | Yes | The form trims surrounding spaces. A blank value shows “Enter a reason for adopting.” The maximum is 1,000 characters. |
 
-The server returns the same form for invalid submissions, with errors beside the relevant fields and the applicant's text preserved. It creates no application for an invalid submission. On success, it records the selected animal, email, reason, reference number, submission time and initial `Submitted` status. It redirects to the form and displays a receipt with the reference number. Refreshing the receipt page does not send the form again.
+The server returns the same form for invalid submissions, with errors beside the relevant fields and the applicant's text preserved. It creates no application for an invalid submission. On success, it records the selected animal, email, reason, reference number, submission time and initial `Submitted` status. PET-66 / UI-03 redirects the applicant to the dedicated confirmation page at `/Applications/Confirmation/{id}`. The page displays the receipt, including the reference and the initial `Submitted` status. The submitting browser can refresh the receipt without resending the form. The **View application status** link shows the latest status.
 
 For this W2 implementation, the email address entered on the form identifies the applicant (OQ-01). Only `Available` animals accept applications. `On Hold` animals are ineligible (OQ-04). The form uses the demo animal catalog.
 
@@ -32,4 +32,4 @@ PET-13 covers status transitions. Person 4 owns placement.
 2. I choose **Miso (cat)** from the available animals.
 3. I enter `ada@example.test` and write “My household is ready to care for Miso.”
 4. I select **Submit application**.
-5. I see “Your application was submitted” and a reference number I can keep.
+5. The confirmation page shows “Your application was submitted,” the initial status `Submitted`, and a reference number I can keep.
