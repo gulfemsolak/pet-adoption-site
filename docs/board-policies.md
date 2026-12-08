@@ -62,14 +62,26 @@ A card may move to **Done** only when all of the following hold:
 - Blocked cards still count toward the **In Progress** WIP limit so the bottleneck stays visible.
 - Remove the blocked mark as soon as work can resume; do not open a second In Progress card for the same person while one remains blocked, unless the team explicitly agrees to swap.
 
+### PR mergeability check (PET-77 process improvement #2)
+
+Repeated conflicts on `docs/ai-usage-log.md` left open PRs unmergeable and burned Review capacity. After every PR open or branch update against `main`:
+
+1. **Check mergeability** (`gh pr view --json mergeable` or merge-tree vs `origin/main`).
+2. **Resolve before review:** if conflicted, merge/rebase `main` and fix — for the AI-usage log, **keep both sides** (all dated rows).
+3. **Re-verify** the PR is mergeable, then request or continue peer review.
+
+Before/after evidence: [`process-improvement-2-2026-12-08.md`](./process-improvement-2-2026-12-08.md).
+
 ## Related evidence
 
 - WIP limits and instructor access notes: [`kanban-board-config.md`](./kanban-board-config.md)
 - Jira ↔ GitHub linking evidence: PET-49 (`docs/jira-github-integration.md` once that PR is merged)
 - Metrics snapshots (Week 2+): PET-51, PET-27, PET-28
+- Process improvement #2 (PR mergeability): PET-77 (`process-improvement-2-2026-12-08.md`)
 
 ## Change history
 
 | Date | Change | Author |
 |------|--------|--------|
 | 2026-12-02 | Initial Definition of Done and board policies recorded for PET-70. | Ayşegül Yıldız |
+| 2026-12-08 | PET-77: added PR mergeability check after AI-usage-log conflicts. | Ayşegül Yıldız |
