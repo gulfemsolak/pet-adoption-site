@@ -50,7 +50,7 @@ app.UseAuthorization();
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
     .WithName("GetHealth");
 
-app.MapGet("/", () => Results.Redirect("/Placements/Finalize"));
+app.MapGet("/", () => Results.Redirect("/Animals"));
 
 app.MapAnimalEndpoints();
 app.MapPlacementEndpoints();

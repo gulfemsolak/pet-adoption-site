@@ -1,0 +1,37 @@
+@page "{id:guid}"
+@model PetAdoption.Api.Pages.Animals.DetailsModel
+@{
+    ViewData["Title"] = Model.Animal?.Name ?? "Animal not found";
+}
+
+@if (Model.Animal is null)
+{
+    <h1>Animal not found</h1>
+    <p class="lede">We could not find this animal. It may have been removed.</p>
+    <p><a asp-page="./Index">Back to all animals</a></p>
+}
+else
+{
+    var animal = Model.Animal;
+    <h1>@animal.Name</h1>
+    <p class="badge-row">
+        <span class="status-badge @IndexModel.StatusCss(animal.Status)">@IndexModel.StatusLabel(animal.Status)</span>
+    </p>
+    <section class="panel">
+        <dl class="details-list">
+            <dt>Species</dt>
+            <dd>@animal.Species</dd>
+            <dt>Age</dt>
+            <dd>@animal.AgeInYears @(animal.AgeInYears == 1 ? "year" : "years")</dd>
+            <dt>Description</dt>
+            <dd>@(string.IsNullOrWhiteSpace(animal.Description) ? "No description yet." : animal.Description)</dd>
+        </dl>
+    </section>
+    <p class="page-actions">
+        <a asp-page="./Index">Back to all animals</a>
+        @if (Model.IsStaff)
+        {
+            <a asp-page="./Edit" asp-route-id="@animal.Id">Edit animal</a>
+        }
+    </p>
+}

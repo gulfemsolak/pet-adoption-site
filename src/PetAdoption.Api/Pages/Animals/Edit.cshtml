@@ -1,0 +1,50 @@
+@page "{id:guid}"
+@model PetAdoption.Api.Pages.Animals.EditModel
+@{
+    ViewData["Title"] = "Edit animal";
+}
+
+@if (Model.NotFoundAnimal)
+{
+    <h1>Animal not found</h1>
+    <p class="lede">We could not find this animal. It may have been removed.</p>
+    <p><a asp-page="./Index">Back to all animals</a></p>
+}
+else
+{
+    <h1>Edit animal</h1>
+    <p class="lede">Saving keeps the animal's current status.</p>
+
+    <form method="post" class="panel" novalidate>
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <p class="flash err" role="alert">Check the highlighted fields and save again.</p>
+        }
+
+        <div class="application-field">
+            <label asp-for="Input.Name">Name</label>
+            <input asp-for="Input.Name" required aria-describedby="name-error" />
+            <span asp-validation-for="Input.Name" id="name-error"></span>
+        </div>
+
+        <div class="application-field">
+            <label asp-for="Input.Species">Species</label>
+            <input asp-for="Input.Species" required aria-describedby="species-error" />
+            <span asp-validation-for="Input.Species" id="species-error"></span>
+        </div>
+
+        <div class="application-field">
+            <label asp-for="Input.AgeInYears">Age in years (0–30)</label>
+            <input asp-for="Input.AgeInYears" type="number" min="0" max="30" required aria-describedby="age-error" />
+            <span asp-validation-for="Input.AgeInYears" id="age-error"></span>
+        </div>
+
+        <div class="application-field">
+            <label asp-for="Input.Description">Description (optional)</label>
+            <textarea asp-for="Input.Description" rows="3"></textarea>
+        </div>
+
+        <button type="submit">Save changes</button>
+        <a asp-page="./Details" asp-route-id="@RouteData.Values["id"]">Cancel</a>
+    </form>
+}
