@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace PetAdoption.Tests.Layout;
@@ -45,8 +46,8 @@ public class SharedLayoutTests
 
         var html = await client.GetStringAsync(path);
 
-        Assert.Contains(
-            $"class=\"active\" aria-current=\"page\">{label}</a>",
+        Assert.Matches(
+            $"<a [^>]*class=\"active\" aria-current=\"page\"[^>]*>{Regex.Escape(label)}</a>",
             html);
         Assert.Single(
             html.Split("aria-current=\"page\"").Skip(1));

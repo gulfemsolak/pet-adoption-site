@@ -1,3 +1,15 @@
+@{
+    // Main menu: label, target page, and the folder that marks it as current.
+    var menu = new (string Label, string Page, string Section)[]
+    {
+        ("Animals", "/Animals/Index", "/Animals/"),
+        ("Apply", "/Applications/Submit", "/Applications/Submit"),
+        ("Staff Review", "/Applications/Review", "/Applications/Review"),
+        ("Placements", "/Placements/Finalize", "/Placements/"),
+        ("Dashboard", "/Dashboard/Index", "/Dashboard/"),
+    };
+    var currentPage = ViewContext.RouteData.Values["page"] as string ?? string.Empty;
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,14 +21,20 @@
 <body>
     <header class="site-header">
         <a class="brand" href="/">Pet Adoption</a>
-        <nav>
-            <a asp-page="/Applications/Submit">Apply to adopt</a>
-            <a asp-page="/Applications/Review">Application review</a>
-            <a href="/Placements/Finalize">Finalize placement</a>
+        <nav class="main-nav" aria-label="Main menu">
+            @foreach (var item in menu)
+            {
+                var isCurrent = currentPage.StartsWith(item.Section, StringComparison.OrdinalIgnoreCase);
+                <a asp-page="@item.Page" class="@(isCurrent ? "active" : null)" aria-current="@(isCurrent ? "page" : null)">@item.Label</a>
+            }
         </nav>
     </header>
     <main class="site-main">
         @RenderBody()
     </main>
+    <footer class="site-footer">
+        <span>Online Pet Adoption Site</span>
+        <span>Fake data only – course project</span>
+    </footer>
 </body>
 </html>
