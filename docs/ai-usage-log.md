@@ -29,3 +29,4 @@
 | 2026-12-08 | Cursor | Prep PET-57 20 December board review notes. | PET-57 | Yes; `docs/board-review-2026-12-08-pet-57.md` retained after metrics check. | Ayşegül YILDIZ |
 | 2026-12-08 | Cursor | Prep PET-58 final submission check notes. | PET-58 | Yes; `docs/board-review-2026-12-08-pet-58.md` retained after column inventory. | Ayşegül YILDIZ |
 | 2026-12-08 | Cursor | Draft PET-59 report/presentation pack with Person 4 Kanban section. | PET-59 | Yes; `docs/report-and-presentation-draft-pet-59.md` retained after section review. | Ayşegül YILDIZ |
+| 2026-12-09 | Claude Code | Draft multi-stage Dockerfile (non-root), `.dockerignore`, `compose.yaml` with App_Data volume and `/health` check, CI `docker-image` job after `build-test`, and README Docker steps. | PET-41 | Yes; verified locally with `docker compose up --build` (container healthy, `/health` 200, non-root uid 1654) and `dotnet test`. | Gülfem Solak |
