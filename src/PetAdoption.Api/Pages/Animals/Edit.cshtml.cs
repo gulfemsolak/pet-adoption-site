@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -11,30 +10,21 @@ namespace PetAdoption.Api.Pages.Animals;
 public sealed class EditModel(AnimalService animals) : PageModel
 {
     [BindProperty]
-    public InputModel Input { get; set; } = new();
+    public AnimalFormInput Input { get; set; } = new();
 
-    public bool NotFoundAnimal { get; private set; }
+    public bool IsNotFound { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(Guid id, CancellationToken cancellationToken)
     {
         try
         {
-            var animal = await animals.GetAsync(id, cancellationToken);
-            Input = new InputModel
-            {
-                Name = animal.Name,
-                Species = animal.Species,
-                AgeInYears = animal.AgeInYears,
-                Description = animal.Description
-            };
+            Input = AnimalFormInput.From(await animals.GetAsync(id, cancellationToken));
+            return Page();
         }
         catch (AnimalNotFoundException)
         {
-            NotFoundAnimal = true;
-            Response.StatusCode = StatusCodes.Status404NotFound;
+            return AnimalNotFound();
         }
-
-        return Page();
     }
 
     public async Task<IActionResult> OnPostAsync(Guid id, CancellationToken cancellationToken)
@@ -46,6 +36,7 @@ public sealed class EditModel(AnimalService animals) : PageModel
 
         try
         {
+            // UpdateAsync keeps the animal's current status.
             await animals.UpdateAsync(
                 id,
                 Input.Name!,
@@ -57,30 +48,19 @@ public sealed class EditModel(AnimalService animals) : PageModel
         }
         catch (AnimalValidationException exception)
         {
-            foreach (var (field, message) in exception.Errors)
-            {
-                ModelState.AddModelError($"{nameof(Input)}.{field}", message);
-            }
-
+            ModelState.AddAnimalErrors(exception, nameof(Input));
             return Page();
         }
         catch (AnimalNotFoundException)
         {
-            NotFoundAnimal = true;
-            Response.StatusCode = StatusCodes.Status404NotFound;
-            return Page();
+            return AnimalNotFound();
         }
     }
 
-    public sealed class InputModel
+    private PageResult AnimalNotFound()
     {
-        public string? Name { get; set; }
-
-        public string? Species { get; set; }
-
-        [Required(ErrorMessage = "Age is required.")]
-        public int? AgeInYears { get; set; }
-
-        public string? Description { get; set; }
+        IsNotFound = true;
+        Response.StatusCode = StatusCodes.Status404NotFound;
+        return Page();
     }
 }

@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -11,7 +10,7 @@ namespace PetAdoption.Api.Pages.Animals;
 public sealed class CreateModel(AnimalService animals) : PageModel
 {
     [BindProperty]
-    public InputModel Input { get; set; } = new();
+    public AnimalFormInput Input { get; set; } = new();
 
     public void OnGet()
     {
@@ -36,24 +35,8 @@ public sealed class CreateModel(AnimalService animals) : PageModel
         }
         catch (AnimalValidationException exception)
         {
-            foreach (var (field, message) in exception.Errors)
-            {
-                ModelState.AddModelError($"{nameof(Input)}.{field}", message);
-            }
-
+            ModelState.AddAnimalErrors(exception, nameof(Input));
             return Page();
         }
-    }
-
-    public sealed class InputModel
-    {
-        public string? Name { get; set; }
-
-        public string? Species { get; set; }
-
-        [Required(ErrorMessage = "Age is required.")]
-        public int? AgeInYears { get; set; }
-
-        public string? Description { get; set; }
     }
 }

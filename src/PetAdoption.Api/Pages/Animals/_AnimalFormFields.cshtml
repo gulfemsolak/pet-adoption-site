@@ -1,0 +1,28 @@
+@model AnimalFormInput
+@if (!ViewData.ModelState.IsValid)
+{
+    <p class="flash err" role="alert">Check the highlighted fields and save again.</p>
+}
+
+<div class="application-field">
+    <label asp-for="Name">Name</label>
+    <input asp-for="Name" required aria-describedby="name-error" />
+    <span asp-validation-for="Name" id="name-error"></span>
+</div>
+
+<div class="application-field">
+    <label asp-for="Species">Species</label>
+    <input asp-for="Species" required aria-describedby="species-error" />
+    <span asp-validation-for="Species" id="species-error"></span>
+</div>
+
+<div class="application-field">
+    <label asp-for="AgeInYears">Age in years (0–30)</label>
+    <input asp-for="AgeInYears" type="number" min="0" max="30" required aria-describedby="age-error" />
+    <span asp-validation-for="AgeInYears" id="age-error"></span>
+</div>
+
+<div class="application-field">
+    <label asp-for="Description">Description (optional)</label>
+    <textarea asp-for="Description" rows="3"></textarea>
+</div>

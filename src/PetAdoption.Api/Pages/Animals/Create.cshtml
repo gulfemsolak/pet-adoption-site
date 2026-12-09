@@ -8,33 +8,7 @@
 <p class="lede">New animals start as Available.</p>
 
 <form method="post" class="panel" novalidate>
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <p class="flash err" role="alert">Check the highlighted fields and save again.</p>
-    }
-
-    <div class="application-field">
-        <label asp-for="Input.Name">Name</label>
-        <input asp-for="Input.Name" required aria-describedby="name-error" />
-        <span asp-validation-for="Input.Name" id="name-error"></span>
-    </div>
-
-    <div class="application-field">
-        <label asp-for="Input.Species">Species</label>
-        <input asp-for="Input.Species" required aria-describedby="species-error" />
-        <span asp-validation-for="Input.Species" id="species-error"></span>
-    </div>
-
-    <div class="application-field">
-        <label asp-for="Input.AgeInYears">Age in years (0–30)</label>
-        <input asp-for="Input.AgeInYears" type="number" min="0" max="30" required aria-describedby="age-error" />
-        <span asp-validation-for="Input.AgeInYears" id="age-error"></span>
-    </div>
-
-    <div class="application-field">
-        <label asp-for="Input.Description">Description (optional)</label>
-        <textarea asp-for="Input.Description" rows="3"></textarea>
-    </div>
+    <partial name="_AnimalFormFields" for="Input" />
 
     <button type="submit">Save animal</button>
     <a asp-page="./Index">Cancel</a>

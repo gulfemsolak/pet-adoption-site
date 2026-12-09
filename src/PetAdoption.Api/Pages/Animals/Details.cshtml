@@ -6,16 +6,14 @@
 
 @if (Model.Animal is null)
 {
-    <h1>Animal not found</h1>
-    <p class="lede">We could not find this animal. It may have been removed.</p>
-    <p><a asp-page="./Index">Back to all animals</a></p>
+    <partial name="_AnimalNotFound" />
 }
 else
 {
     var animal = Model.Animal;
     <h1>@animal.Name</h1>
     <p class="badge-row">
-        <span class="status-badge @IndexModel.StatusCss(animal.Status)">@IndexModel.StatusLabel(animal.Status)</span>
+        <partial name="_AnimalStatusBadge" model="animal.Status" />
     </p>
     <section class="panel">
         <dl class="details-list">
@@ -29,7 +27,7 @@ else
     </section>
     <p class="page-actions">
         <a asp-page="./Index">Back to all animals</a>
-        @if (Model.IsStaff)
+        @if (User.IsStaff())
         {
             <a asp-page="./Edit" asp-route-id="@animal.Id">Edit animal</a>
         }
