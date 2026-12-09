@@ -22,9 +22,9 @@ Each row identifies the design and verification evidence for one SRS requirement
 
 | Requirement | Design | Verification or evidence | Coverage |
 | --- | --- | --- | --- |
-| ANM-UR-01 | [Animal service](../src/PetAdoption.Core/Animals/AnimalService.cs) and [staff use cases](uml/use-case-diagram.puml) | [Animal create and edit tests](../tests/PetAdoption.Tests/Animals/AnimalServiceTests.cs) | Domain workflow covered. A staff browser walkthrough is planned in the SRS. |
-| ANM-UR-02 | [Applicant browsing use case](uml/use-case-diagram.puml), [animal availability diagram](uml/state-diagrams.md#3-animal-status-state-diagram), and [animal API endpoints](../src/PetAdoption.Api/Animals/AnimalEndpointRouteBuilderExtensions.cs) | [Animal API integration tests](../tests/PetAdoption.Tests/Animals/AnimalApiTests.cs) and [planned animal browsing check](#anm-ur-02-animal-browsing) | API listing and detail covered by PET-4. The browser check is planned under PET-61. |
-| ANM-SR-01 | [Animal service validation](../src/PetAdoption.Core/Animals/AnimalService.cs) | [Required fields, age limits and validation tests](../tests/PetAdoption.Tests/Animals/AnimalServiceTests.cs) | Domain validation covered. |
+| ANM-UR-01 | [Animal service](../src/PetAdoption.Core/Animals/AnimalService.cs), [staff use cases](uml/use-case-diagram.puml), and [animal create/edit pages](../src/PetAdoption.Api/Pages/Animals) | [Animal create and edit tests](../tests/PetAdoption.Tests/Animals/AnimalServiceTests.cs) and [animal page tests](../tests/PetAdoption.Tests/Animals/AnimalPagesTests.cs) | Domain workflow and staff-only create/edit pages covered (sign-in redirect, valid create, edit keeps status). |
+| ANM-UR-02 | [Applicant browsing use case](uml/use-case-diagram.puml), [animal availability diagram](uml/state-diagrams.md#3-animal-status-state-diagram), and [animal API endpoints](../src/PetAdoption.Api/Animals/AnimalEndpointRouteBuilderExtensions.cs) | [Animal API integration tests](../tests/PetAdoption.Tests/Animals/AnimalApiTests.cs) and [animal page tests](../tests/PetAdoption.Tests/Animals/AnimalPagesTests.cs) | API listing and detail covered by PET-4. List page (name, species, status badge, empty state), details page and friendly 404 covered by PET-61. |
+| ANM-SR-01 | [Animal service validation](../src/PetAdoption.Core/Animals/AnimalService.cs) | [Required fields, age limits and validation tests](../tests/PetAdoption.Tests/Animals/AnimalServiceTests.cs) and [animal page tests](../tests/PetAdoption.Tests/Animals/AnimalPagesTests.cs) | Domain validation covered. The add form shows service validation errors per field and stores nothing (PET-61). |
 | ANM-SR-02 | [Animal update service](../src/PetAdoption.Core/Animals/AnimalService.cs) | [Update, invalid input and missing record tests](../tests/PetAdoption.Tests/Animals/AnimalServiceTests.cs) | ID, validation and missing-record behavior covered. |
 | ANM-SR-03 | [Animal state diagram](uml/state-diagrams.md#3-animal-status-state-diagram) | [Animal status transition tests](../tests/PetAdoption.Tests/Animals/AnimalStatusTransitionTests.cs) | Initial status, transitions and preservation after edits covered. |
 | ANM-SR-04 | [Adoption status rules](uml/state-diagrams.md#3-animal-status-state-diagram) | [Animal adoption transition tests](../tests/PetAdoption.Tests/Animals/AnimalStatusTransitionTests.cs) | Domain adoption and terminal-state rules covered. |
@@ -68,10 +68,6 @@ Each row identifies the design and verification evidence for one SRS requirement
 | CR-02-T03 | An applicant or unauthenticated caller tries to record a review outcome. | The request is denied and the review record is preserved. |
 | CR-02-T04 | Confirm an otherwise eligible placement with a missing review, a review missing its reason, or a `Not Cleared` outcome. | Confirmation is rejected with an explanation. No new confirmed placement is created and existing placement data is preserved. |
 | CR-02-T05 | Confirm a placement with an approved application and a `Cleared` review with a reason. Repeat with application approval missing and with a previously placed animal. | Only the fully eligible case succeeds. The approval and uniqueness rules still block the other cases. |
-
-### ANM-UR-02 animal browsing
-
-Seed one Available and one On Hold animal. Open the applicant listing, verify that only the Available fixture is offered, and open its details.
 
 ### ANM-NFR-01 animal-list performance
 
