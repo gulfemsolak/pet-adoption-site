@@ -47,6 +47,20 @@ public sealed class AnimalService(IAnimalRepository animalRepository)
             ?? throw new AnimalNotFoundException(id);
     }
 
+    public Task<IReadOnlyList<Animal>> ListAsync(
+        AnimalStatus? status = null,
+        CancellationToken cancellationToken = default)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Animal> GetAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        throw new NotImplementedException();
+    }
+
     public Task<Animal> ChangeStatusAsync(
         Guid id,
         AnimalStatus newStatus,

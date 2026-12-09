@@ -38,6 +38,12 @@ public sealed class InMemoryAnimalRepository : IAnimalRepository
         return Task.FromResult(animal);
     }
 
+    public Task<IReadOnlyList<Animal>> ListAsync(
+        CancellationToken cancellationToken = default)
+    {
+        throw new NotImplementedException();
+    }
+
     public Task<Animal?> TryUpdateAsync(
         Guid id,
         Func<Animal, Animal> update,

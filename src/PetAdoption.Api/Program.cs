@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using PetAdoption.Api.Animals;
 using PetAdoption.Api.Applications;
 using PetAdoption.Api.Placement;
 using PetAdoption.Core.Applications;
@@ -32,6 +33,7 @@ builder.Services.AddSingleton<IApplicationStore>(services =>
     var path = configuration["ApplicationStorage:Path"] ?? "App_Data/applications.db";
     return new SqliteApplicationStore(Path.GetFullPath(path, environment.ContentRootPath));
 });
+builder.Services.AddAnimalApi();
 builder.Services.AddPlacementApi();
 builder.Services.AddSingleton<InMemoryApplicationDecisionStore>();
 builder.Services.AddSingleton<IApplicationDecisionStore, ApplicationDecisionStatusStore>();
@@ -49,6 +51,7 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
 
 app.MapGet("/", () => Results.Redirect("/Placements/Finalize"));
 
+app.MapAnimalEndpoints();
 app.MapPlacementEndpoints();
 app.MapRazorPages();
 
