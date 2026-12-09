@@ -29,3 +29,4 @@
 | 2026-12-08 | Cursor | Prep PET-57 20 December board review notes. | PET-57 | Yes; `docs/board-review-2026-12-08-pet-57.md` retained after metrics check. | Ayşegül YILDIZ |
 | 2026-12-08 | Cursor | Prep PET-58 final submission check notes. | PET-58 | Yes; `docs/board-review-2026-12-08-pet-58.md` retained after column inventory. | Ayşegül YILDIZ |
 | 2026-12-08 | Cursor | Draft PET-59 report/presentation pack with Person 4 Kanban section. | PET-59 | Yes; `docs/report-and-presentation-draft-pet-59.md` retained after section review. | Ayşegül YILDIZ |
+| 2026-12-09 | Claude Code | Draft shared layout main menu (Animals, Apply, Staff Review, Placements, Dashboard), current-page marking, footer, placeholder Animals/Dashboard pages, and layout integration tests. | PET-60 | Yes; layout, CSS, pages and tests retained after local `dotnet test` review (101/101 passing). | Gülfem Solak |
