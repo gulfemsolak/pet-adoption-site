@@ -3,11 +3,26 @@ using PetAdoption.Core.Animals;
 namespace PetAdoption.Api.Animals;
 
 /// <summary>
-/// Obviously fake animals for local development only. Never used in tests
-/// (they set <c>Animals:SeedFakeData</c> to false) or outside Development.
+/// Obviously fake animals for local development only. Seeding runs only in
+/// the Development environment and can be switched off with
+/// <c>Animals:SeedFakeData=false</c> (the tests do this).
 /// </summary>
 public static class AnimalSeedData
 {
+    public const string SeedSettingKey = "Animals:SeedFakeData";
+
+    public static async Task SeedFakeAnimalsInDevelopmentAsync(
+        this WebApplication app)
+    {
+        if (!app.Environment.IsDevelopment()
+            || !app.Configuration.GetValue(SeedSettingKey, defaultValue: true))
+        {
+            return;
+        }
+
+        await SeedAsync(app.Services.GetRequiredService<AnimalService>());
+    }
+
     public static async Task SeedAsync(
         AnimalService service,
         CancellationToken cancellationToken = default)

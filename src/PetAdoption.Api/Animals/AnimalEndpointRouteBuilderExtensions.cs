@@ -42,13 +42,24 @@ public static class AnimalEndpointRouteBuilderExtensions
         }
         catch (AnimalNotFoundException exception)
         {
-            return Results.Problem(
-                statusCode: StatusCodes.Status404NotFound,
-                detail: exception.Message,
-                extensions: new Dictionary<string, object?>
-                {
-                    ["code"] = "animal_not_found"
-                });
+            return Problem(
+                StatusCodes.Status404NotFound,
+                "animal_not_found",
+                exception.Message);
         }
+    }
+
+    private static IResult Problem(
+        int statusCode,
+        string code,
+        string detail)
+    {
+        return Results.Problem(
+            statusCode: statusCode,
+            detail: detail,
+            extensions: new Dictionary<string, object?>
+            {
+                ["code"] = code
+            });
     }
 }

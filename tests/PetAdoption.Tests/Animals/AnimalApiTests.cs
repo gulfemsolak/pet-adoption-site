@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using PetAdoption.Api.Animals;
 using PetAdoption.Core.Animals;
 
 namespace PetAdoption.Tests.Animals;
@@ -100,6 +101,6 @@ public class AnimalApiTests
     {
         return new WebApplicationFactory<Program>()
             .WithWebHostBuilder(builder =>
-                builder.UseSetting("Animals:SeedFakeData", "false"));
+                builder.UseSetting(AnimalSeedData.SeedSettingKey, "false"));
     }
 }

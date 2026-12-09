@@ -52,12 +52,10 @@ public sealed class AnimalService(IAnimalRepository animalRepository)
         CancellationToken cancellationToken = default)
     {
         var animals = await animalRepository.ListAsync(cancellationToken);
-        if (status is null)
-        {
-            return animals;
-        }
 
-        return animals.Where(animal => animal.Status == status).ToArray();
+        return status is null
+            ? animals
+            : animals.Where(animal => animal.Status == status).ToArray();
     }
 
     public async Task<Animal> GetAsync(
