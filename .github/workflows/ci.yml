@@ -31,3 +31,17 @@ jobs:
         with:
           name: TestResults
           path: TestResults
+
+  docker-image:
+    name: docker-image
+    # Build the image only after build and tests pass.
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image tagged with the commit SHA
+        run: docker build -t pet-adoption-api:${{ github.sha }} .
+
+      - name: Show image
+        run: docker image ls pet-adoption-api
