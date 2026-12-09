@@ -1,0 +1,25 @@
+# Local run: docker compose up --build
+services:
+  api:
+    build: .
+    image: pet-adoption-api:local
+    ports:
+      - "8080:8080"
+    environment:
+      # Local use only: Development keeps the staff cookie usable over plain
+      # HTTP and loads fake animal seed data. See README "Run with Docker".
+      ASPNETCORE_ENVIRONMENT: Development
+      # Optional fake staff access code, e.g. STAFF_ACCESS_CODE=demo-only docker compose up
+      ApplicationReview__AccessCode: ${STAFF_ACCESS_CODE:-}
+    volumes:
+      - app-data:/app/App_Data
+    healthcheck:
+      # The aspnet image has no curl/wget; bash's /dev/tcp needs no extra packages.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q ' 200 ' <&3"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  app-data:
