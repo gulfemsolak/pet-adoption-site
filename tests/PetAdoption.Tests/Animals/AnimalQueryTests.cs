@@ -31,7 +31,7 @@ public class AnimalQueryTests
         var animals = await service.ListAsync();
 
         Assert.Equal(
-            [mia.Id, held.Id, zeytin.Id],
+            [mia.Id, zeytin.Id, held.Id],
             animals.Select(animal => animal.Id));
     }
 

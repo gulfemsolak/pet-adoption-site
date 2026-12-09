@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using PetAdoption.Api.Animals;
 using PetAdoption.Api.Applications;
 using PetAdoption.Api.Placement;
+using PetAdoption.Core.Animals;
 using PetAdoption.Core.Applications;
 using PetAdoption.Core.Decisions;
 
@@ -39,6 +40,12 @@ builder.Services.AddSingleton<InMemoryApplicationDecisionStore>();
 builder.Services.AddSingleton<IApplicationDecisionStore, ApplicationDecisionStatusStore>();
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment()
+    && app.Configuration.GetValue("Animals:SeedFakeData", defaultValue: true))
+{
+    await AnimalSeedData.SeedAsync(app.Services.GetRequiredService<AnimalService>());
+}
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();

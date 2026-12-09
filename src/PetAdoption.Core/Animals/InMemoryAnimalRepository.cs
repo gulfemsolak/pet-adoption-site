@@ -41,7 +41,13 @@ public sealed class InMemoryAnimalRepository : IAnimalRepository
     public Task<IReadOnlyList<Animal>> ListAsync(
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        cancellationToken.ThrowIfCancellationRequested();
+
+        IReadOnlyList<Animal> animals = animalsById.Values
+            .OrderBy(animal => animal.Name, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(animal => animal.Id)
+            .ToArray();
+        return Task.FromResult(animals);
     }
 
     public Task<Animal?> TryUpdateAsync(

@@ -47,18 +47,25 @@ public sealed class AnimalService(IAnimalRepository animalRepository)
             ?? throw new AnimalNotFoundException(id);
     }
 
-    public Task<IReadOnlyList<Animal>> ListAsync(
+    public async Task<IReadOnlyList<Animal>> ListAsync(
         AnimalStatus? status = null,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var animals = await animalRepository.ListAsync(cancellationToken);
+        if (status is null)
+        {
+            return animals;
+        }
+
+        return animals.Where(animal => animal.Status == status).ToArray();
     }
 
-    public Task<Animal> GetAsync(
+    public async Task<Animal> GetAsync(
         Guid id,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        return await animalRepository.GetAsync(id, cancellationToken)
+            ?? throw new AnimalNotFoundException(id);
     }
 
     public Task<Animal> ChangeStatusAsync(

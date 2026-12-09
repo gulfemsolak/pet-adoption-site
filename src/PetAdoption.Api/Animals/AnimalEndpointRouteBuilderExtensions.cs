@@ -1,3 +1,5 @@
+using PetAdoption.Core.Animals;
+
 namespace PetAdoption.Api.Animals;
 
 public static class AnimalEndpointRouteBuilderExtensions
@@ -5,16 +7,48 @@ public static class AnimalEndpointRouteBuilderExtensions
     public static IEndpointRouteBuilder MapAnimalEndpoints(
         this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet(
-                "/api/animals",
-                () => Results.StatusCode(StatusCodes.Status501NotImplemented))
-            .WithName("ListAnimals");
+        endpoints.MapGet("/api/animals", ListAvailableAnimalsAsync)
+            .WithName("ListAnimals")
+            .Produces<AnimalResponse[]>();
 
-        endpoints.MapGet(
-                "/api/animals/{id:guid}",
-                (Guid id) => Results.StatusCode(StatusCodes.Status501NotImplemented))
-            .WithName("GetAnimal");
+        endpoints.MapGet("/api/animals/{id:guid}", GetAnimalAsync)
+            .WithName("GetAnimal")
+            .Produces<AnimalResponse>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return endpoints;
+    }
+
+    private static async Task<IResult> ListAvailableAnimalsAsync(
+        AnimalService service,
+        CancellationToken cancellationToken)
+    {
+        var animals = await service.ListAsync(
+            AnimalStatus.Available,
+            cancellationToken);
+
+        return Results.Ok(animals.Select(AnimalResponse.From).ToArray());
+    }
+
+    private static async Task<IResult> GetAnimalAsync(
+        Guid id,
+        AnimalService service,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var animal = await service.GetAsync(id, cancellationToken);
+            return Results.Ok(AnimalResponse.From(animal));
+        }
+        catch (AnimalNotFoundException exception)
+        {
+            return Results.Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: exception.Message,
+                extensions: new Dictionary<string, object?>
+                {
+                    ["code"] = "animal_not_found"
+                });
+        }
     }
 }

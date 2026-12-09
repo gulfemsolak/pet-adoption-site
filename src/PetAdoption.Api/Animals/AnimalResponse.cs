@@ -15,6 +15,12 @@ public sealed record AnimalResponse(
 {
     public static AnimalResponse From(Animal animal)
     {
-        throw new NotImplementedException();
+        return new AnimalResponse(
+            animal.Id,
+            animal.Name,
+            animal.Species,
+            animal.AgeInYears,
+            animal.Description,
+            animal.Status.ToString());
     }
 }
