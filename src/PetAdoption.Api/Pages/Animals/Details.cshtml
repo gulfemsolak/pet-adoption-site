@@ -1,0 +1,35 @@
+@page "{id:guid}"
+@model PetAdoption.Api.Pages.Animals.DetailsModel
+@{
+    ViewData["Title"] = Model.Animal?.Name ?? "Animal not found";
+}
+
+@if (Model.Animal is null)
+{
+    <partial name="_AnimalNotFound" />
+}
+else
+{
+    var animal = Model.Animal;
+    <h1>@animal.Name</h1>
+    <p class="badge-row">
+        <partial name="_AnimalStatusBadge" model="animal.Status" />
+    </p>
+    <section class="panel">
+        <dl class="details-list">
+            <dt>Species</dt>
+            <dd>@animal.Species</dd>
+            <dt>Age</dt>
+            <dd>@animal.AgeInYears @(animal.AgeInYears == 1 ? "year" : "years")</dd>
+            <dt>Description</dt>
+            <dd>@(string.IsNullOrWhiteSpace(animal.Description) ? "No description yet." : animal.Description)</dd>
+        </dl>
+    </section>
+    <p class="page-actions">
+        <a asp-page="./Index">Back to all animals</a>
+        @if (User.IsStaff())
+        {
+            <a asp-page="./Edit" asp-route-id="@animal.Id">Edit animal</a>
+        }
+    </p>
+}
