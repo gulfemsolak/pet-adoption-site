@@ -11,6 +11,8 @@ university Software Engineering team project, built by a team of 5 using Kanban.
 ```
 .
 ├── PetAdoption.sln
+├── Dockerfile                      # Multi-stage image for the API (PET-41)
+├── compose.yaml                    # Local run: docker compose up
 ├── global.json                     # Pins the .NET SDK version
 ├── src/
 │   ├── PetAdoption.Core/           # Domain model and business rules (no web dependencies)
@@ -19,7 +21,7 @@ university Software Engineering team project, built by a team of 5 using Kanban.
 │   └── PetAdoption.Tests/          # xUnit tests (references Core)
 ├── docs/                           # SRS, Kanban/DoD policies, change/defect/TDD/AI logs
 └── .github/
-    ├── workflows/ci.yml            # Build and test on push to main and on pull requests
+    ├── workflows/ci.yml            # Build and test, then build the Docker image (tagged with the commit SHA)
     └── pull_request_template.md
 ```
 
@@ -43,6 +45,64 @@ With the API running, check it is up:
 curl http://localhost:5195/health
 # {"status":"ok"}
 ```
+
+## Run with Docker
+
+Needs [Docker](https://docs.docker.com/get-docker/) with Docker Compose. The
+image is a multi-stage build: the .NET SDK image publishes the app, and the
+smaller ASP.NET Core runtime image runs it as the non-root `app` user on port 8080.
+
+### With Docker Compose (recommended)
+
+```bash
+docker compose up --build -d     # build the image and start the API in the background
+curl http://localhost:8080/health
+# {"status":"ok"}
+docker compose logs -f api       # follow the logs (Ctrl+C to stop following)
+docker compose down              # stop and remove the container (data volume is kept)
+docker compose down -v           # also delete the data volume (fake applications)
+```
+
+Then open <http://localhost:8080>. `docker compose ps` shows `(healthy)` once
+the container's `/health` check passes.
+
+To try staff sign-in, pass a fake access code when you start the container:
+
+```bash
+STAFF_ACCESS_CODE=demo-only-code docker compose up --build -d
+```
+
+### With plain Docker
+
+```bash
+docker build -t pet-adoption-api .
+docker volume create pet-adoption-data
+docker run --rm -d --name pet-adoption-api -p 8080:8080 \
+  -e ASPNETCORE_ENVIRONMENT=Development \
+  -v pet-adoption-data:/app/App_Data \
+  pet-adoption-api
+curl http://localhost:8080/health
+docker stop pet-adoption-api
+```
+
+### Notes
+
+- **Development environment, for local use only.** `compose.yaml` sets
+  `ASPNETCORE_ENVIRONMENT=Development`. Outside Development the staff cookie is
+  marked `Secure` (HTTPS only), and the container serves plain HTTP on 8080, so
+  staff sign-in would not work over `http://localhost:8080`. Development also
+  loads the fake animal seed data. The security settings in code are unchanged.
+  A real deployment must put HTTPS in front of the container and use the
+  Production environment.
+- **Data.** Submitted applications are stored in SQLite at
+  `/app/App_Data/applications.db` on the named volume `app-data`, so they
+  survive `docker compose down`. Animals and placements are still in memory and
+  reset when the container restarts.
+- **Health check.** The runtime image has no `curl` or `wget`, and none are
+  installed. The compose `healthcheck` uses bash's built-in `/dev/tcp` to call
+  `/health`. From the host, use `curl http://localhost:8080/health`.
+- **CI.** After the `build-test` job passes, the `docker-image` job builds
+  `pet-adoption-api:<commit SHA>`. The image is not pushed to a registry.
 
 ## Getting started for team members
 
