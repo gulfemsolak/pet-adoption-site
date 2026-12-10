@@ -128,7 +128,7 @@ Each functional area records the identifier, type, statement, priority and sourc
 
 ### Animal Record Requirements
 
-**Work reference:** PET-3
+**Work reference:** PET-3, PET-4
 
 | ID | Type | Description | Priority | Source |
 |----|------|-------------|----------|--------|
@@ -138,6 +138,7 @@ Each functional area records the identifier, type, statement, priority and sourc
 | ANM-SR-02 | System requirement | When an existing animal record is edited, the system shall keep its Id. It shall reject invalid data without changing the stored record, and it shall reject edits to an unknown Id with a not-found error. | High | Person 1 / PET-3 |
 | ANM-SR-03 | System requirement | The system shall support the animal statuses `Available`, `On Hold`, `Adopted`, and `Withdrawn`, and new animals shall start as `Available`. Staff shall be able to make only these transitions: `Available` → `On Hold`/`Withdrawn`, `On Hold` → `Available`/`Withdrawn`, and `Withdrawn` → `Available`. Any other transition, including a transition to the same status, shall be rejected with an error naming both statuses, and the stored status shall not change. Editing an animal's details shall keep its current status. | High | Person 1 / PET-5 |
 | ANM-SR-04 | System requirement | The system shall set `Adopted` only through placement finalization, and only from `Available` or `On Hold`. Staff shall not be able to set `Adopted` directly. `Adopted` is terminal, so no transition out of it is allowed. | High | Person 1 / PET-5 |
+| ANM-SR-05 | System requirement | The system shall list only `Available` animals to applicants, showing each animal's name, species, age, description, and status and no internal fields. When no animal is available, it shall return an empty list. A request for an unknown animal Id shall return a not-found error. | High | Person 1 / PET-4 |
 | ANM-NFR-01 | Non-functional requirement | In the CI test environment seeded with 100 synthetic animal records, at least 95 of 100 sequential requests for the available animal list shall return successfully within 2 seconds each, measured from request to response after one warm-up request. | Medium | PET-67 MVP / PET-64 / NEW-03 |
 
 ### Adoption Application Requirements

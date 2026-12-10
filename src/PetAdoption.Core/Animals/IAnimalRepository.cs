@@ -11,6 +11,12 @@ public interface IAnimalRepository
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Returns every stored animal in a stable order (by name, then Id).
+    /// </summary>
+    Task<IReadOnlyList<Animal>> ListAsync(
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Atomically replaces the stored animal with the result of
     /// <paramref name="update"/>. Returns null when the id is unknown.
     /// If <paramref name="update"/> throws, the stored animal is unchanged.
