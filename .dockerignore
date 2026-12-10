@@ -1,0 +1,26 @@
+# Build output and test results
+**/bin/
+**/obj/
+**/TestResults/
+
+# Source control, CI and editor folders
+.git/
+.github/
+.vs/
+.vscode/
+.idea/
+
+# Local data and secrets must never be baked into the image
+**/App_Data/*.db
+**/App_Data/*.db-*
+**/App_Data/*.json
+**/*.local.json
+**/.env
+
+# Not needed to build the API image
+tests/
+docs/
+*.md
+Dockerfile
+compose.yaml
+.dockerignore
