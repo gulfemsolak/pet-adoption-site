@@ -1,0 +1,22 @@
+@page "{id:guid}"
+@model PetAdoption.Api.Pages.Animals.EditModel
+@{
+    ViewData["Title"] = Model.IsNotFound ? "Animal not found" : "Edit animal";
+}
+
+@if (Model.IsNotFound)
+{
+    <partial name="_AnimalNotFound" />
+}
+else
+{
+    <h1>Edit animal</h1>
+    <p class="lede">Saving keeps the animal's current status.</p>
+
+    <form method="post" class="panel" novalidate>
+        <partial name="_AnimalFormFields" for="Input" />
+
+        <button type="submit">Save changes</button>
+        <a asp-page="./Details" asp-route-id="@RouteData.Values["id"]">Cancel</a>
+    </form>
+}

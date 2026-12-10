@@ -1,0 +1,15 @@
+@page
+@model PetAdoption.Api.Pages.Animals.CreateModel
+@{
+    ViewData["Title"] = "Add animal";
+}
+
+<h1>Add animal</h1>
+<p class="lede">New animals start as Available.</p>
+
+<form method="post" class="panel" novalidate>
+    <partial name="_AnimalFormFields" for="Input" />
+
+    <button type="submit">Save animal</button>
+    <a asp-page="./Index">Cancel</a>
+</form>

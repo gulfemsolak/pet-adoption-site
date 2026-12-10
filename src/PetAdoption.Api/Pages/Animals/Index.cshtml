@@ -1,0 +1,38 @@
+@page
+@model PetAdoption.Api.Pages.Animals.IndexModel
+@{
+    ViewData["Title"] = "Animals";
+}
+
+<h1>Animals</h1>
+<p class="lede">Animals at the shelter. All records are fake course data.</p>
+
+@if (User.IsStaff())
+{
+    <p><a class="button-link" asp-page="./Create">Add animal</a></p>
+}
+
+<section class="panel">
+    @if (Model.Animals.Count == 0)
+    {
+        <p>No animals yet.</p>
+    }
+    else
+    {
+        <table class="data-table">
+            <thead>
+                <tr><th scope="col">Name</th><th scope="col">Species</th><th scope="col">Status</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var animal in Model.Animals)
+                {
+                    <tr>
+                        <td><a asp-page="./Details" asp-route-id="@animal.Id">@animal.Name</a></td>
+                        <td>@animal.Species</td>
+                        <td><partial name="_AnimalStatusBadge" model="animal.Status" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
