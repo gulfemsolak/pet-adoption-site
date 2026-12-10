@@ -31,6 +31,7 @@ Each row is one Red → Green (→ Refactor) cycle. Commit SHAs link to GitHub s
 | PET-73 | `ApprovedApplicationEligibilityTests` | Placement could finalize without a staff **Approved** decision; eligibility was unconfigured / not tied to Person 3 decisions. | Red locally (compile fail before policy/store existed) | [`10e3253`](https://github.com/gulfemsolak/pet-adoption-site/commit/10e3253) | Eligibility reads `DecisionOutcome.Approved` via decision store | Ayşegül YILDIZ (P4) |
 | PET-3 | `AnimalServiceTests` | Animals could not be created or edited; missing name/species or age outside 0–30 was not rejected with `AnimalValidationException`, and unknown ids did not raise `AnimalNotFoundException`. | [`60dd004`](https://github.com/gulfemsolak/pet-adoption-site/commit/60dd004) — 15 failing tests against stubs (`dotnet test`: Failed 15, Passed 29, Total 44; `NotImplementedException`). | [`56bee53`](https://github.com/gulfemsolak/pet-adoption-site/commit/56bee53) — `dotnet test`: Passed 44, Total 44. | [`efc2f33`](https://github.com/gulfemsolak/pet-adoption-site/commit/efc2f33) — validation extracted into one `Validate`/`BuildValidAnimal` path; 44/44 green. | Gülfem Solak (P1) |
 | PET-5 | `AnimalStatusTransitionTests` | Animals had no status: new animals were not `Available`, staff transitions were not enforced, invalid ones (e.g. Withdrawn → OnHold, Adopted → Available) were not rejected, and `Adopted` could not be restricted to placement finalization. | [`cd7ca40`](https://github.com/gulfemsolak/pet-adoption-site/commit/cd7ca40) — 25 failing tests against stubs (`dotnet test`: Failed 25, Passed 44, Total 69; `NotImplementedException`). | [`10b5d46`](https://github.com/gulfemsolak/pet-adoption-site/commit/10b5d46) — `dotnet test`: Passed 69, Total 69. | [`7054d25`](https://github.com/gulfemsolak/pet-adoption-site/commit/7054d25) — rules moved into one `AnimalStatusTransitions` table; 69/69 green. | Gülfem Solak (P1) |
+| PET-4 | `AnimalQueryTests`, `AnimalApiTests` (**Person 1 integration test**) | Animals could not be listed or fetched: there was no list/get query and `GET /api/animals` and `GET /api/animals/{id}` returned 501, so Available-only listing, the empty list and the 404 for an unknown Id were missing. | [`caba9a5`](https://github.com/gulfemsolak/pet-adoption-site/commit/caba9a5) — 9 failing tests against stubs (`dotnet test`: Failed 9, Passed 92, Total 101; `NotImplementedException` and HTTP 501). | [`e24fe21`](https://github.com/gulfemsolak/pet-adoption-site/commit/e24fe21) — `dotnet test`: Passed 101, Total 101. | [`f4fb45e`](https://github.com/gulfemsolak/pet-adoption-site/commit/f4fb45e) — dev seed moved behind one `SeedFakeAnimalsInDevelopmentAsync` check, shared `Problem` helper, simpler status filter; 101/101 green. | Gülfem Solak (P1) |
 
 ## Team coverage (all five members)
 
@@ -38,7 +39,7 @@ Acceptance (PET-75): every teammate must have **at least one** cycle in the tabl
 
 | Person | Member | First domain TDD card (planned) | Cycle status |
 |--------|--------|----------------------------------|--------------|
-| P1 | Gülfem Solak | PET-3 Animal create/edit, PET-5 Animal status (above) | **Complete** — PET-3 and PET-5 Red/Green/Refactor cycles recorded |
+| P1 | Gülfem Solak | PET-3 Animal create/edit, PET-5 Animal status, PET-4 Animal listing/detail (above) | **Complete** — PET-3, PET-5 and PET-4 Red/Green/Refactor cycles recorded; PET-4 `AnimalApiTests` is P1's API integration test |
 | P2 | Ayşe Yılmaz | PET-11 Application submission | **Complete** - restart test covers persistence. |
 | P3 | Helin Harman | PET-17 Authorization / PET-18 decisions | **Open** — add Red/Green row when first failing domain test lands |
 | P4 | Ayşegül Yıldız | PET-23…26, PET-73 (above) | **Complete** — five cycles recorded |
@@ -80,3 +81,4 @@ The .NET 10 build succeeded. The xUnit cases were invoked in-process because VST
 | 2026-12-04 | PET-12: recorded duplicate application Red, Green and Refactor. | Ayşe Yılmaz |
 | 2026-12-04 | PET-13: recorded application status workflow Red, Green and Refactor. | Ayşe Yılmaz |
 | 2026-12-06 | PET-66: recorded dedicated confirmation page Red and Green evidence. | Ayşe Yılmaz |
+| 2026-12-09 | PET-4: added animal listing/detail Red/Green/Refactor cycle (Person 1 API integration test). | Gülfem Solak |

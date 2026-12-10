@@ -47,6 +47,25 @@ public sealed class AnimalService(IAnimalRepository animalRepository)
             ?? throw new AnimalNotFoundException(id);
     }
 
+    public async Task<IReadOnlyList<Animal>> ListAsync(
+        AnimalStatus? status = null,
+        CancellationToken cancellationToken = default)
+    {
+        var animals = await animalRepository.ListAsync(cancellationToken);
+
+        return status is null
+            ? animals
+            : animals.Where(animal => animal.Status == status).ToArray();
+    }
+
+    public async Task<Animal> GetAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        return await animalRepository.GetAsync(id, cancellationToken)
+            ?? throw new AnimalNotFoundException(id);
+    }
+
     public Task<Animal> ChangeStatusAsync(
         Guid id,
         AnimalStatus newStatus,
