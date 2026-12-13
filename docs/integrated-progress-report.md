@@ -78,7 +78,7 @@ Summary of what runs on `main` as of this report date:
 | ID | Intent | Verification status |
 |----|--------|---------------------|
 | PLC-NFR-01 | Concurrent placement uniqueness | Covered by concurrency / API tests (PET-25) |
-| ANM-NFR-01 | Animal list performance | Planned in traceability matrix — timing run pending |
+| ANM-NFR-01 | Animal list performance | **Measured – pass** (PET-7, 2026-12-13): 100/100 `GET /api/animals` within 2 s with 100 synthetic animals; median 0.15 ms, p95 0.31 ms, max 2.25 ms (`AnimalListPerformanceTests`) |
 | APP-NFR-01 | Submission performance | Planned — timing run pending |
 | AUTH-NFR-01 | Unauthorized ops denied 100% | Unit/integration coverage in progress / planned matrix |
 
