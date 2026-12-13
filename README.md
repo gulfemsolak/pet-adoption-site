@@ -85,13 +85,46 @@ curl http://localhost:8080/health
 docker stop pet-adoption-api
 ```
 
+### Reset the data
+
+The app loads obviously fake data at startup in the Development environment
+(PET-62): four animals named `Test ...` (three Available, one On hold) and three
+fake adoption applications from `Test Applicant Ada/Bora/Cem` with
+`@example.com` emails. Animals have fixed ids and applications are only added
+when the application store is empty, so restarting never duplicates them.
+
+One command puts everything back to the seed data:
+
+```bash
+scripts/reset-data.sh           # Docker: down -v, rebuild, start, wait for /health, print the counts
+scripts/reset-data.sh --local   # dotnet run: delete src/PetAdoption.Api/App_Data/applications.db only
+```
+
+On Windows PowerShell use `scripts\reset-data.ps1` (or `scripts\reset-data.ps1 -Local`).
+After `--local`, stop and restart `dotnet run` to reseed. Expected Docker output ends with:
+
+```text
+Health: {"status":"ok"}
+Available animals listed by /api/animals: 3
+Fake seed data loaded: 4 animals and 3 applications added.
+Reset complete.
+```
+
+A plain restart (`docker compose restart api`) logs `4 animals and 0 applications added`:
+animals are in memory and come back, the stored applications are kept.
+
+Switch seeding off with `SeedData__Enabled=false` (or the older
+`Animals__SeedFakeData=false`). Seeding never runs outside Development.
+`scripts/check-fake-data.sh` scans the repository for real-looking emails,
+Turkish ID numbers and phone numbers; run it before adding any sample data.
+
 ### Notes
 
 - **Development environment, for local use only.** `compose.yaml` sets
   `ASPNETCORE_ENVIRONMENT=Development`. Outside Development the staff cookie is
   marked `Secure` (HTTPS only), and the container serves plain HTTP on 8080, so
   staff sign-in would not work over `http://localhost:8080`. Development also
-  loads the fake animal seed data. The security settings in code are unchanged.
+  loads the fake seed data (see "Reset the data"). The security settings in code are unchanged.
   A real deployment must put HTTPS in front of the container and use the
   Production environment.
 - **Data.** Submitted applications are stored in SQLite at
