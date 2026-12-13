@@ -20,6 +20,9 @@ the tag, the health result and the last line (`DEPLOYED <tag> OK` or
 | 2026-12-13 15:47 | `cb726f8` = PR #59 head `0f0ce3b` merged into `main` | `pet-adoption-api:cb726f867c09…` | CI runner (`deploy-test` job, ubuntu-latest) | 200 `ok`, version = tag | Pass | GitHub Actions (PR #59, Gülfem Solak) | [run 49129781584](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49129781584) |
 | 2026-12-13 15:49 | `c7b6638` = PR #59 head `b0d4265` merged into `main` | `pet-adoption-api:c7b6638cefc4…` | CI runner (`deploy-test` job, ubuntu-latest) | 200 `ok`, version = tag | Pass | GitHub Actions (PR #59, Gülfem Solak) | [run 49130000759](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49130000759) |
 | 2026-12-13 15:50 | `b0d4265` (PET-7 branch) | `pet-adoption-api:b0d4265b7418…` | Local Docker (macOS, Docker 29.8.1), port 8081 | 200 `ok`, version = tag | Pass | Gülfem Solak | Local – output below |
+| 2026-12-13 15:54 | `abc91e7` (PET-7 head, rollback rehearsal good version A) | `pet-adoption-api:abc91e771842…` | Local Docker (macOS, Docker 29.8.1), port 8081 | 200 `ok`, version = tag | Pass | Gülfem Solak (PET-43) | [rollback-rehearsal.md](rollback-rehearsal.md) |
+| 2026-12-13 15:55 | `e1fdfb3` (local throwaway branch, never pushed) | `pet-adoption-api:broken-exercise` | Local Docker (macOS, Docker 29.8.1), port 8081 | **503** `broken` – health gate failed after 60 s | Not run | Gülfem Solak (PET-43) | **Failed (expected)** – [rollback-rehearsal.md](rollback-rehearsal.md) |
+| 2026-12-13 15:55 | `abc91e7` (rollback to A) | `pet-adoption-api:abc91e771842…` | Local Docker (macOS, Docker 29.8.1), port 8081 | 200 `ok`, version = tag | Pass | Gülfem Solak (PET-43, `rollback-test.sh`) | **Rollback OK** in 3 s – [rollback-rehearsal.md](rollback-rehearsal.md) |
 
 ## Raw output
 

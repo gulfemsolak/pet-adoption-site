@@ -32,7 +32,16 @@ record() {
   # record <result>: one line per deployment attempt.
   printf '%s %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$tag" "$1" >> "$state_dir/history.log"
 }
-trap 'status=$?; if [[ $status -ne 0 ]]; then record FAILED; fi' EXIT
+on_exit() {
+  local status=$?
+  if [[ $status -ne 0 ]]; then
+    record FAILED
+    if [[ -s "$state_dir/last-good-tag" ]]; then
+      echo "To restore the last good version run: scripts/rollback-test.sh   (last good: $(cat "$state_dir/last-good-tag"))" >&2
+    fi
+  fi
+}
+trap on_exit EXIT
 
 echo "== Deploy $image to $container ($base_url) at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
