@@ -42,6 +42,46 @@
 | A failing deploy takes the full 60 s and the old container is already gone, so users see 66 s of outage. | Accepted for the course test environment (single container, fake data). Recorded as a known limitation; a blue/green switch (start the new container on another port, swap only after `/health` passes) would remove it. |
 | A broken version that still answers `/health` 200 would be marked "last good". | The smoke test catches broken pages/API; for anything else, roll back with an explicit tag from `docs/deployment-log.md` or `.deploy/history.log`: `scripts/rollback-test.sh <tag>`. |
 
+## Data compatibility: what rollback does and does not undo
+
+- **Rollback swaps the image only.** `rollback-test.sh` runs the older image in
+  a new `pet-adoption-test` container; nothing else changes.
+- **Kept:** the `pet-adoption-test-data` volume (`/app/App_Data/applications.db`,
+  the SQLite adoption applications). Applications submitted on the newer
+  version are still there after the rollback (shown in the rehearsal).
+- **Reset:** animals and placements are held in memory, so every deploy and
+  every rollback starts them again from the fake seed data. Placements
+  confirmed on the newer version are lost.
+- **Not undone:** anything the newer version wrote to the volume (new rows,
+  changed statuses, new tables or columns) stays. The older version must be
+  able to read it.
+- **Rule for schema changes:** keep them backward compatible for at least one
+  release – add tables or nullable columns, never drop or rename a column (or
+  change its meaning) in the same release that starts using the new shape.
+  Today `SqliteApplicationStore` only runs `CREATE TABLE IF NOT EXISTS` and
+  reads named columns, so an older version ignores added columns.
+- **Back up the volume before a deploy** that changes stored data (from the
+  folder where the backup should go):
+
+  ```bash
+  docker run --rm -v pet-adoption-test-data:/data -v "$PWD":/backup busybox \
+    tar czf /backup/app-data-$(date -u +%Y%m%d-%H%M%S).tgz -C /data .
+  ```
+
+- **Restore a backup** (only if the newer version damaged the data; this
+  replaces everything on the volume):
+
+  ```bash
+  docker stop pet-adoption-test
+  docker run --rm -v pet-adoption-test-data:/data -v "$PWD":/backup busybox \
+    sh -c 'rm -rf /data/* && tar xzf /backup/app-data-<date>.tgz -C /data'
+  scripts/rollback-test.sh <previous-tag>
+  ```
+
+  Both commands were tried on 2026-12-13: the archive contained
+  `applications.db`, and a restore into a new volume kept the owner
+  (uid 1654, the non-root `app` user).
+
 ## How to repeat the rehearsal
 
 1. `scripts/deploy-test.sh <A>` with an image for A (normally `git checkout main && git pull && scripts/deploy-test.sh`).
