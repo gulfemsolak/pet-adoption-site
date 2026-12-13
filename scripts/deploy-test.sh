@@ -9,6 +9,10 @@
 # pet-adoption-test-data, waits up to 60 s for /health, checks that /health
 # reports version <tag>, runs scripts/smoke-test.sh and prints
 # "DEPLOYED <tag> OK". Any failure exits non-zero.
+#
+# Every result is appended to .deploy/history.log, and a successful tag is
+# written to .deploy/last-good-tag (git-ignored) so scripts/rollback-test.sh
+# knows what to return to (PET-43).
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -21,6 +25,14 @@ volume="pet-adoption-test-data"
 port="${DEPLOY_PORT:-8081}"
 base_url="http://localhost:$port"
 started_at="$(date -u +%s)"
+state_dir="$repo_root/.deploy"
+mkdir -p "$state_dir"
+
+record() {
+  # record <result>: one line per deployment attempt.
+  printf '%s %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$tag" "$1" >> "$state_dir/history.log"
+}
+trap 'status=$?; if [[ $status -ne 0 ]]; then record FAILED; fi' EXIT
 
 echo "== Deploy $image to $container ($base_url) at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
@@ -77,4 +89,6 @@ if ! scripts/smoke-test.sh "$base_url" "$tag"; then
 fi
 
 echo "Duration: $(( $(date -u +%s) - started_at )) s"
+printf '%s\n' "$tag" > "$state_dir/last-good-tag"
+record OK
 echo "DEPLOYED $tag OK"
