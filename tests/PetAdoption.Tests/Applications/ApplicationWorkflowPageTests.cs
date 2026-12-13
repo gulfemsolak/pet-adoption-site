@@ -159,6 +159,8 @@ public sealed class ApplicationWorkflowPageTests : IDisposable
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseSetting("ApplicationStorage:Path", databasePath);
+            // PET-62: keep the store empty; fake seed data is tested in Seed/FakeDataSeederTests.
+            builder.UseSetting("SeedData:Enabled", "false");
             builder.UseSetting("ApplicationReview:AccessCode", AccessCode);
             builder.ConfigureTestServices(services => services.AddDataProtection().UseEphemeralDataProtectionProvider());
         }

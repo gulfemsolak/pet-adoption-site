@@ -25,7 +25,7 @@
 ### 1.3 Defect Management & CI Rules
 * **Pull Request Gate:** No code is merged into `main` without a PR referencing the Jira key (e.g., `PET-29`), at least 1 peer review approval (Person 5 reviews Person 1's PRs), and a passing (green) CI pipeline.
 * **Defect Logging:** Any bug discovered during integration, fault injection, or acceptance testing is logged in the Defect Register with severity, reproduction steps, root cause, and linked fix PR (minimum 3 significant defects tracked).
-* **Test Data Policy:** Only synthetic/mock data is used in tests and repositories; real personal data or credentials are strictly prohibited.
+* **Test Data Policy:** Only synthetic/mock data is used in tests and repositories; real personal data or credentials are strictly prohibited. Local and Docker test data comes from `src/PetAdoption.Api/Seed/FakeDataSeeder.cs` (names start with `Test`, emails use `@example.com`), `scripts/reset-data.sh` restores it, and `scripts/check-fake-data.sh` flags real-looking emails, Turkish ID numbers and phone numbers (PET-62 / OPS-08).
 
 ---
 
