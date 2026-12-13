@@ -3,6 +3,7 @@ using PetAdoption.Api.Animals;
 using PetAdoption.Api.Applications;
 using PetAdoption.Api.Operations;
 using PetAdoption.Api.Placement;
+using PetAdoption.Api.Seed;
 using PetAdoption.Core.Applications;
 using PetAdoption.Core.Decisions;
 
@@ -40,9 +41,10 @@ builder.Services.AddAnimalApi();
 builder.Services.AddPlacementApi();
 builder.Services.AddSingleton<InMemoryApplicationDecisionStore>();
 builder.Services.AddSingleton<IApplicationDecisionStore, ApplicationDecisionStatusStore>();
+builder.Services.AddFakeDataSeeder();
 
 var app = builder.Build();
-await app.SeedFakeAnimalsInDevelopmentAsync();
+await app.SeedFakeDataInDevelopmentAsync();
 
 // Method, path, status, duration and trace id only - never bodies, query strings or headers.
 app.UseMiddleware<RequestLoggingMiddleware>();
