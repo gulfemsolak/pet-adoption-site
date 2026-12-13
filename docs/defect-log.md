@@ -5,6 +5,7 @@
 | DEF-001 | 2026-12-03 | Default API registers `UnconfiguredPlacementEligibilityPolicy`, so every finalize call returns `503 placement_eligibility_unavailable` until a real eligibility policy is wired. Staff cannot complete placements in the stock host. | High | Ayşegül YILDIZ (fault injection FI-05) | PET-33 | Open (fix on PET-73) | pending PET-73 merge |
 | DEF-002 | 2026-12-03 | Verified defence: empty `AnimalId`/`ApplicationId` are rejected with validation `400` (not a product bug; logged as tested failure outcome). | Low | Ayşegül YILDIZ | PET-33 | Closed (working as designed) | n/a — FI-01 |
 | DEF-003 | 2026-12-03 | Verified defence: duplicate confirmed placement returns `409 duplicate_placement` under sequential and concurrent load. | Low | Ayşegül YILDIZ | PET-33 | Closed (working as designed) | n/a — FI-03 / FI-04 |
+| DEF-004 | 2026-12-13 | CI pipeline failure (controlled exercise): `build-test` failed at the Test step because `PipelineExerciseTests` expected a wrong CI job name on purpose; `docker-image` was skipped. | Low | Gülfem Solak | PET-42 | Closed | `edd4da8` |
 
 ## DEF-001 reproduction
 
@@ -17,3 +18,21 @@
 ## DEF-002 / DEF-003 notes
 
 These rows satisfy “record tested failures and outcomes” when no additional product bugs were found beyond DEF-001. Reproduction is the existing xUnit tests named in `docs/fault-injection.md`.
+
+## DEF-004 CI failure
+
+**Type:** Controlled exercise (no genuine failure on Person 1 branches by 13 Dec 2026). A search of the last 178 CI runs (`gh run list`) found failed runs only on `PET-30-application-history-audit`, which is not Person 1 work, so a deliberate failure was run as PET-42 allows.
+
+| Item | Value |
+|------|-------|
+| Pull request | [#57 PET-42: capture one failing pipeline and the fix](https://github.com/gulfemsolak/pet-adoption-site/pull/57) |
+| Failed commit (kept in history) | `8fdad95` — PET-42: exercise - add assertion that fails on purpose |
+| Failed run | [CI run 49128390545](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49128390545) |
+| Failing job / step | `build-test` › Test |
+| Error line | `Failed PetAdoption.Tests.Ci.PipelineExerciseTests.CiWorkflow_KeepsTheRequiredBuildTestJobName` — `Assert.Contains() Failure: Sub-string not found` (Failed: 1, Passed: 119, Total: 120) |
+| Cause | The test asserted that `ci.yml` contains the job name `build`, but the real job is `build-test` (wrong expected value on purpose). |
+| `docker-image` job | **Skipped** — `needs: build-test` stopped packaging after the failure. |
+| Fixing commit | `edd4da8` — PET-42: exercise - fix the deliberately failing assertion (the test now checks the real contract: `build-test` exists and `docker-image` needs it) |
+| Next green run | [CI run 49128518646](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49128518646) — `build-test` pass, `docker-image` pass |
+
+What this shows: a red test blocks the pull request check that branch protection requires, the image is not built from a failing commit, and the fix is a new commit (no force-push or squash), so the red run stays visible in the CI history.
