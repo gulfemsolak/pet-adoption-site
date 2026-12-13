@@ -1,8 +1,8 @@
 # Operations guide
 
 How to deploy the app to the test environment, check that it works, and
-find its logs (PET-7 / OPS-02). Rollback is added by PET-43 and the
-first-time setup by PET-63.
+find its logs (PET-7 / OPS-02), and how to roll back (PET-43 / OPS-05).
+The first-time setup is in the README (PET-63).
 
 ## Test environment
 
@@ -70,6 +70,67 @@ the "Pet Adoption" header with the main menu and the fake animals
 
 `version` is `dev` when the app runs with `dotnet run` or an image built
 without `APP_VERSION` (for example `docker compose up --build`).
+
+## Rollback
+
+If a deploy fails (`DEPLOY FAILED`, non-zero exit) or the new version
+misbehaves, go back to the previous image:
+
+```bash
+scripts/rollback-test.sh                 # back to .deploy/last-good-tag (last successful deploy)
+scripts/rollback-test.sh <previous-sha>  # back to a specific earlier image
+```
+
+`deploy-test.sh` appends every attempt to `.deploy/history.log` and writes
+each successful tag to `.deploy/last-good-tag` (both git-ignored, local to
+your machine). `rollback-test.sh` never rebuilds: the image
+`pet-adoption-api:<tag>` must still exist (`docker image ls pet-adoption-api`).
+It redeploys it with `deploy-test.sh` and confirms `/health` reports that
+version, ending with `ROLLED BACK to <tag> OK`. Record the rollback in
+[`deployment-log.md`](deployment-log.md).
+
+The rehearsal (broken `/health` → rollback in 3 s) is recorded in
+[`rollback-rehearsal.md`](rollback-rehearsal.md).
+
+### Data compatibility: what rollback does and does not undo
+
+- **Rollback swaps the image only.** `rollback-test.sh` runs the older image in
+  a new `pet-adoption-test` container; nothing else changes.
+- **Kept:** the `pet-adoption-test-data` volume (`/app/App_Data/applications.db`,
+  the SQLite adoption applications). Applications submitted on the newer
+  version are still there after the rollback (shown in the rehearsal).
+- **Reset:** animals and placements are held in memory, so every deploy and
+  every rollback starts them again from the fake seed data. Placements
+  confirmed on the newer version are lost.
+- **Not undone:** anything the newer version wrote to the volume (new rows,
+  changed statuses, new tables or columns) stays. The older version must be
+  able to read it.
+- **Rule for schema changes:** keep them backward compatible for at least one
+  release – add tables or nullable columns, never drop or rename a column (or
+  change its meaning) in the same release that starts using the new shape.
+  Today `SqliteApplicationStore` only runs `CREATE TABLE IF NOT EXISTS` and
+  reads named columns, so an older version ignores added columns.
+- **Back up the volume before a deploy** that changes stored data (from the
+  folder where the backup should go):
+
+  ```bash
+  docker run --rm -v pet-adoption-test-data:/data -v "$PWD":/backup busybox \
+    tar czf /backup/app-data-$(date -u +%Y%m%d-%H%M%S).tgz -C /data .
+  ```
+
+- **Restore a backup** (only if the newer version damaged the data; this
+  replaces everything on the volume):
+
+  ```bash
+  docker stop pet-adoption-test
+  docker run --rm -v pet-adoption-test-data:/data -v "$PWD":/backup busybox \
+    sh -c 'rm -rf /data/* && tar xzf /backup/app-data-<date>.tgz -C /data'
+  scripts/rollback-test.sh <previous-tag>
+  ```
+
+  Both commands were tried on 2026-12-13: the archive contained
+  `applications.db`, and a restore into a new volume kept the owner
+  (uid 1654, the non-root `app` user).
 
 ## Logs
 

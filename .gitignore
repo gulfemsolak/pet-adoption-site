@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Local adoption application database
 /src/PetAdoption.Api/App_Data/
+
+# Local deployment state written by scripts/deploy-test.sh (PET-43)
+/.deploy/
