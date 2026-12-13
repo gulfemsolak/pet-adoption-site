@@ -140,10 +140,13 @@ scripts/smoke-test.sh http://localhost:5195     # or http://localhost:8080 for D
 
 In the browser, `/` redirects to **/Animals**. You should see the
 "Pet Adoption" header with the menu (Animals, Apply, Staff Review,
-Placements, Dashboard) and three fake animals: **Test Cat Mia**,
-**Test Dog Zeytin** and **Test Rabbit Bulut** (Test Dog Karabas is On hold and
-not listed). After staff sign-in, **Staff Review** lists three fake
-applications (from Test Applicant Ada, Bora and Cem).
+Placements, Dashboard) and four fake animals with a status badge:
+**Test Cat Mia**, **Test Dog Zeytin** and **Test Rabbit Bulut** (Available)
+and **Test Dog Karabas** (On Hold). The public API `/api/animals` returns
+only the three Available ones. After staff sign-in, **Staff Review** lists
+three application references (`5eed0000-0000-4000-8000-0000000000a1` to `…a3`,
+the fake applications from Test Applicant Ada, Bora and Cem); click one to
+see its status.
 
 ### 6. Everyday tasks
 
@@ -154,21 +157,32 @@ dotnet test
 dotnet test --filter Category=NFR --logger "console;verbosity=detailed"   # only the ANM-NFR-01 timing test, with its numbers
 ```
 
+`dotnet test` may create `src/PetAdoption.Api/App_Data/applications.db` with
+the fake seed data; that is expected (the folder is git-ignored).
+
 **Reset the data** to the fake seed data (details in [Reset the data](#reset-the-data)):
 
-```bash
-scripts/reset-data.sh            # Docker: deletes the volume, rebuilds, starts, checks /health
-scripts/reset-data.sh --local    # dotnet run: deletes App_Data/applications.db; then restart dotnet run
-```
+- Docker (option B): `scripts/reset-data.sh` deletes the volume, rebuilds,
+  starts and checks `/health`. It starts Compose again, so to keep staff
+  sign-in pass the code again: `STAFF_ACCESS_CODE=demo-only-code scripts/reset-data.sh`.
+- `dotnet run` (option A): stop the app first (`Ctrl+C`), run
+  `scripts/reset-data.sh --local` (deletes only `App_Data/applications.db`),
+  then start `dotnet run` again.
 
-Windows PowerShell: `scripts\reset-data.ps1` or `scripts\reset-data.ps1 -Local`.
+Windows PowerShell: `scripts\reset-data.ps1` or `scripts\reset-data.ps1 -Local`
+(set `$env:STAFF_ACCESS_CODE` first to keep staff sign-in).
 
 **Deploy to the test environment and roll back** (Docker, Git Bash on Windows):
 
 ```bash
 scripts/deploy-test.sh           # build + run the checked-out commit on http://localhost:8081, ends with DEPLOYED <sha> OK
-scripts/rollback-test.sh         # go back to the last good deployment, ends with ROLLED BACK to <sha> OK
+scripts/rollback-test.sh         # after a FAILED deploy: back to the last successful one, ends with ROLLED BACK to <sha> OK
+scripts/rollback-test.sh <sha>   # back to a specific earlier image (it must still exist: docker image ls pet-adoption-api)
 ```
+
+`rollback-test.sh` without a tag needs at least one successful
+`deploy-test.sh` on your machine first (it remembers it in `.deploy/last-good-tag`);
+otherwise it stops with `.deploy/last-good-tag is missing`.
 
 Read [`docs/operations-guide.md`](docs/operations-guide.md) before using them
 (what they check, logs, data compatibility, backups), and record every
@@ -182,7 +196,7 @@ deployment in [`docs/deployment-log.md`](docs/deployment-log.md).
 |---|---|---|
 | Port already in use | `Failed to bind to address http://127.0.0.1:5195: address already in use`, or Docker `Bind for 0.0.0.0:8080 failed: port is already allocated` | Stop the other program (`lsof -i :5195` on macOS/Linux, `netstat -ano \| findstr :5195` on Windows). Or use another port: `dotnet run --project src/PetAdoption.Api --urls http://localhost:5200`; for Docker change the left side of `"8080:8080"` in `compose.yaml` locally, or `DEPLOY_PORT=8082 scripts/deploy-test.sh`. |
 | Wrong .NET SDK | `A compatible .NET SDK was not found` / `Requested SDK version: 10.0.404` | Install the .NET 10 SDK (10.0.404 or later 10.0.x), open a new terminal, run `dotnet --version` inside the repository. |
-| Docker not running | `Cannot connect to the Docker daemon` / `error during connect` | Start Docker Desktop and wait until it says it is running; check with `docker info`. Or use option A. |
+| Docker not running | `failed to connect to the docker API … check if the path is correct and if the daemon is running`, or on older versions `Cannot connect to the Docker daemon` / `error during connect` | Start Docker Desktop and wait until it says it is running; check with `docker info`. Or use option A. |
 | Staff sign-in does not stick over HTTP | You enter the right code but are sent back to sign-in | The staff cookie is HTTPS-only outside Development. Run with `ASPNETCORE_ENVIRONMENT=Development` (default for `dotnet run` and Docker Compose here) or use HTTPS. |
 | Staff sign-in "unavailable" | The sign-in page says it is unavailable or the code is wrong | No access code is set. Set `ApplicationReview__AccessCode` (or `STAFF_ACCESS_CODE` for Docker) and restart. |
 | SQLite file locked | `SQLite Error 5: 'database is locked'`, or `--local` reset cannot delete the file | Another app instance uses `App_Data/applications.db`. Stop every `dotnet run` / test run (`Ctrl+C`), then try again. On Windows also close any DB viewer that has the file open. |
@@ -190,7 +204,6 @@ deployment in [`docs/deployment-log.md`](docs/deployment-log.md).
 | HTTPS redirect warning in the log | `Failed to determine the https port for redirect.` | Harmless when running over plain HTTP locally. |
 
 ## Docker reference
-
 
 Needs [Docker](https://docs.docker.com/get-docker/) with Docker Compose. The
 image is a multi-stage build: the .NET SDK image publishes the app, and the
