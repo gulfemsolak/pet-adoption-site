@@ -43,7 +43,7 @@ With the API running, check it is up:
 
 ```bash
 curl http://localhost:5195/health
-# {"status":"ok"}
+# {"status":"ok","version":"dev"}
 ```
 
 ## Run with Docker
@@ -57,7 +57,7 @@ smaller ASP.NET Core runtime image runs it as the non-root `app` user on port 80
 ```bash
 docker compose up --build -d     # build the image and start the API in the background
 curl http://localhost:8080/health
-# {"status":"ok"}
+# {"status":"ok","version":"dev"}
 docker compose logs -f api       # follow the logs (Ctrl+C to stop following)
 docker compose down              # stop and remove the container (data volume is kept)
 docker compose down -v           # also delete the data volume (fake applications)
@@ -102,7 +102,19 @@ docker stop pet-adoption-api
   installed. The compose `healthcheck` uses bash's built-in `/dev/tcp` to call
   `/health`. From the host, use `curl http://localhost:8080/health`.
 - **CI.** After the `build-test` job passes, the `docker-image` job builds
-  `pet-adoption-api:<commit SHA>`. The image is not pushed to a registry.
+  `pet-adoption-api:<commit SHA>` (with `APP_VERSION=<commit SHA>`), and the
+  `deploy-test` job deploys that image on the runner and smoke tests it. The
+  image is not pushed to a registry.
+
+### Deploy to the test environment
+
+```bash
+scripts/deploy-test.sh      # build/run pet-adoption-api:<HEAD sha> on http://localhost:8081, check /health and smoke test
+```
+
+The last line is `DEPLOYED <sha> OK`. See [`docs/operations-guide.md`](docs/operations-guide.md)
+for verifying a deployment, logs and what is (not) logged, and record each
+deployment in [`docs/deployment-log.md`](docs/deployment-log.md).
 
 ## Getting started for team members
 

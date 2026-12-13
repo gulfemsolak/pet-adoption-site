@@ -29,7 +29,7 @@ Each row identifies the design and verification evidence for one SRS requirement
 | ANM-SR-03 | [Animal state diagram](uml/state-diagrams.md#3-animal-status-state-diagram) | [Animal status transition tests](../tests/PetAdoption.Tests/Animals/AnimalStatusTransitionTests.cs) | Initial status, transitions and preservation after edits covered. |
 | ANM-SR-04 | [Adoption status rules](uml/state-diagrams.md#3-animal-status-state-diagram) | [Animal adoption transition tests](../tests/PetAdoption.Tests/Animals/AnimalStatusTransitionTests.cs) | Domain adoption and terminal-state rules covered. |
 | ANM-SR-05 | [Animal query service](../src/PetAdoption.Core/Animals/AnimalService.cs), [public animal response](../src/PetAdoption.Api/Animals/AnimalResponse.cs), and [animal API endpoints](../src/PetAdoption.Api/Animals/AnimalEndpointRouteBuilderExtensions.cs) | [Animal query tests](../tests/PetAdoption.Tests/Animals/AnimalQueryTests.cs) and [animal API integration tests](../tests/PetAdoption.Tests/Animals/AnimalApiTests.cs) | Available-only listing, empty list, public fields only, and unknown Id (404) covered. |
-| ANM-NFR-01 | [Applicant interface](SRS.md#interfaces) and [architecture](architecture.md#1-responsibilities-and-interfaces) | [`AnimalListPerformanceTests.AnimalList_With100Animals_95Of100RequestsSucceedWithin2Seconds`](../tests/PetAdoption.Tests/Animals/AnimalListPerformanceTests.cs) (`Category=NFR`) | **Pass** (2026-12-13, PET-7): 100/100 within 2 s; median 0.15 ms, p95 0.31 ms, max 2.25 ms (local, in-process). |
+| ANM-NFR-01 | [Applicant interface](SRS.md#interfaces) and [architecture](architecture.md#1-responsibilities-and-interfaces) | [`AnimalListPerformanceTests.AnimalList_With100Animals_95Of100RequestsSucceedWithin2Seconds`](../tests/PetAdoption.Tests/Animals/AnimalListPerformanceTests.cs) (`Category=NFR`) | **Pass** (2026-12-13, PET-7): 100/100 within 2 s; median 0.15 ms, p95 0.31 ms, max 2.25 ms (local, in-process); CI runner 100/100, median 0.46 ms, p95 2.29 ms, max 12.31 ms (run 49130000759). |
 
 ## Adoption applications
 
@@ -73,7 +73,7 @@ Each row identifies the design and verification evidence for one SRS requirement
 
 Seed 100 synthetic animal records in CI. After one warm-up, time 100 sequential listing requests. At least 95 must succeed within 2 seconds.
 
-Implemented in PET-7 as [`AnimalListPerformanceTests`](../tests/PetAdoption.Tests/Animals/AnimalListPerformanceTests.cs) (`[Trait("Category", "NFR")]`, runs in every CI `build-test`; run alone with `dotnet test --filter Category=NFR --logger "console;verbosity=detailed"`). The test hosts the API in-process (TestServer), so the times exclude network latency. Result on 2026-12-13: 100/100 within 2 s, median 0.15 ms, p95 0.31 ms, max 2.25 ms — **pass**.
+Implemented in PET-7 as [`AnimalListPerformanceTests`](../tests/PetAdoption.Tests/Animals/AnimalListPerformanceTests.cs) (`[Trait("Category", "NFR")]`, runs in every CI `build-test`; run alone with `dotnet test --filter Category=NFR --logger "console;verbosity=detailed"`). The test hosts the API in-process (TestServer), so the times exclude network latency. Result on 2026-12-13: 100/100 within 2 s, median 0.15 ms, p95 0.31 ms, max 2.25 ms — **pass**. On the CI runner (run [49130000759](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49130000759), commit `b0d4265`): 100/100, median 0.46 ms, p95 2.29 ms, max 12.31 ms — **pass**.
 
 ### APP-NFR-01 submission performance
 

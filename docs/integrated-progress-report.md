@@ -28,7 +28,7 @@ This report collects each member’s evidence into one delivery pack. Section ow
 | Technology | Feasible — .NET 10 web/API, local/SQLite persistence, GitHub Actions CI |
 | Team | Feasible — five owners, Kanban WIP limits, peer PR review |
 | Data | Feasible — synthetic seed / no real PII feeds |
-| Infrastructure | Feasible — local + GitHub CI; Docker deploy still open (PET-41) |
+| Infrastructure | Feasible — local + GitHub CI; Docker image (PET-41) and test deployment with health + smoke test (PET-7, `scripts/deploy-test.sh`, CI `deploy-test` job) |
 | Time | On track for Dec 20 delivery if W3 backlog (metrics, acceptance tests, remaining UI/ops) closes |
 
 **Owner check (Helin):** confirm feasibility section still matches current MVP / deferred list before submit. ☐
@@ -78,7 +78,7 @@ Summary of what runs on `main` as of this report date:
 | ID | Intent | Verification status |
 |----|--------|---------------------|
 | PLC-NFR-01 | Concurrent placement uniqueness | Covered by concurrency / API tests (PET-25) |
-| ANM-NFR-01 | Animal list performance | **Measured – pass** (PET-7, 2026-12-13): 100/100 `GET /api/animals` within 2 s with 100 synthetic animals; median 0.15 ms, p95 0.31 ms, max 2.25 ms (`AnimalListPerformanceTests`) |
+| ANM-NFR-01 | Animal list performance | **Measured – pass** (PET-7, 2026-12-13): 100/100 `GET /api/animals` within 2 s with 100 synthetic animals; median 0.15 ms, p95 0.31 ms, max 2.25 ms locally; CI runner 100/100, p95 2.29 ms, max 12.31 ms (`AnimalListPerformanceTests`) |
 | APP-NFR-01 | Submission performance | Planned — timing run pending |
 | AUTH-NFR-01 | Unauthorized ops denied 100% | Unit/integration coverage in progress / planned matrix |
 
