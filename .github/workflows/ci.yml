@@ -41,7 +41,52 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Build Docker image tagged with the commit SHA
-        run: docker build -t pet-adoption-api:${{ github.sha }} .
+        run: docker build --build-arg APP_VERSION=${{ github.sha }} -t pet-adoption-api:${{ github.sha }} .
 
       - name: Show image
         run: docker image ls pet-adoption-api
+
+      # Hand the exact tested image to deploy-test (no rebuild).
+      - name: Save image
+        run: docker save pet-adoption-api:${{ github.sha }} | gzip > pet-adoption-api.tar.gz
+
+      - name: Upload image
+        uses: actions/upload-artifact@v4
+        with:
+          name: pet-adoption-api-image
+          path: pet-adoption-api.tar.gz
+          retention-days: 3
+
+  deploy-test:
+    name: deploy-test
+    # PET-7: deploy the image built above to a throwaway test environment on
+    # the runner and smoke test it. Skipped when build-test or docker-image fail.
+    needs: docker-image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download image
+        uses: actions/download-artifact@v4
+        with:
+          name: pet-adoption-api-image
+
+      - name: Load image
+        run: gunzip -c pet-adoption-api.tar.gz | docker load
+
+      - name: Deploy and smoke test
+        run: scripts/deploy-test.sh ${{ github.sha }}
+
+      - name: Summary
+        run: |
+          {
+            echo "### Test deployment"
+            echo "Deployed ${{ github.sha }} to CI test environment, smoke test passed"
+            echo ""
+            echo "- Image: \`pet-adoption-api:${{ github.sha }}\`"
+            echo "- Event: ${{ github.event_name }}; head commit: \`${{ github.event.pull_request.head.sha || github.sha }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Container logs
+        if: always()
+        run: docker logs pet-adoption-test 2>&1 | tail -50 || true

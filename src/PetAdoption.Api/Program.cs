@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using PetAdoption.Api.Animals;
 using PetAdoption.Api.Applications;
+using PetAdoption.Api.Operations;
 using PetAdoption.Api.Placement;
 using PetAdoption.Api.Seed;
 using PetAdoption.Core.Applications;
@@ -13,6 +14,8 @@ if (builder.Environment.IsDevelopment())
 }
 
 builder.Services.AddRazorPages();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<UnhandledExceptionHandler>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -43,14 +46,21 @@ builder.Services.AddFakeDataSeeder();
 var app = builder.Build();
 await app.SeedFakeDataInDevelopmentAsync();
 
+// Method, path, status, duration and trace id only - never bodies, query strings or headers.
+app.UseMiddleware<RequestLoggingMiddleware>();
+if (!app.Environment.IsDevelopment())
+{
+    // Unhandled errors -> logged with trace id, answered with ProblemDetails.
+    app.UseExceptionHandler();
+}
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Liveness check used to confirm the API is running.
-app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
-    .WithName("GetHealth");
+// Liveness check: {"status":"ok","version":"<APP_VERSION>"}.
+app.MapHealthEndpoint();
 
 app.MapGet("/", () => Results.Redirect("/Animals"));
 
