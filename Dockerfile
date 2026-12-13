@@ -25,6 +25,11 @@ WORKDIR /app
 
 ENV ASPNETCORE_URLS=http://+:8080
 
+# Version reported by /health (PET-7). CI passes the commit SHA:
+#   docker build --build-arg APP_VERSION=<sha> -t pet-adoption-api:<sha> .
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
+
 # SqliteApplicationStore writes App_Data/applications.db, so the folder must
 # exist and belong to the non-root "app" user (also used as the volume mount).
 RUN mkdir -p /app/App_Data && chown "$APP_UID:$APP_UID" /app/App_Data
