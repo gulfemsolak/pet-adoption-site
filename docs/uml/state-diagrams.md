@@ -1,7 +1,7 @@
 # PET-20 / DES-04 — Application and Placement State Diagrams
  
 **Phase:** W2  
-**Work References:** `PET-20` / `DES-04`
+**Work References:** `PET-20` / `DES-04`, `PET-69` / `NEW-06`
 
 ## 1. Adoption Application State Diagram
 
@@ -39,21 +39,24 @@ stateDiagram-v2
 stateDiagram-v2
     [*] --> Pending : Placement initiated for eligible application
 
-    Pending --> Confirmed : Finalized by authorized Staff/Admin; max 1 confirmed per animal
-    Pending --> Cancelled : Placement cancelled before confirmation
+    Pending --> UnderReview : Review started by Staff or Admin
+    Pending --> Cancelled : Placement cancelled before review
+
+    UnderReview --> Confirmed : Approved & finalized by Staff/Admin; max 1 confirmed per animal
+    UnderReview --> Cancelled : Rejected or cancelled during review
 
     Confirmed --> [*]
     Cancelled --> [*]
 
     note right of Confirmed
         Invalid / prohibited transitions:
-        - Confirmed -> Pending or Cancelled is rejected
+        - Confirmed -> Pending, UnderReview, or Cancelled is rejected
         - More than one Confirmed placement per animal is rejected
     end note
 
     note right of Cancelled
         Invalid / prohibited transitions:
-        - Cancelled -> Pending or Confirmed is rejected
+        - Cancelled -> Pending, UnderReview, or Confirmed is rejected
     end note
 ```
 
@@ -96,10 +99,16 @@ stateDiagram-v2
 | Application | `Approved` -> `Rejected` or `Rejected` -> `Approved` | Rejected | Terminal decision states cannot be reversed. |
 | Application | `Withdrawn` -> `Submitted` / `UnderReview` / `Approved` | Rejected | Withdrawn is terminal in the current workflow. |
 | Application | Approve / Reject by `Applicant` or missing reason | Rejected | Only `Staff`/`Admin` can decide with a documented reason. |
-| Placement | `Confirmed` -> `Pending` or `Cancelled` | Rejected | Terminal state transitions are rejected. |
-| Placement | `Cancelled` -> `Pending` or `Confirmed` | Rejected | Terminal state transitions are rejected. |
+| Placement | `Pending` -> `Confirmed` without `UnderReview` | Rejected | Review step is required before placement confirmation (`PET-69` / `NEW-06`). |
+| Placement | `Confirmed` -> `Pending`, `UnderReview`, or `Cancelled` | Rejected | Terminal state transitions are rejected. |
+| Placement | `Cancelled` -> `Pending`, `UnderReview`, or `Confirmed` | Rejected | Terminal state transitions are rejected. |
 | Placement | Second `Confirmed` placement for same animal | Rejected | At most one confirmed placement per animal. |
 | Animal | `Adopted` -> `Available` / `OnHold` / `Withdrawn` | Rejected | Adopted is terminal. |
 | Animal | `Withdrawn` -> `OnHold` or `Adopted` | Rejected | A withdrawn animal must be listed again (`Available`) first. |
 | Animal | Staff sets `Adopted` directly | Rejected | Adopted is set only by placement finalization. |
 | Animal | Any status -> the same status | Rejected | Not a valid transition; the stored status is kept. |
+
+
+## Change Note (`PET-69` / `NEW-06`)
+
+Added the `UnderReview` step to the placement flow (`Pending -> UnderReview -> Confirmed`) and removed direct `Pending -> Confirmed` confirmation so staff/admin review occurs before final placement confirmation.

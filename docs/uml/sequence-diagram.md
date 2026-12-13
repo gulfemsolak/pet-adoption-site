@@ -1,7 +1,7 @@
-# PET-19 / DES-03 — Application Review Sequence Diagrams
+# PET-19 / DES-03 — Application and Placement Review Sequence Diagrams
 
 **Phase:** W3  
-**Work References:** `PET-19` / `DES-03`
+**Work References:** `PET-19` / `DES-03`, `PET-69` / `NEW-06`
 
 ## 1. Normal Application Review and Decision Flow
 
@@ -62,3 +62,45 @@ sequenceDiagram
     AppSvc-->>UI: DecisionOutcome.Failure("Reason is required")
     UI-->>Reviewer: Prompt for decision reason without persisting change
 ```
+
+## 3. Placement Review and Confirmation Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Reviewer as Staff / Admin
+    participant UI as Web / Client UI
+    participant Auth as AuthorizationService
+    participant PlaceSvc as PlacementService
+    participant Repo as PlacementRepository
+    participant AnimalRec as IAnimalAdoptionRecorder
+
+    Reviewer->>UI: Start placement review (status: Pending)
+    UI->>PlaceSvc: StartReview(placementId, actorRole)
+    PlaceSvc->>Auth: VerifyStaffOperation(actorRole)
+    Auth-->>PlaceSvc: Allowed
+    PlaceSvc->>Repo: UpdatePlacementState(placementId, UnderReview)
+    Repo-->>PlaceSvc: Saved (UnderReview)
+    PlaceSvc-->>UI: Placement updated to UnderReview
+
+    Reviewer->>UI: Finalize placement confirmation
+    UI->>PlaceSvc: ConfirmPlacement(placementId, actorRole)
+    PlaceSvc->>Auth: VerifyStaffOperation(actorRole)
+    Auth-->>PlaceSvc: Allowed
+
+    alt Placement is in UnderReview & no other Confirmed placement for animal
+        PlaceSvc->>Repo: UpdatePlacementState(placementId, Confirmed)
+        Repo-->>PlaceSvc: Saved (Confirmed)
+        PlaceSvc->>AnimalRec: MarkAdopted(animalId)
+        AnimalRec-->>PlaceSvc: Animal marked Adopted
+        PlaceSvc-->>UI: Placement Confirmed
+        UI-->>Reviewer: Show Confirmed placement and Adopted status
+    else Placement skipped UnderReview or eligibility check failed
+        PlaceSvc-->>UI: Confirmation rejected (review required)
+        UI-->>Reviewer: Show error and keep current placement state
+    end
+```
+
+## Change Note (`PET-69` / `NEW-06`)
+
+Added the placement review sequence (Pending -> UnderReview -> Confirmed) so authorized Staff/Admin must complete an explicit review step before confirming a placement and marking the animal Adopted.
