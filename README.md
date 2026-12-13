@@ -14,6 +14,7 @@ university Software Engineering team project, built by a team of 5 using Kanban.
 ├── Dockerfile                      # Multi-stage image for the API (PET-41)
 ├── compose.yaml                    # Local run: docker compose up
 ├── global.json                     # Pins the .NET SDK version
+├── scripts/                        # reset-data, deploy-test, smoke-test, rollback-test, check-fake-data
 ├── src/
 │   ├── PetAdoption.Core/           # Domain model and business rules (no web dependencies)
 │   └── PetAdoption.Api/            # ASP.NET Core Web API (references Core)
@@ -21,32 +22,175 @@ university Software Engineering team project, built by a team of 5 using Kanban.
 │   └── PetAdoption.Tests/          # xUnit tests (references Core)
 ├── docs/                           # SRS, Kanban/DoD policies, change/defect/TDD/AI logs
 └── .github/
-    ├── workflows/ci.yml            # Build and test, then build the Docker image (tagged with the commit SHA)
+    ├── workflows/ci.yml            # build-test → docker-image (tagged with the commit SHA) → deploy-test
     └── pull_request_template.md
 ```
 
-## Prerequisites
+## Setup guide
 
-- [.NET SDK 10](https://dotnet.microsoft.com/download) (the version is pinned in `global.json`)
-- Git
+This guide is for someone who has **never run the project**. Follow it from
+top to bottom; every command is run from the repository root unless it says
+otherwise. All data in the app is fake – never enter real names, emails or
+phone numbers.
 
-## Build, test and run locally
+### 1. Prerequisites
+
+| Tool | Version | Needed for | Check with |
+|---|---|---|---|
+| Git | any recent (2.30+) | getting the code | `git --version` |
+| .NET SDK | **10.0.404** or a later 10.0 SDK (10.0.4xx, 10.0.5xx …) – pinned in `global.json` | building, testing, `dotnet run` | `dotnet --version` (run it inside the repository folder) |
+| Docker Desktop (or Docker Engine + Compose v2) | Docker 24+ | optional: option B, reset in Docker, test deployment, rollback | `docker version` and `docker compose version` |
+| curl | any | checking `/health`; used by the scripts | `curl --version` |
+
+Install links: [Git](https://git-scm.com/downloads),
+[.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0),
+[Docker Desktop](https://docs.docker.com/get-docker/).
+
+- **Windows:** use PowerShell for `dotnet` and `docker` commands. The `.sh`
+  scripts need **Git Bash** (installed with Git for Windows); the reset script
+  also has a PowerShell version, `scripts\reset-data.ps1`. Docker Desktop needs
+  WSL 2. `curl` is built in on Windows 10+ (in PowerShell type `curl.exe`,
+  because `curl` alone is an alias for `Invoke-WebRequest`).
+- **macOS:** Git and curl come with the Xcode command line tools
+  (`xcode-select --install`). Start Docker Desktop before any `docker` command.
+- **Linux:** install the .NET SDK from Microsoft's packages and Docker Engine
+  with the Compose plugin; add your user to the `docker` group or use `sudo`.
+
+If `dotnet --version` prints an older SDK (for example 8.0.x or 9.0.x) or
+`A compatible .NET SDK was not found`, install the .NET 10 SDK; see
+[Troubleshooting](#7-troubleshooting).
+
+### 2. Get the code
 
 ```bash
-dotnet restore
-dotnet build
-dotnet test
+git clone https://github.com/gulfemsolak/pet-adoption-site.git
+cd pet-adoption-site
+dotnet --version          # must print 10.0.404 or a later 10.0 version
+```
+
+### 3. Configuration
+
+Nothing has to be configured to start the app. The settings below are only
+needed for the parts named in the table. Set them as environment variables
+(the double underscore `__` stands for `:` in the setting name). There are no
+real secrets in this project: every code below is made up by you.
+
+| Setting (environment variable) | Default | What it does |
+|---|---|---|
+| `ASPNETCORE_ENVIRONMENT` | `Development` for `dotnet run` (from `launchSettings.json`) and in `compose.yaml`; `Production` otherwise | Development loads the fake seed data and lets the staff sign-in cookie work over plain HTTP. |
+| `ApplicationReview__AccessCode` | empty → staff sign-in is switched off | Fake access code for **Staff Review** sign-in, e.g. `demo-only-code`. |
+| `STAFF_ACCESS_CODE` | empty | Same code for Docker: `compose.yaml` and `scripts/deploy-test.sh` pass it on as `ApplicationReview__AccessCode`. |
+| `ApplicationStorage__Path` | `App_Data/applications.db` (inside `src/PetAdoption.Api/`, or `/app/App_Data` in Docker) | Where the SQLite file with adoption applications is stored. |
+| `SeedData__Enabled` / `Animals__SeedFakeData` | `true` | Set either to `false` to start with no fake data. Seeding only ever runs in Development. |
+| `APP_VERSION` | `dev` | Version shown by `/health`. Docker images built by CI and `scripts/deploy-test.sh` set it to the commit SHA. |
+
+Examples:
+
+```bash
+# macOS / Linux / Git Bash
+ApplicationReview__AccessCode=demo-only-code dotnet run --project src/PetAdoption.Api
+```
+
+```powershell
+# Windows PowerShell
+$env:ApplicationReview__AccessCode = "demo-only-code"
 dotnet run --project src/PetAdoption.Api
 ```
 
-With the API running, check it is up:
+### 4. Start the app
+
+**Option A – `dotnet run` (no Docker needed)**
 
 ```bash
-curl http://localhost:5195/health
+dotnet run --project src/PetAdoption.Api
+```
+
+Wait for `Now listening on: http://localhost:5195`, then open
+<http://localhost:5195>. Stop with `Ctrl+C`.
+
+**Option B – Docker Compose**
+
+```bash
+docker compose up --build -d
+```
+
+The first build downloads the .NET images and takes a few minutes. Open
+<http://localhost:8080>. Stop with `docker compose down`. For staff sign-in
+start it with a fake code: `STAFF_ACCESS_CODE=demo-only-code docker compose up --build -d`
+(PowerShell: `$env:STAFF_ACCESS_CODE="demo-only-code"; docker compose up --build -d`).
+
+**Sign in as staff:** open **Staff Review** in the menu (or `/Applications/StaffSignIn`)
+and enter the fake code you set in `ApplicationReview__AccessCode` /
+`STAFF_ACCESS_CODE`. Without a code the page says staff sign-in is unavailable.
+
+### 5. Verify that it works
+
+```bash
+curl http://localhost:5195/health      # option A
+curl http://localhost:8080/health      # option B
 # {"status":"ok","version":"dev"}
 ```
 
-## Run with Docker
+Run the smoke test against the running app (Git Bash on Windows):
+
+```bash
+scripts/smoke-test.sh http://localhost:5195     # or http://localhost:8080 for Docker
+# ... SMOKE TEST PASSED for http://localhost:5195
+```
+
+In the browser, `/` redirects to **/Animals**. You should see the
+"Pet Adoption" header with the menu (Animals, Apply, Staff Review,
+Placements, Dashboard) and three fake animals: **Test Cat Mia**,
+**Test Dog Zeytin** and **Test Rabbit Bulut** (Test Dog Karabas is On hold and
+not listed). After staff sign-in, **Staff Review** lists three fake
+applications (from Test Applicant Ada, Bora and Cem).
+
+### 6. Everyday tasks
+
+**Run the tests** (all must pass before you open a pull request):
+
+```bash
+dotnet test
+dotnet test --filter Category=NFR --logger "console;verbosity=detailed"   # only the ANM-NFR-01 timing test, with its numbers
+```
+
+**Reset the data** to the fake seed data (details in [Reset the data](#reset-the-data)):
+
+```bash
+scripts/reset-data.sh            # Docker: deletes the volume, rebuilds, starts, checks /health
+scripts/reset-data.sh --local    # dotnet run: deletes App_Data/applications.db; then restart dotnet run
+```
+
+Windows PowerShell: `scripts\reset-data.ps1` or `scripts\reset-data.ps1 -Local`.
+
+**Deploy to the test environment and roll back** (Docker, Git Bash on Windows):
+
+```bash
+scripts/deploy-test.sh           # build + run the checked-out commit on http://localhost:8081, ends with DEPLOYED <sha> OK
+scripts/rollback-test.sh         # go back to the last good deployment, ends with ROLLED BACK to <sha> OK
+```
+
+Read [`docs/operations-guide.md`](docs/operations-guide.md) before using them
+(what they check, logs, data compatibility, backups), and record every
+deployment in [`docs/deployment-log.md`](docs/deployment-log.md).
+
+**Check for real personal data** before committing sample data: `scripts/check-fake-data.sh`.
+
+### 7. Troubleshooting
+
+| Problem | What you see | Fix |
+|---|---|---|
+| Port already in use | `Failed to bind to address http://127.0.0.1:5195: address already in use`, or Docker `Bind for 0.0.0.0:8080 failed: port is already allocated` | Stop the other program (`lsof -i :5195` on macOS/Linux, `netstat -ano \| findstr :5195` on Windows). Or use another port: `dotnet run --project src/PetAdoption.Api --urls http://localhost:5200`; for Docker change the left side of `"8080:8080"` in `compose.yaml` locally, or `DEPLOY_PORT=8082 scripts/deploy-test.sh`. |
+| Wrong .NET SDK | `A compatible .NET SDK was not found` / `Requested SDK version: 10.0.404` | Install the .NET 10 SDK (10.0.404 or later 10.0.x), open a new terminal, run `dotnet --version` inside the repository. |
+| Docker not running | `Cannot connect to the Docker daemon` / `error during connect` | Start Docker Desktop and wait until it says it is running; check with `docker info`. Or use option A. |
+| Staff sign-in does not stick over HTTP | You enter the right code but are sent back to sign-in | The staff cookie is HTTPS-only outside Development. Run with `ASPNETCORE_ENVIRONMENT=Development` (default for `dotnet run` and Docker Compose here) or use HTTPS. |
+| Staff sign-in "unavailable" | The sign-in page says it is unavailable or the code is wrong | No access code is set. Set `ApplicationReview__AccessCode` (or `STAFF_ACCESS_CODE` for Docker) and restart. |
+| SQLite file locked | `SQLite Error 5: 'database is locked'`, or `--local` reset cannot delete the file | Another app instance uses `App_Data/applications.db`. Stop every `dotnet run` / test run (`Ctrl+C`), then try again. On Windows also close any DB viewer that has the file open. |
+| `scripts/...sh: Permission denied` or `bad interpreter` | Script does not start | Run it with bash: `bash scripts/reset-data.sh`. On Windows use Git Bash (not PowerShell/cmd), or the `.ps1` reset script. |
+| HTTPS redirect warning in the log | `Failed to determine the https port for redirect.` | Harmless when running over plain HTTP locally. |
+
+## Docker reference
+
 
 Needs [Docker](https://docs.docker.com/get-docker/) with Docker Compose. The
 image is a multi-stage build: the .NET SDK image publishes the app, and the
@@ -149,28 +293,16 @@ The last line is `DEPLOYED <sha> OK`. See [`docs/operations-guide.md`](docs/oper
 for verifying a deployment, logs and what is (not) logged, and record each
 deployment in [`docs/deployment-log.md`](docs/deployment-log.md).
 
-## Getting started for team members
+## Contributing (team members)
 
-1. Install the .NET SDK version listed in `global.json` (currently 10.0.404; any
-   later 10.0.x feature band also works). Check with `dotnet --version`.
-2. Clone the repository:
-   ```bash
-   git clone https://github.com/gulfemsolak/pet-adoption-site.git
-   cd pet-adoption-site
-   ```
-3. Build and test, both must pass:
-   ```bash
-   dotnet build
-   dotnet test
-   ```
-4. Create a branch for your card from an up-to-date `main`:
+1. Create a branch for your card from an up-to-date `main`:
    ```bash
    git switch main && git pull
    git switch -c PET-<card>-short-description
    ```
-5. Commit using `PET-<card>: message`, push your branch and open a pull request.
+2. Commit using `PET-<card>: message`, push your branch and open a pull request.
    Fill in every field of the PR template.
-6. Ask the next person in the team's review order to review and approve the PR.
+3. Ask the next person in the team's review order to review and approve the PR.
    It can be merged once it has one approval and the `build-test` check is green.
 
 ## Workflow
