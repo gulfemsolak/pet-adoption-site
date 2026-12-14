@@ -232,6 +232,14 @@ Jira work references identify tasks. SRS requirement IDs identify behavior and r
 | [PET-45](https://aysegulyildizy.atlassian.net/browse/PET-45) | REQ-04 | [CR-02](requirements-change-log.md#cr-02-pre-placement-review-outcome-and-reason) and `PLC-SR-05` |
 | [PET-46](https://aysegulyildizy.atlassian.net/browse/PET-46) | REQ-05 | Final SRS and [simulated customer decision](customer-approval.md#decision) |
 
+### Usability Non-Functional Requirement (`TST-09` / `NEW-15`)
+
+- **NFR-USA-01 (Staff Review & History Lookup Usability):**
+  - **Requirement:** An authorized staff member using the Staff Dashboard and Application History view shall be able to locate a pending adoption application, inspect its prior decision audit trail, and submit a valid decision (`Approved` or `Rejected` with reason) without external assistance.
+  - **Measure:** Task completion rate (%) and elapsed time (seconds) from opening the Staff Dashboard to recording a valid decision.
+  - **Threshold:** At least **100% task completion** across participants, with an average completion time of **≤ 45 seconds** and **0 critical navigation errors**.
+  - **Conditions:** Measured during a moderated short usability check with **3 participants** unfamiliar with the codebase, using a desktop browser (`1280×720` or higher) on seeded sample application data (`>= 5` applications).
+    
 ## Change History
 
 | Revision | Date | Change | Reference |
@@ -242,3 +250,4 @@ Jira work references identify tasks. SRS requirement IDs identify behavior and r
 | 0.4 | 2026-12-04 | Recorded the simulated acceptance of CR-01 and aligned the requirement and planned verification with the review outcome. | [PET-14 simulated customer review](requirements-change-log.md#simulated-customer-review) |
 | 0.5 | 2026-12-06 | Added proposed PLC-SR-05 for explicit pre-placement review outcomes and reasons. Linked affected design and verification cases. | [PET-45 / REQ-04, CR-02](requirements-change-log.md#cr-02-pre-placement-review-outcome-and-reason) |
 | 1.0 | 2026-12-06 | Published the final course-project requirements baseline, indexed the form specification and scenario, checked Jira alignment, and recorded the simulated customer disposition. | [PET-46 / REQ-05](customer-approval.md) |
+| 1.1 | 2026-12-14 | Added measurable usability requirement `NFR-USA-01` and linked the 3-participant usability check record (`docs/usability-evaluation.md`). | [PET-80 / TST-09, NEW-15](https://aysegulyildizy.atlassian.net/browse/PET-80) |
