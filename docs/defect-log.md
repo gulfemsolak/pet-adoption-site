@@ -6,6 +6,7 @@
 | DEF-002 | 2026-12-03 | Verified defence: empty `AnimalId`/`ApplicationId` are rejected with validation `400` (not a product bug; logged as tested failure outcome). | Low | Ayşegül YILDIZ | PET-33 | Closed (working as designed) | n/a — FI-01 |
 | DEF-003 | 2026-12-03 | Verified defence: duplicate confirmed placement returns `409 duplicate_placement` under sequential and concurrent load. | Low | Ayşegül YILDIZ | PET-33 | Closed (working as designed) | n/a — FI-03 / FI-04 |
 | DEF-004 | 2026-12-13 | CI pipeline failure (controlled exercise): `build-test` failed at the Test step because `PipelineExerciseTests` expected a wrong CI job name on purpose; `docker-image` was skipped. | Low | Gülfem Solak | PET-42 | Closed | `edd4da8` |
+| DEF-005 | 2026-12-06 | Test project namespace mismatch during CI build (`PetAdoption.Domain.Audit` referenced instead of `PetAdoption.Core`). | Medium | Said Karahasanoğlu | PET-30 / PET-52 | Closed | PR #36 (`76ea51f`) |
 
 ## DEF-001 reproduction
 
@@ -36,3 +37,20 @@ These rows satisfy “record tested failures and outcomes” when no additional 
 | Next green run | [CI run 49128518646](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49128518646) — `build-test` pass, `docker-image` pass |
 
 What this shows: a red test blocks the pull request check that branch protection requires, the image is not built from a failing commit, and the fix is a new commit (no force-push or squash), so the red run stays visible in the CI history.
+## Defect Entry Template (TST-05)
+
+Every new defect entry must document the following required fields:
+
+- **Identifier:** Unique defect ID (`DEF-XXX`)
+- **Severity:** `Critical`, `High`, `Medium`, or `Low`
+- **Steps to Reproduce:** Ordered reproduction steps
+- **Expected Result:** Expected system behavior per SRS / acceptance criteria
+- **Actual Result:** Observed behavior during test execution
+- **Status / Fixed in:** Current lifecycle state and fixing PR or commit
+
+## DEF-005 reproduction
+
+1. Place `ApplicationHistoryAudit.cs` outside `PetAdoption.Core` while referencing `PetAdoption.Domain.Audit` in `ApplicationHistoryAuditTests.cs`.
+2. Trigger GitHub Actions `CI / build-test` (`dotnet build -c Release --no-restore`).
+3. **Expected:** `PetAdoption.Tests` resolves `ApplicationHistoryService` and compiles cleanly.
+4. **Actual:** Build failed with `error CS0234: The type or namespace name 'Domain' does not exist in the namespace 'PetAdoption'`.
