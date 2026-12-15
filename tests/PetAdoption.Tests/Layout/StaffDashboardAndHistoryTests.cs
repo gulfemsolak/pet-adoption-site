@@ -51,6 +51,40 @@ public sealed class StaffDashboardAndHistoryTests
     }
 
     [Fact]
+    public async Task Dashboard_WithoutStaffSignIn_RedirectsToStaffSignIn()
+    {
+        var directory = Directory.CreateTempSubdirectory("pet-adoption-dashboard-");
+        try
+        {
+            await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+            {
+                builder.UseSetting("ApplicationStorage:Path", Path.Combine(directory.FullName, "applications.db"));
+                builder.UseSetting("SeedData:Enabled", "false");
+            });
+            var applicationStore = factory.Services.GetRequiredService<IApplicationStore>();
+            Assert.True(applicationStore.TryAdd(new AdoptionApplication(
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                "adopter@example.com",
+                "Experienced cat owner",
+                DateTimeOffset.UtcNow)));
+
+            using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+            using var response = await client.GetAsync("/Dashboard");
+            var html = await response.Content.ReadAsStringAsync();
+
+            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+            Assert.Contains("/Applications/StaffSignIn", response.Headers.Location?.OriginalString);
+            Assert.DoesNotContain("adopter@example.com", html);
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task History_ForAuthenticatedStaff_DisplaysUserDateTimeAndDecision()
     {
         await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
