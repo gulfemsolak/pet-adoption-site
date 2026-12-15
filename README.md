@@ -54,8 +54,12 @@ Install links: [Git](https://git-scm.com/downloads),
 - **macOS:** Git and curl come with the Xcode command line tools
   (`xcode-select --install`). Start Docker Desktop before any `docker` command.
 - **Linux:** install Git and curl with your package manager (Ubuntu/Debian:
-  `sudo apt install git curl`). Install Docker Engine with the Compose plugin;
-  add your user to the `docker` group or use `sudo`.
+  `sudo apt install git curl`). Install Docker Engine with the Compose and
+  buildx plugins (Ubuntu: `sudo apt install docker.io docker-compose-v2 docker-buildx`,
+  then `sudo systemctl start docker`); add your user to the `docker` group or
+  use `sudo`. Without `docker-buildx` every build warns `Docker Compose is
+  configured to build using Bake, but buildx isn't installed` or `The legacy
+  builder is deprecated`; the build still works.
   **.NET on Linux:** do not use the distribution's own package (Ubuntu's
   `dotnet-sdk-10.0` is a 10.0.1xx SDK, for example 10.0.116, and `global.json`
   rejects it). Use Microsoft's install script instead, which installs the
