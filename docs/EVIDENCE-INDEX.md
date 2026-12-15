@@ -89,3 +89,7 @@ All controlled failure exercises, fault injection tests, and genuine defect repr
 | Board Reviews & Process Improvements | [`docs/board-review-2026-12-08-pet-56.md`](board-review-2026-12-08-pet-56.md), [`docs/board-review-2026-12-08-pet-57.md`](board-review-2026-12-08-pet-57.md), [`docs/board-review-2026-12-08-pet-58.md`](board-review-2026-12-08-pet-58.md), [`docs/process-improvement-2-2026-12-08.md`](process-improvement-2-2026-12-08.md) | Retrospective reviews and process adjustments |
 | Tool Integration, Attribution & AI Log | [`docs/jira-github-integration.md`](jira-github-integration.md), [`docs/tool-integration.md`](tool-integration.md), [`docs/git-commit-attribution.md`](git-commit-attribution.md), [`docs/ai-usage-log.md`](ai-usage-log.md) | Jira-GitHub traceability and governance records |
 | Integrated Progress & Final Report Draft | [`docs/integrated-progress-report.md`](integrated-progress-report.md), [`docs/report-and-presentation-draft-pet-59.md`](report-and-presentation-draft-pet-59.md) | Delivery summary and final presentation package |
+
+---
+
+*Compiled and verified for Jira issue `PET-34` (`TST-04`).*
