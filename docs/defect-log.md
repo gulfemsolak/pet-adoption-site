@@ -7,6 +7,8 @@
 | DEF-003 | 2026-12-03 | Verified defence: duplicate confirmed placement returns `409 duplicate_placement` under sequential and concurrent load. | Low | Ayşegül YILDIZ | PET-33 | Closed (working as designed) | n/a — FI-03 / FI-04 |
 | DEF-004 | 2026-12-13 | CI pipeline failure (controlled exercise): `build-test` failed at the Test step because `PipelineExerciseTests` expected a wrong CI job name on purpose; `docker-image` was skipped. | Low | Gülfem Solak | PET-42 | Closed | `edd4da8` |
 | DEF-005 | 2026-12-06 | Test project namespace mismatch during CI build (`PetAdoption.Domain.Audit` referenced instead of `PetAdoption.Core`). | Medium | Said Karahasanoğlu | PET-30 / PET-52 | Closed | PR #36 (`76ea51f`) |
+| DEF-006 | 2026-12-15 | The Staff Dashboard (`/Dashboard`) opens without staff sign-in and lists pending applications with applicant emails, application ids and animal ids. | High | Gülfem Solak (PET-81 setup trial 2) | PET-79 | Open | – |
+| DEF-007 | 2026-12-15 | Application History (`/Applications/History`) stays empty after staff approve or reject an application: decisions are never written to `ApplicationHistoryService`. | Medium | Gülfem Solak (PET-81 setup trial 2) | PET-79 | Open | – |
 
 ## DEF-001 reproduction
 
@@ -54,3 +56,22 @@ Every new defect entry must document the following required fields:
 2. Trigger GitHub Actions `CI / build-test` (`dotnet build -c Release --no-restore`).
 3. **Expected:** `PetAdoption.Tests` resolves `ApplicationHistoryService` and compiles cleanly.
 4. **Actual:** Build failed with `error CS0234: The type or namespace name 'Domain' does not exist in the namespace 'PetAdoption'`.
+
+## DEF-006 reproduction
+
+Found on `main` at `dfeecc3` (Docker Compose, Development, fake seed data) during the PET-81 setup trial.
+
+1. Start the app (`docker compose up --build -d`) and submit one fake application on **Apply** (for example `test.applicant.ada@example.com`).
+2. In a browser that is **not** signed in as staff, open `/Dashboard`.
+3. **Expected:** like **Application review** and **Application History**, the page is staff-only and sends you to **Staff sign-in** (`[Authorize(Roles = Staff,Admin)]`); applicant emails are never shown to the public.
+4. **Actual:** HTTP 200. **Staff Dashboard** lists **Pending Applications** with **Application ID**, **Animal ID** and **Applicant Email** (`test.applicant.ada@example.com`).
+
+## DEF-007 reproduction
+
+Found on `main` at `dfeecc3` during the PET-81 setup trial.
+
+1. Sign in through **Staff Review** with the fake access code.
+2. Open a seeded application that is **Under Review** (`5eed0000-0000-4000-8000-0000000000a2`), enter a **Decision reason** and click **Reject**.
+3. The status changes to **Rejected**. Open **Dashboard → View Application History** (or `/Applications/History?applicationId=5eed0000-0000-4000-8000-0000000000a2`).
+4. **Expected:** one entry with **User**, **Date / Time (UTC)**, **Decision** = Rejected and the **Reason**.
+5. **Actual:** "No application history entries recorded yet." No code in `src/PetAdoption.Api` calls `ApplicationHistoryService.RecordDecision`, so the history page only ever reads an empty list.
