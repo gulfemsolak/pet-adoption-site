@@ -1,0 +1,72 @@
+# Release notes – v1.0 (PET-44 / OPS-07)
+
+First release of the Online Pet Adoption Site course project: animals,
+adoption applications with staff review, placement, a staff dashboard,
+Docker packaging, a test deployment with rollback, and a setup guide that was
+tried on macOS and Linux.
+
+## Release identity
+
+| Item | Value |
+|---|---|
+| Version | `v1.0` (annotated git tag; the matching GitHub release has these notes) |
+| Date | 2026-12-15 (notes written); tag date is the date of the `v1.0` tag |
+| Tagged commit | The merge commit of the PET-44 pull request on `main`, after its push CI run is green. It contains `main` at `562febc` plus these notes. The exact SHA and run are shown on the [`v1.0` tag](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.0) and in the PET-44 Jira comment. |
+| Base checked for this release | `562febc` (merge of PR #66), push CI run [49614961878](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49614961878): `build-test`, `docker-image`, `deploy-test` all **success**; 137/137 tests |
+| Docker image | `pet-adoption-api:<tagged commit SHA>`, built by the CI `docker-image` job with `APP_VERSION=<SHA>` (not pushed to a registry); `/health` reports the same SHA as `version`. Locally: `git checkout v1.0 && scripts/deploy-test.sh` |
+| Jira board | [Online Pet Adoption Site board](https://aysegulyildizy.atlassian.net/jira/software/projects/PET/boards/1) |
+
+## Quality evidence
+
+| Evidence | Result | Where |
+|---|---|---|
+| Automated tests | 137 passing on `main` (unit, page/API integration, 3 acceptance scenarios, ANM-NFR-01 timing) | CI `build-test`, [`tdd-evidence.md`](tdd-evidence.md) |
+| TDD | Red → Green (→ Refactor) cycles per person; every Red commit is kept reachable by an `evidence/tdd/…` tag | [`tdd-evidence.md` → Preserved Red commits](tdd-evidence.md#preserved-red-commits) |
+| ANM-NFR-01 (animal list ≤ 2 s) | **Pass** – 100/100 within 2 s. Local (macOS, PET-7): median 0.15 ms, p95 0.31 ms, max 2.25 ms. CI runner (run [49130000759](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49130000759)): p95 2.29 ms, max 12.31 ms. Trial 2 (Ubuntu): p95 0.36 ms, max 3.20 ms. | [`SRS.md`](SRS.md), [`deployment-log.md`](deployment-log.md) |
+| NFR-USA-01 (usability) | Pass, 3/3 participants, average 33.7 s (PET-80) | [`usability-evaluation.md`](usability-evaluation.md) |
+| Test deployment | Every PR and `main` push deploys the CI image and smoke tests it (`deploy-test` job) | [`deployment-log.md`](deployment-log.md), [`operations-guide.md`](operations-guide.md) |
+| Rollback | Rehearsed: broken `/health` stopped by the health gate, **restored in 3 s** (total outage 66 s, data volume kept). Trial 2 rollback: 1 s. | [`rollback-rehearsal.md`](rollback-rehearsal.md) |
+| Defects | DEF-001 … DEF-007 with reproduction steps | [`defect-log.md`](defect-log.md) |
+
+## Setup guide verification
+
+| Trial | Who / machine | Result |
+|---|---|---|
+| Trial 1 (PET-63) | Gülfem Solak, macOS 26.7.3 / Apple M2, 2026-12-13 | All steps passed after 6 fixes |
+| Trial 2 (PET-81) | Gülfem Solak (took over from Said; author of the guide), clean Ubuntu 24.04.5 LTS with an empty Docker cache, 2026-12-15 | All steps 1–7 in about 33 min after 8 fixes |
+| Independent check | Another team member, README steps 1–5 only | **Pending** – row to be signed in [`setup-guide-trials.md`](setup-guide-trials.md#independent-check) before the tag |
+
+Details: [`setup-guide-trials.md`](setup-guide-trials.md). Using the site:
+[`quick-start-user-guide.md`](quick-start-user-guide.md).
+
+## Completed cards by person
+
+Built from the titles of the 64 merged pull requests (PR numbers in brackets).
+**Check against the board before the tag**: cards without a pull request
+(for example board-only tasks) are not listed.
+
+| Person | Cards |
+|---|---|
+| P1 – Gülfem Solak | [PET-1](https://aysegulyildizy.atlassian.net/browse/PET-1) (#2), [PET-6](https://aysegulyildizy.atlassian.net/browse/PET-6) (#6), [PET-3](https://aysegulyildizy.atlassian.net/browse/PET-3) (#25), [PET-5](https://aysegulyildizy.atlassian.net/browse/PET-5) (#26), [PET-60](https://aysegulyildizy.atlassian.net/browse/PET-60) (#49), [PET-4](https://aysegulyildizy.atlassian.net/browse/PET-4) (#50), [PET-41](https://aysegulyildizy.atlassian.net/browse/PET-41) (#51), [PET-61](https://aysegulyildizy.atlassian.net/browse/PET-61) (#52/#53), [PET-42](https://aysegulyildizy.atlassian.net/browse/PET-42) (#57), [PET-62](https://aysegulyildizy.atlassian.net/browse/PET-62) (#58), [PET-7](https://aysegulyildizy.atlassian.net/browse/PET-7) (#59), [PET-43](https://aysegulyildizy.atlassian.net/browse/PET-43) (#60), [PET-63](https://aysegulyildizy.atlassian.net/browse/PET-63) (#61/#62), [PET-81](https://aysegulyildizy.atlassian.net/browse/PET-81) (#66) |
+| P2 – Ayşe Yılmaz | [PET-8](https://aysegulyildizy.atlassian.net/browse/PET-8) (#4), [PET-9](https://aysegulyildizy.atlassian.net/browse/PET-9) (#5), [PET-10](https://aysegulyildizy.atlassian.net/browse/PET-10) (#27), [PET-64](https://aysegulyildizy.atlassian.net/browse/PET-64) (#28), [PET-11](https://aysegulyildizy.atlassian.net/browse/PET-11) (#29), [PET-12](https://aysegulyildizy.atlassian.net/browse/PET-12) (#30), [PET-13](https://aysegulyildizy.atlassian.net/browse/PET-13) (#31), [PET-14](https://aysegulyildizy.atlassian.net/browse/PET-14) (#32), [PET-45](https://aysegulyildizy.atlassian.net/browse/PET-45) (#33), [PET-65](https://aysegulyildizy.atlassian.net/browse/PET-65) (#34), [PET-46](https://aysegulyildizy.atlassian.net/browse/PET-46) (#37), [PET-66](https://aysegulyildizy.atlassian.net/browse/PET-66) (#38) |
+| P3 – Helin Harman | [PET-15](https://aysegulyildizy.atlassian.net/browse/PET-15) (#7), [PET-16](https://aysegulyildizy.atlassian.net/browse/PET-16) (#8), [PET-67](https://aysegulyildizy.atlassian.net/browse/PET-67) (#11), [PET-17](https://aysegulyildizy.atlassian.net/browse/PET-17) (#17), [PET-18](https://aysegulyildizy.atlassian.net/browse/PET-18) (#18), [PET-20](https://aysegulyildizy.atlassian.net/browse/PET-20) (#19), [PET-19](https://aysegulyildizy.atlassian.net/browse/PET-19) (#20), [PET-47](https://aysegulyildizy.atlassian.net/browse/PET-47) (#21), [PET-48](https://aysegulyildizy.atlassian.net/browse/PET-48) (#54), [PET-68](https://aysegulyildizy.atlassian.net/browse/PET-68) (#55), [PET-69](https://aysegulyildizy.atlassian.net/browse/PET-69) (#56) |
+| P4 – Ayşegül Yıldız | [PET-23](https://aysegulyildizy.atlassian.net/browse/PET-23) (#3), [PET-24](https://aysegulyildizy.atlassian.net/browse/PET-24) (#3), [PET-25](https://aysegulyildizy.atlassian.net/browse/PET-25) (#3), [PET-26](https://aysegulyildizy.atlassian.net/browse/PET-26) (#3), [PET-50](https://aysegulyildizy.atlassian.net/browse/PET-50) (#3), [PET-22](https://aysegulyildizy.atlassian.net/browse/PET-22) (#9), [PET-49](https://aysegulyildizy.atlassian.net/browse/PET-49) (#10), [PET-70](https://aysegulyildizy.atlassian.net/browse/PET-70) (#12), [PET-71](https://aysegulyildizy.atlassian.net/browse/PET-71) (#13), [PET-75](https://aysegulyildizy.atlassian.net/browse/PET-75) (#14), [PET-72](https://aysegulyildizy.atlassian.net/browse/PET-72) (#15), [PET-51](https://aysegulyildizy.atlassian.net/browse/PET-51) (#16), [PET-73](https://aysegulyildizy.atlassian.net/browse/PET-73) (#22), [PET-33](https://aysegulyildizy.atlassian.net/browse/PET-33) (#23), [PET-74](https://aysegulyildizy.atlassian.net/browse/PET-74) (#24), [PET-27](https://aysegulyildizy.atlassian.net/browse/PET-27) (#39), [PET-28](https://aysegulyildizy.atlassian.net/browse/PET-28) (#40), [PET-76](https://aysegulyildizy.atlassian.net/browse/PET-76) (#41), [PET-77](https://aysegulyildizy.atlassian.net/browse/PET-77) (#42), [PET-78](https://aysegulyildizy.atlassian.net/browse/PET-78) (#43), [PET-56](https://aysegulyildizy.atlassian.net/browse/PET-56) (#45), [PET-57](https://aysegulyildizy.atlassian.net/browse/PET-57) (#46), [PET-58](https://aysegulyildizy.atlassian.net/browse/PET-58) (#47), [PET-59](https://aysegulyildizy.atlassian.net/browse/PET-59) (#48) |
+| P5 – Said Karahasanoğlu | [PET-29](https://aysegulyildizy.atlassian.net/browse/PET-29) (#35), [PET-30](https://aysegulyildizy.atlassian.net/browse/PET-30) (#36), [PET-52](https://aysegulyildizy.atlassian.net/browse/PET-52) (#63), [PET-80](https://aysegulyildizy.atlassian.net/browse/PET-80) (#64), [PET-79](https://aysegulyildizy.atlassian.net/browse/PET-79) (#65) |
+
+PET-81 was reassigned from Said to Gülfem on 15 Dec. PET-44 (this release) is
+added when its pull request is merged.
+
+## Known issues and deferred items
+
+| Item | Source |
+|---|---|
+| DEF-006 (High): `/Dashboard` opens without staff sign-in and shows applicant emails | [`defect-log.md`](defect-log.md) (PR #67), PET-79 |
+| DEF-007 (Medium): Application History stays empty; decisions are not recorded | [`defect-log.md`](defect-log.md) (PR #67), PET-79 |
+| DEF-001 is still marked Open in the defect log although PET-73 (merged) is its fix – owner to confirm and close | [`defect-log.md`](defect-log.md) |
+| **Apply** lists its own demo animals, not the animals under **Animals**; a confirmed placement does not change the animal's badge | [`quick-start-user-guide.md`](quick-start-user-guide.md#known-limitations-december-2026) |
+| Decision without a reason shows the technical suffix `(Parameter 'reason')` | Quick-start guide, Trial 2 |
+| Animals and placements are in memory and reset on restart; only applications are stored (SQLite) | README "Docker reference → Notes" |
+| A failing deploy takes the test environment down for up to 66 s (no blue/green switch) | [`rollback-rehearsal.md`](rollback-rehearsal.md) |
+| Setup guide not yet tried on Windows; independent check pending | [`setup-guide-trials.md`](setup-guide-trials.md) |
+| PET-11 Red commit `daa1b56` in the TDD log does not exist in the repository (candidate `2e9cf5e`, owner to confirm) | [`tdd-evidence.md`](tdd-evidence.md#preserved-red-commits) |
+| Deferred features: advanced reporting, analytics exports and multi-field search; self-service applicant profile editing and attachments; multi-stage approval workflows | [`SRS.md` → MVP and Deferred Features](SRS.md#minimum-viable-product-mvp-and-deferred-features) |

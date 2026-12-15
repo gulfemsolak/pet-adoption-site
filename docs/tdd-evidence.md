@@ -69,6 +69,45 @@ The .NET 10 build succeeded. The compiled xUnit tests were invoked in-process be
 
 The .NET 10 build succeeded. The xUnit cases were invoked in-process because VSTest loopback is restricted in this environment. Red: the targeted receipt case failed on its route assertion. Green: 85 of 87 cases passed, including all submission and workflow cases. Two existing placement-page cases failed due to local ASP.NET Core data-protection key write permissions.
 
+## Preserved Red commits
+
+Checked on 2026-12-15 for PET-44 (release v1.0) against `origin/main` at
+`562febc`: every Red SHA in the table above was looked up with
+`git rev-parse` and `git merge-base --is-ancestor <sha> origin/main`.
+Each reachable one gets an annotated tag `evidence/tdd/<card>-red`, so the
+Red commit stays reachable even if a branch is deleted.
+
+| Card | Red SHA (from the table above) | Author | Reachable from `main`? | Evidence tag |
+|------|-------------------------------|--------|------------------------|--------------|
+| PET-11 | `daa1b56` | Ayşe Yılmaz (P2) | **No – SHA not found** (not in the clone, GitHub API: "No commit found"). PR #29's first commit `2e9cf5e` "PET-11: cover application persistence after host shutdown" looks like the Red commit; **Ayşe to confirm**, then the row and tag can be added. | – (none until confirmed) |
+| PET-12 | `cd913d9` | Ayşe Yılmaz (P2) | Yes | `evidence/tdd/PET-12-red` |
+| PET-13 | `7b98f84` | Ayşe Yılmaz (P2) | Yes | `evidence/tdd/PET-13-red` |
+| PET-66 | `90803de` | Ayşe Yılmaz (P2) | Yes | `evidence/tdd/PET-66-red` |
+| PET-26 | `5abd93b` | Ayşegül Yıldız (P4) | Yes | `evidence/tdd/PET-26-red` |
+| PET-23 / PET-24 | `57822ee` | Ayşegül Yıldız (P4) | Yes | `evidence/tdd/PET-23-24-red` |
+| PET-25 | `c250eb8` | Ayşegül Yıldız (P4) | Yes | `evidence/tdd/PET-25-red` |
+| PET-23 (API) | `e056eb1` | Ayşegül Yıldız (P4) | Yes | `evidence/tdd/PET-23-api-red` |
+| PET-73 | – ("Red locally", no commit) | Ayşegül Yıldız (P4) | **No SHA recorded** | – |
+| PET-3 | `60dd004` | Gülfem Solak (P1) | Yes | `evidence/tdd/PET-3-red` |
+| PET-5 | `cd7ca40` | Gülfem Solak (P1) | Yes | `evidence/tdd/PET-5-red` |
+| PET-4 | `caba9a5` | Gülfem Solak (P1) | Yes | `evidence/tdd/PET-4-red` |
+
+### Red commits on `main` that are not in the cycles table yet
+
+Found with `git log origin/main` (commit messages with "failing", "red" or
+test-only commits before a Green commit). Each was checked out in a separate
+worktree and `dotnet test` was run at that commit: all are Red. They also get
+an evidence tag. The owners should add a full cycle row above (P3 and P5
+are still "Open" in the coverage table although these commits exist).
+
+| Card | Red SHA | Author | `dotnet test` at that commit | Evidence tag |
+|------|---------|--------|------------------------------|--------------|
+| PET-17 | `1b26b47` "test(PET-17): add authorization tests and SRS section for AUTH-01" (Green: `df8838c`) | Helin Harman (P3) | Failed 5, Passed 14, Total 19 | `evidence/tdd/PET-17-red` |
+| PET-30 | `fd3c1d9` "PET-30: add failing unit tests for application history and audit (Red)" (Green: `4189240`) | Said Karahasanoğlu (P5) | Build failed: `CS0234 … 'Domain' does not exist in the namespace 'PetAdoption'` | `evidence/tdd/PET-30-red` |
+| PET-61 | `73b2994` "PET-61: add failing tests for animal pages" | Gülfem Solak (P1) | Failed 9, Passed 110, Total 119 | `evidence/tdd/PET-61-red` |
+| PET-62 | `3838654` "PET-62: add tests for idempotent fake data seeding" | Gülfem Solak (P1) | Build failed: `CS0234 … 'Seed' does not exist`, `CS0246 … 'FakeDataSeeder' could not be found` | `evidence/tdd/PET-62-red` |
+| PET-7 | `1efa401` "PET-7: add failing tests for versioned health and safe error logging" | Gülfem Solak (P1) | Failed 4, Passed 121, Total 125 | `evidence/tdd/PET-7-red` |
+
 ## Change history
 
 | Date | Change | Author |
@@ -82,3 +121,4 @@ The .NET 10 build succeeded. The xUnit cases were invoked in-process because VST
 | 2026-12-04 | PET-13: recorded application status workflow Red, Green and Refactor. | Ayşe Yılmaz |
 | 2026-12-06 | PET-66: recorded dedicated confirmation page Red and Green evidence. | Ayşe Yılmaz |
 | 2026-12-09 | PET-4: added animal listing/detail Red/Green/Refactor cycle (Person 1 API integration test). | Gülfem Solak |
+| 2026-12-15 | PET-44: added "Preserved Red commits" – reachability check of every Red SHA, evidence tag names, PET-11 SHA marked missing, five verified Red commits not yet in the table. | Gülfem Solak |
