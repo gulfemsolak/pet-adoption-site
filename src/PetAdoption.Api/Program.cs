@@ -30,6 +30,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddAuthorization();
 builder.Services.AddSingleton<ApplicationReceiptAccess>();
 builder.Services.AddSingleton<ApplicationWorkflow>();
+builder.Services.AddSingleton<PetAdoption.Core.ApplicationHistoryService>();
 builder.Services.AddSingleton<IApplicationStore>(services =>
 {
     var configuration = services.GetRequiredService<IConfiguration>();
