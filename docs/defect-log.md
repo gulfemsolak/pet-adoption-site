@@ -7,8 +7,8 @@
 | DEF-003 | 2026-12-03 | Verified defence: duplicate confirmed placement returns `409 duplicate_placement` under sequential and concurrent load. | Low | Ayşegül YILDIZ | PET-33 | Closed (working as designed) | n/a — FI-03 / FI-04 |
 | DEF-004 | 2026-12-13 | CI pipeline failure (controlled exercise): `build-test` failed at the Test step because `PipelineExerciseTests` expected a wrong CI job name on purpose; `docker-image` was skipped. | Low | Gülfem Solak | PET-42 | Closed | `edd4da8` |
 | DEF-005 | 2026-12-06 | Test project namespace mismatch during CI build (`PetAdoption.Domain.Audit` referenced instead of `PetAdoption.Core`). | Medium | Said Karahasanoğlu | PET-30 / PET-52 | Closed | PR #36 (`76ea51f`) |
-| DEF-006 | 2026-12-15 | The Staff Dashboard (`/Dashboard`) opens without staff sign-in and lists pending applications with applicant emails, application ids and animal ids. | High | Gülfem Solak (PET-81 setup trial 2) | PET-79 | Open | – |
-| DEF-007 | 2026-12-15 | Application History (`/Applications/History`) stays empty after staff approve or reject an application: decisions are never written to `ApplicationHistoryService`. | Medium | Gülfem Solak (PET-81 setup trial 2) | PET-79 | Open | – |
+| DEF-006 | 2026-12-15 | The Staff Dashboard (`/Dashboard`) opens without staff sign-in and lists pending applications with applicant emails, application ids and animal ids. | High | Gülfem Solak (PET-81 setup trial 2) | PET-79 | Closed | `0704e6d` (PR #69) |
+| DEF-007 | 2026-12-15 | Application History (`/Applications/History`) stays empty after staff approve or reject an application: decisions are never written to `ApplicationHistoryService`. | Medium | Gülfem Solak (PET-81 setup trial 2) | PET-79 | Closed | `ccfe352` (PR #69) |
 
 ## DEF-001 reproduction
 
@@ -66,6 +66,17 @@ Found on `main` at `dfeecc3` (Docker Compose, Development, fake seed data) durin
 3. **Expected:** like **Application review** and **Application History**, the page is staff-only and sends you to **Staff sign-in** (`[Authorize(Roles = Staff,Admin)]`); applicant emails are never shown to the public.
 4. **Actual:** HTTP 200. **Staff Dashboard** lists **Pending Applications** with **Application ID**, **Animal ID** and **Applicant Email** (`test.applicant.ada@example.com`).
 
+### DEF-006 fix and verification
+
+| Item | Value |
+|------|-------|
+| Cause | `Dashboard/IndexModel` had no `[Authorize]` attribute, unlike **Application review** and **Application History**; the existing tests called `/Dashboard` anonymously and expected the email. |
+| Fix | `0704e6d` – `[Authorize(Roles = Staff,Admin)]` and `[ResponseCache(NoStore)]` on the dashboard page; the two tests that encoded the bug now sign in as staff first. |
+| Red | `81605d1` – CI run [49622732048](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49622732048): `build-test` failed, Failed 1 (`Dashboard_WithoutStaffSignIn_RedirectsToStaffSignIn`: expected 302, got 200), Passed 137; `docker-image` skipped |
+| Green | `0704e6d` – CI run [49623085920](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49623085920): `build-test`, `docker-image`, `deploy-test` pass; 138/138 |
+| Tests | `StaffDashboardAndHistoryTests.Dashboard_WithoutStaffSignIn_RedirectsToStaffSignIn` (new), `Dashboard_ForSignedInStaff_DisplaysAnimalStatusCountsAndPendingApplications` (renamed, signs in), `SharedLayoutTests` `/Dashboard` cases (sign in first) |
+| Hand check | 2026-12-15, `dotnet run` with a fake code: anonymous `/Dashboard` → `302` to `/Applications/StaffSignIn?ReturnUrl=%2FDashboard`, no email in the response; after sign-in the dashboard shows the counts and pending applications |
+
 ## DEF-007 reproduction
 
 Found on `main` at `dfeecc3` during the PET-81 setup trial.
@@ -75,3 +86,15 @@ Found on `main` at `dfeecc3` during the PET-81 setup trial.
 3. The status changes to **Rejected**. Open **Dashboard → View Application History** (or `/Applications/History?applicationId=5eed0000-0000-4000-8000-0000000000a2`).
 4. **Expected:** one entry with **User**, **Date / Time (UTC)**, **Decision** = Rejected and the **Reason**.
 5. **Actual:** "No application history entries recorded yet." No code in `src/PetAdoption.Api` calls `ApplicationHistoryService.RecordDecision`, so the history page only ever reads an empty list.
+
+### DEF-007 fix and verification
+
+| Item | Value |
+|------|-------|
+| Cause | The PET-79 pages read `ApplicationHistoryService`, but no page wrote to it: Start review, Approve and Reject on **Application status** changed the status without calling `RecordDecision`. |
+| Fix | `ccfe352` – `StatusModel` (page layer only, no `PetAdoption.Core` change) calls `RecordDecision` after a successful staff action, with the application id, the new status (`Under Review` / `Approved` / `Rejected`), the decision reason, the UTC time and the role as actor (the access-code sign-in has no user name). Failed actions (409, 400) and the applicant's Withdraw add no entry. |
+| Red | `f83258a` – CI run [49623632539](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49623632539): `build-test` failed, Failed 2 (`RejectWithReason_AddsHistoryEntryWithUserTimeDecisionAndReason`, `Approve_AddsApprovedEntry`), Passed 140 |
+| Green | `ccfe352` – CI run [49623927293](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49623927293): `build-test`, `docker-image`, `deploy-test` pass; 142/142 |
+| Tests | `tests/PetAdoption.Tests/Applications/ApplicationHistoryRecordingTests.cs` (4 tests, incl. `FailedDecision_DoesNotAddEntry`, `ApplicantWithdraw_DoesNotAddEntryOrFail`) |
+| Hand check | 2026-12-15, `dotnet run` with a fake code: Reject `…a2` with a reason → **Application History** shows `Staff`, `2026-12-15 19:12`, `Rejected`, the reason |
+| Limitation | History is kept in memory (singleton) and is lost when the app restarts; persistence is out of scope for v1.0. |
