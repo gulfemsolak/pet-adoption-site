@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using PetAdoption.Core.Applications;
 using PetAdoption.Core.Placement;
 
@@ -8,7 +9,7 @@ public sealed class CriticalWorkflowTests
     [Fact]
     public async Task CriticalPath_SubmittedApplicationApprovedByStaff_FinalizesPlacementOnce()
     {
-        var applicationStore = new InMemoryApplicationStore();
+        var applicationStore = new TestApplicationStore();
         var workflow = new ApplicationWorkflow(applicationStore);
         var eligibilityPolicy = new ApprovedApplicationEligibilityPolicy(applicationStore);
         var placementRepository = new InMemoryPlacementRepository();
@@ -24,13 +25,13 @@ public sealed class CriticalWorkflowTests
             DateTimeOffset.UtcNow);
 
         Assert.True(applicationStore.TryAdd(application));
-        Assert.Equal("Submitted", application.Status);
+        Assert.Equal(ApplicationStatus.Submitted, applicationStore.Get(applicationId)!.Status);
 
-        workflow.Transition(application, "InReview");
-        Assert.Equal("InReview", application.Status);
+        workflow.Transition(applicationStore.Get(applicationId)!, ApplicationStatus.InReview);
+        Assert.Equal(ApplicationStatus.InReview, applicationStore.Get(applicationId)!.Status);
 
-        workflow.Transition(application, "Approved");
-        Assert.Equal("Approved", application.Status);
+        workflow.Transition(applicationStore.Get(applicationId)!, ApplicationStatus.Approved);
+        Assert.Equal(ApplicationStatus.Approved, applicationStore.Get(applicationId)!.Status);
 
         var confirmedAt = new DateTimeOffset(2026, 12, 15, 19, 0, 0, TimeSpan.Zero);
         var placement = await finalizationService.FinalizeAsync(animalId, applicationId, confirmedAt);
@@ -48,7 +49,7 @@ public sealed class CriticalWorkflowTests
             "Second applicant",
             DateTimeOffset.UtcNow);
         Assert.True(applicationStore.TryAdd(secondApplication));
-        workflow.Transition(secondApplication, "Approved");
+        workflow.Transition(secondApplication, ApplicationStatus.Approved);
 
         await Assert.ThrowsAsync<DuplicateConfirmedPlacementException>(() =>
             finalizationService.FinalizeAsync(animalId, secondApplicationId, confirmedAt.AddMinutes(5)));
@@ -57,7 +58,7 @@ public sealed class CriticalWorkflowTests
     [Fact]
     public async Task CriticalPath_UnapprovedOrRejectedApplication_CannotBeFinalizedForPlacement()
     {
-        var applicationStore = new InMemoryApplicationStore();
+        var applicationStore = new TestApplicationStore();
         var workflow = new ApplicationWorkflow(applicationStore);
         var eligibilityPolicy = new ApprovedApplicationEligibilityPolicy(applicationStore);
         var placementRepository = new InMemoryPlacementRepository();
@@ -77,20 +78,20 @@ public sealed class CriticalWorkflowTests
         await Assert.ThrowsAsync<IneligiblePlacementApplicationException>(() =>
             finalizationService.FinalizeAsync(animalId, applicationId, DateTimeOffset.UtcNow));
 
-        workflow.Transition(application, "Rejected");
-        Assert.Equal("Rejected", application.Status);
+        workflow.Transition(applicationStore.Get(applicationId)!, ApplicationStatus.Rejected);
+        Assert.Equal(ApplicationStatus.Rejected, applicationStore.Get(applicationId)!.Status);
 
         await Assert.ThrowsAsync<IneligiblePlacementApplicationException>(() =>
             finalizationService.FinalizeAsync(animalId, applicationId, DateTimeOffset.UtcNow));
 
         Assert.Throws<InvalidApplicationStatusTransitionException>(() =>
-            workflow.Transition(application, "Approved"));
+            workflow.Transition(applicationStore.Get(applicationId)!, ApplicationStatus.Approved));
     }
 
     [Fact]
     public void CriticalPath_DuplicateActiveApplicationForSameAnimalAndApplicant_IsBlocked()
     {
-        var applicationStore = new InMemoryApplicationStore();
+        var applicationStore = new TestApplicationStore();
         var animalId = Guid.NewGuid();
 
         var first = new AdoptionApplication(
@@ -109,5 +110,40 @@ public sealed class CriticalWorkflowTests
 
         Assert.True(applicationStore.TryAdd(first));
         Assert.False(applicationStore.TryAdd(duplicate));
+    }
+
+    private sealed class TestApplicationStore : IApplicationStore
+    {
+        private readonly ConcurrentDictionary<Guid, AdoptionApplication> _items = new();
+
+        public IReadOnlyCollection<AdoptionApplication> Applications => _items.Values.ToArray();
+
+        public AdoptionApplication? Get(Guid id) =>
+            _items.TryGetValue(id, out var existing) ? existing : null;
+
+        public bool TryAdd(AdoptionApplication application)
+        {
+            var hasDuplicateActive = _items.Values.Any(existing =>
+                existing.AnimalId == application.AnimalId &&
+                string.Equals(existing.ContactEmail.Trim(), application.ContactEmail.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                !ApplicationStatus.IsTerminal(existing.Status));
+
+            return !hasDuplicateActive && _items.TryAdd(application.Id, application);
+        }
+
+        public bool TryUpdateStatus(AdoptionApplication application, string target)
+        {
+            if (!_items.TryGetValue(application.Id, out var current))
+            {
+                return false;
+            }
+
+            if (!string.Equals(current.Status, application.Status, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            return _items.TryUpdate(application.Id, current with { Status = target }, current);
+        }
     }
 }
