@@ -6,6 +6,13 @@ A web application for an animal shelter (simulated client) that connects the
 shelter's animals with people looking to adopt a pet. This is a
 university Software Engineering team project, built by a team of 5 using Kanban.
 
+## Using the site
+
+How applicants browse animals, apply and check their status, and how staff
+sign in, manage animals, review applications and finalize placements:
+[**Quick-start user guide**](docs/quick-start-user-guide.md). To install and
+start the app, see the [Setup guide](#setup-guide) below.
+
 ## Repository structure
 
 ```
