@@ -200,6 +200,16 @@ scripts/rollback-test.sh <sha>   # back to a specific earlier image (it must sti
 `deploy-test.sh` on your machine first (it remembers it in `.deploy/last-good-tag`);
 otherwise it stops with `.deploy/last-good-tag is missing`.
 
+Staff sign-in on the test environment needs the fake code on **every**
+deploy and rollback, because each one starts a new container
+(`rollback-test.sh` redeploys with `deploy-test.sh`). Without it the sign-in
+page says `Staff access has not been configured.`:
+
+```bash
+STAFF_ACCESS_CODE=demo-only-code scripts/deploy-test.sh
+STAFF_ACCESS_CODE=demo-only-code scripts/rollback-test.sh
+```
+
 Read [`docs/operations-guide.md`](docs/operations-guide.md) before using them
 (what they check, logs, data compatibility, backups), and record every
 deployment in [`docs/deployment-log.md`](docs/deployment-log.md).

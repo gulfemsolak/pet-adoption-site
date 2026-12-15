@@ -14,7 +14,7 @@ The first-time setup is in the README (PET-63).
 | URL | <http://localhost:8081> (`DEPLOY_PORT` changes the port) |
 | Data volume | `pet-adoption-test-data` mounted at `/app/App_Data` (SQLite adoption applications) |
 | Environment | `ASPNETCORE_ENVIRONMENT=Development` – the container serves plain HTTP, and outside Development the staff cookie is HTTPS-only (same reason as `compose.yaml`, see README "Run with Docker" → Notes). Development also loads the fake seed data. |
-| Staff code | Optional fake code: `STAFF_ACCESS_CODE=demo-only-code scripts/deploy-test.sh` |
+| Staff code | Optional fake code: `STAFF_ACCESS_CODE=demo-only-code scripts/deploy-test.sh`. Pass it again to every deploy **and** `rollback-test.sh`: each starts a new container, and without the code staff sign-in shows `Staff access has not been configured.` |
 
 The test environment is separate from `docker compose` (port 8080, volume
 `app-data`), so both can run at the same time.
