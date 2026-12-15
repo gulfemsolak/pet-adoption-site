@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
 using PetAdoption.Core.Applications;
+using PetAdoption.Core.Authorization;
+using PetAdoption.Core.Decisions;
 using PetAdoption.Core.Placement;
 
 namespace PetAdoption.Tests.Acceptance;
@@ -10,8 +12,9 @@ public sealed class CriticalWorkflowTests
     public async Task CriticalPath_SubmittedApplicationApprovedByStaff_FinalizesPlacementOnce()
     {
         var applicationStore = new TestApplicationStore();
+        var decisionStore = new InMemoryApplicationDecisionStore();
         var workflow = new ApplicationWorkflow(applicationStore);
-        var eligibilityPolicy = new ApprovedApplicationEligibilityPolicy(applicationStore);
+        var eligibilityPolicy = new ApprovedApplicationEligibilityPolicy(decisionStore);
         var placementRepository = new InMemoryPlacementRepository();
         var finalizationService = new PlacementFinalizationService(eligibilityPolicy, placementRepository);
 
@@ -27,11 +30,18 @@ public sealed class CriticalWorkflowTests
         Assert.True(applicationStore.TryAdd(application));
         Assert.Equal(ApplicationStatus.Submitted, applicationStore.Get(applicationId)!.Status);
 
-        workflow.Transition(applicationStore.Get(applicationId)!, ApplicationStatus.InReview);
-        Assert.Equal(ApplicationStatus.InReview, applicationStore.Get(applicationId)!.Status);
+        workflow.Transition(applicationStore.Get(applicationId)!, ApplicationStatus.UnderReview);
+        Assert.Equal(ApplicationStatus.UnderReview, applicationStore.Get(applicationId)!.Status);
 
         workflow.Transition(applicationStore.Get(applicationId)!, ApplicationStatus.Approved);
         Assert.Equal(ApplicationStatus.Approved, applicationStore.Get(applicationId)!.Status);
+
+        decisionStore.Save(new DecisionRecord(
+            applicationId.ToString(),
+            DecisionOutcome.Approved,
+            Role.Staff,
+            "Verified home environment and references.",
+            DateTimeOffset.UtcNow));
 
         var confirmedAt = new DateTimeOffset(2026, 12, 15, 19, 0, 0, TimeSpan.Zero);
         var placement = await finalizationService.FinalizeAsync(animalId, applicationId, confirmedAt);
@@ -49,7 +59,14 @@ public sealed class CriticalWorkflowTests
             "Second applicant",
             DateTimeOffset.UtcNow);
         Assert.True(applicationStore.TryAdd(secondApplication));
-        workflow.Transition(secondApplication, ApplicationStatus.Approved);
+        workflow.Transition(secondApplication, ApplicationStatus.UnderReview);
+        workflow.Transition(applicationStore.Get(secondApplicationId)!, ApplicationStatus.Approved);
+        decisionStore.Save(new DecisionRecord(
+            secondApplicationId.ToString(),
+            DecisionOutcome.Approved,
+            Role.Staff,
+            "Eligible backup applicant.",
+            DateTimeOffset.UtcNow));
 
         await Assert.ThrowsAsync<DuplicateConfirmedPlacementException>(() =>
             finalizationService.FinalizeAsync(animalId, secondApplicationId, confirmedAt.AddMinutes(5)));
@@ -59,8 +76,9 @@ public sealed class CriticalWorkflowTests
     public async Task CriticalPath_UnapprovedOrRejectedApplication_CannotBeFinalizedForPlacement()
     {
         var applicationStore = new TestApplicationStore();
+        var decisionStore = new InMemoryApplicationDecisionStore();
         var workflow = new ApplicationWorkflow(applicationStore);
-        var eligibilityPolicy = new ApprovedApplicationEligibilityPolicy(applicationStore);
+        var eligibilityPolicy = new ApprovedApplicationEligibilityPolicy(decisionStore);
         var placementRepository = new InMemoryPlacementRepository();
         var finalizationService = new PlacementFinalizationService(eligibilityPolicy, placementRepository);
 
@@ -78,8 +96,16 @@ public sealed class CriticalWorkflowTests
         await Assert.ThrowsAsync<IneligiblePlacementApplicationException>(() =>
             finalizationService.FinalizeAsync(animalId, applicationId, DateTimeOffset.UtcNow));
 
+        workflow.Transition(applicationStore.Get(applicationId)!, ApplicationStatus.UnderReview);
         workflow.Transition(applicationStore.Get(applicationId)!, ApplicationStatus.Rejected);
         Assert.Equal(ApplicationStatus.Rejected, applicationStore.Get(applicationId)!.Status);
+
+        decisionStore.Save(new DecisionRecord(
+            applicationId.ToString(),
+            DecisionOutcome.Rejected,
+            Role.Staff,
+            "Insufficient housing suitability.",
+            DateTimeOffset.UtcNow));
 
         await Assert.ThrowsAsync<IneligiblePlacementApplicationException>(() =>
             finalizationService.FinalizeAsync(animalId, applicationId, DateTimeOffset.UtcNow));
@@ -126,7 +152,7 @@ public sealed class CriticalWorkflowTests
             var hasDuplicateActive = _items.Values.Any(existing =>
                 existing.AnimalId == application.AnimalId &&
                 string.Equals(existing.ContactEmail.Trim(), application.ContactEmail.Trim(), StringComparison.OrdinalIgnoreCase) &&
-                !ApplicationStatus.IsTerminal(existing.Status));
+                existing.Status is ApplicationStatus.Submitted or ApplicationStatus.UnderReview);
 
             return !hasDuplicateActive && _items.TryAdd(application.Id, application);
         }
