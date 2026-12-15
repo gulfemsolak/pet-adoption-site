@@ -228,6 +228,7 @@ deployment in [`docs/deployment-log.md`](docs/deployment-log.md).
 | SQLite file locked | `SQLite Error 5: 'database is locked'`, or `--local` reset cannot delete the file | Another app instance uses `App_Data/applications.db`. Stop every `dotnet run` / test run (`Ctrl+C`), then try again. On Windows also close any DB viewer that has the file open. |
 | `scripts/...sh: Permission denied` or `bad interpreter` | Script does not start | Run it with bash: `bash scripts/reset-data.sh`. On Windows use Git Bash (not PowerShell/cmd), or the `.ps1` reset script. |
 | HTTPS redirect warning in the log | `Failed to determine the https port for redirect.` | Harmless when running over plain HTTP locally. |
+| Other warnings at start-up or during tests | `No XML encryptor configured. Key {…} may be persisted to storage in unencrypted form.` (`dotnet run` on Linux), or `VSTEST_ARTIFACTS_DIRECTORY environment variable was not found …` (`dotnet test` with SDK 10.0.405 or later) | Harmless for local use: the data-protection key only protects the fake staff and receipt cookies, and the test line is only a hint. All tests still run. |
 
 ## Docker reference
 
