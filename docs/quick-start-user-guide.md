@@ -10,7 +10,7 @@ app, follow the [README setup guide](../README.md#setup-guide) first.
 
 Page titles and button names below are written **in bold** exactly as they
 appear in the app. They were checked in the running app on 2026-12-15
-(commit `3ebce9a`).
+(commit `3ebce9a`; **Dashboard** and **Application History** on `dfeecc3`).
 
 ## Open the site
 
@@ -120,9 +120,20 @@ Only an **Approved** application can be placed.
    - **This animal already has a confirmed placement.**
    - **Animal ID and Application ID must be non-empty GUIDs.**
 
-### 5. Dashboard
+### 5. Read the dashboard
 
-**Dashboard** is a placeholder for now ("Staff dashboard is coming in PET-31").
+Click **Dashboard**. The page is called **Staff Dashboard**:
+
+- **Animal Status Counts**: how many animals are **Available**, **On Hold**,
+  **Adopted** and **Withdrawn**, and **Total Animals**.
+- **Pending Applications (n)**: every application that is still **Submitted**
+  (not yet under review), newest first, with its **Application ID**,
+  **Animal ID**, **Applicant Email** and **Submitted At (UTC)**. Click
+  **Go to Staff Review** to start reviewing them.
+- **View Application History** (or **History** in a row) opens
+  **Application History**, a staff-only list of decisions with **User**,
+  **Date / Time (UTC)**, **Decision** and **Reason**. Type an id in
+  **Filter by Application ID:** and click **Filter**; **Clear filter** shows all.
 
 ### 6. Sign out
 
@@ -136,7 +147,11 @@ Click **Sign out** at the bottom of **Application review**. You go back to
 - A confirmed placement does not change the animal's badge on **Animals**.
 - Approve or Reject without a reason shows
   `A decision reason is required. (Parameter 'reason')`. Add a reason and try again.
-- **Dashboard** has no content yet.
+- **Dashboard** opens without staff sign-in and shows applicant emails. Treat
+  it as a staff page: do not leave it open on a shared screen.
+- **Application History** stays empty ("No application history entries
+  recorded yet."): approvals and rejections made on **Application status** are
+  not written to the history yet.
 - Animals and placements are kept in memory: they go back to the fake starting
   data whenever the app restarts. Applications are kept.
 
