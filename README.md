@@ -53,8 +53,9 @@ Install links: [Git](https://git-scm.com/downloads),
   because `curl` alone is an alias for `Invoke-WebRequest`).
 - **macOS:** Git and curl come with the Xcode command line tools
   (`xcode-select --install`). Start Docker Desktop before any `docker` command.
-- **Linux:** install the .NET SDK from Microsoft's packages and Docker Engine
-  with the Compose plugin; add your user to the `docker` group or use `sudo`.
+- **Linux:** install Git and curl with your package manager (Ubuntu/Debian:
+  `sudo apt install git curl`). Install Docker Engine with the Compose plugin;
+  add your user to the `docker` group or use `sudo`.
 
 If `dotnet --version` prints an older SDK (for example 8.0.x or 9.0.x) or
 `A compatible .NET SDK was not found`, install the .NET 10 SDK; see
