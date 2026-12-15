@@ -22,15 +22,27 @@ jobs:
       - name: Build
         run: dotnet build -c Release --no-restore
 
-      - name: Test
+      - name: Test with Coverage
         run: dotnet test -c Release --no-build --logger trx --collect:"XPlat Code Coverage" --results-directory TestResults
 
-      - name: Upload test results
+      - name: Generate Coverage Report
+        if: always()
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool
+          reportgenerator \
+            -reports:"TestResults/**/coverage.cobertura.xml" \
+            -targetdir:"CoverageReport" \
+            -reporttypes:"Html;MarkdownSummaryGithub;TextSummary"
+          cat CoverageReport/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test results and coverage report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: TestResults
-          path: TestResults
+          name: TestResults-and-Coverage
+          path: |
+            TestResults
+            CoverageReport
 
   docker-image:
     name: docker-image
@@ -84,7 +96,7 @@ jobs:
             echo "Deployed ${{ github.sha }} to CI test environment, smoke test passed"
             echo ""
             echo "- Image: \`pet-adoption-api:${{ github.sha }}\`"
-            echo "- Event: ${{ github.event_name }}; head commit: \`${{ github.event.pull_request.head.sha || github.sha }}\`"
+            echo "- Event: \`${{ github.event_name }}\`; head commit: \`${{ github.event.pull_request.head.sha || github.sha }}\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Container logs
