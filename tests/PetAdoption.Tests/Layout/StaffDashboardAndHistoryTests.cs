@@ -37,7 +37,7 @@ public sealed class StaffDashboardAndHistoryTests
             "adopter@example.com",
             "Experienced cat owner",
             DateTimeOffset.UtcNow);
-        await applicationStore.AddAsync(pendingApp);
+        Assert.True(applicationStore.TryAdd(pendingApp));
 
         using var client = factory.CreateClient();
         var response = await client.GetAsync("/Dashboard");
@@ -66,12 +66,12 @@ public sealed class StaffDashboardAndHistoryTests
         var historyService = factory.Services.GetRequiredService<ApplicationHistoryService>();
 
         var appId = Guid.NewGuid();
-        await applicationStore.AddAsync(new AdoptionApplication(
+        Assert.True(applicationStore.TryAdd(new AdoptionApplication(
             appId,
             Guid.NewGuid(),
             "applicant@example.com",
             "Loving home",
-            DateTimeOffset.UtcNow));
+            DateTimeOffset.UtcNow)));
 
         var timestamp = new DateTimeOffset(2026, 12, 14, 18, 30, 0, TimeSpan.Zero);
         historyService.RecordDecision(
