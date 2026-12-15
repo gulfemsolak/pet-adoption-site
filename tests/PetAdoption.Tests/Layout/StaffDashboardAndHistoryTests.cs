@@ -17,13 +17,14 @@ namespace PetAdoption.Tests.Layout;
 public sealed class StaffDashboardAndHistoryTests
 {
     [Fact]
-    public async Task Dashboard_DisplaysAnimalStatusCountsAndPendingApplications()
+    public async Task Dashboard_ForSignedInStaff_DisplaysAnimalStatusCountsAndPendingApplications()
     {
         await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.ConfigureTestServices(services =>
             {
-                services.PostConfigure<IApplicationStore>(_ => { });
+                services.AddAuthentication("TestStaff")
+                    .AddScheme<AuthenticationSchemeOptions, TestStaffAuthHandler>("TestStaff", _ => { });
             });
         });
 
