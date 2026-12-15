@@ -1,7 +1,85 @@
 @page
+@model PetAdoption.Api.Pages.Dashboard.IndexModel
 @{
     ViewData["Title"] = "Dashboard";
 }
 
-<h1>Dashboard</h1>
-<p class="lede">Staff dashboard is coming in PET-31.</p>
+<h1>Staff Dashboard</h1>
+<p class="lede">Overview of animal inventory statuses and pending adoption applications.</p>
+
+<section aria-labelledby="animal-counts-heading">
+    <h2 id="animal-counts-heading">Animal Status Counts</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Status</th>
+                <th>Count</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Available</td>
+                <td>@Model.AvailableCount</td>
+            </tr>
+            <tr>
+                <td>On Hold</td>
+                <td>@Model.OnHoldCount</td>
+            </tr>
+            <tr>
+                <td>Adopted</td>
+                <td>@Model.AdoptedCount</td>
+            </tr>
+            <tr>
+                <td>Withdrawn</td>
+                <td>@Model.WithdrawnCount</td>
+            </tr>
+            <tr>
+                <th>Total Animals</th>
+                <th>@Model.TotalAnimalsCount</th>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+<section aria-labelledby="pending-apps-heading">
+    <h2 id="pending-apps-heading">Pending Applications (@Model.PendingApplications.Count)</h2>
+    <p>
+        <a asp-page="/Applications/Review">Go to Staff Review</a> |
+        <a asp-page="/Applications/History">View Application History</a>
+    </p>
+
+    @if (Model.PendingApplications.Count == 0)
+    {
+        <p>No pending applications right now.</p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Application ID</th>
+                    <th>Animal ID</th>
+                    <th>Applicant Email</th>
+                    <th>Status</th>
+                    <th>Submitted At (UTC)</th>
+                    <th>History</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var app in Model.PendingApplications)
+                {
+                    <tr>
+                        <td>@app.Id</td>
+                        <td>@app.AnimalId</td>
+                        <td>@app.ContactEmail</td>
+                        <td>@app.Status</td>
+                        <td>@app.SubmittedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>
+                            <a asp-page="/Applications/History" asp-route-applicationId="@app.Id">History</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>

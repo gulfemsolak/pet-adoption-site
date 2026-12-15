@@ -1,0 +1,49 @@
+@page
+@model PetAdoption.Api.Pages.Applications.HistoryModel
+@{
+    ViewData["Title"] = "Application History";
+}
+
+<h1>Application History</h1>
+<p class="lede">Audit log of staff application decisions showing user, date/time, and decision.</p>
+
+<form method="get">
+    <label for="applicationId">Filter by Application ID:</label>
+    <input id="applicationId" name="applicationId" value="@Model.ApplicationId" placeholder="Enter Application ID" />
+    <button type="submit">Filter</button>
+    @if (!string.IsNullOrWhiteSpace(Model.ApplicationId))
+    {
+        <a asp-page="/Applications/History">Clear filter</a>
+    }
+</form>
+
+@if (Model.Entries.Count == 0)
+{
+    <p>No application history entries recorded yet.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th>Application ID</th>
+                <th>User</th>
+                <th>Date / Time (UTC)</th>
+                <th>Decision</th>
+                <th>Reason</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var entry in Model.Entries)
+            {
+                <tr>
+                    <td>@entry.ApplicationId</td>
+                    <td>@entry.Actor</td>
+                    <td>@entry.Timestamp.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>@entry.Decision</td>
+                    <td>@(entry.Reason ?? "-")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
