@@ -38,7 +38,7 @@ phone numbers.
 | Tool | Version | Needed for | Check with |
 |---|---|---|---|
 | Git | any recent (2.30+) | getting the code | `git --version` |
-| .NET SDK | **10.0.404** or a later 10.0 SDK (10.0.4xx, 10.0.5xx …) – pinned in `global.json` | building, testing, `dotnet run` | `dotnet --version` (run it inside the repository folder) |
+| .NET SDK | **10.0.404** or a later 10.0 SDK (10.0.4xx, 10.0.5xx …; not 10.0.1xx) – pinned in `global.json` | building, testing, `dotnet run` | `dotnet --version` (run it inside the repository folder) |
 | Docker Desktop (or Docker Engine + Compose v2) | Docker 24+ | optional: option B, reset in Docker, test deployment, rollback | `docker version` and `docker compose version` |
 | curl | any | checking `/health`; used by the scripts | `curl --version` |
 
@@ -56,6 +56,17 @@ Install links: [Git](https://git-scm.com/downloads),
 - **Linux:** install Git and curl with your package manager (Ubuntu/Debian:
   `sudo apt install git curl`). Install Docker Engine with the Compose plugin;
   add your user to the `docker` group or use `sudo`.
+  **.NET on Linux:** do not use the distribution's own package (Ubuntu's
+  `dotnet-sdk-10.0` is a 10.0.1xx SDK, for example 10.0.116, and `global.json`
+  rejects it). Use Microsoft's install script instead, which installs the
+  latest 10.0 SDK into `~/.dotnet`:
+
+  ```bash
+  curl -sSL -o dotnet-install.sh https://dot.net/v1/dotnet-install.sh
+  bash dotnet-install.sh --channel 10.0
+  export DOTNET_ROOT="$HOME/.dotnet"
+  export PATH="$HOME/.dotnet:$PATH"   # add both export lines to ~/.bashrc
+  ```
 
 If `dotnet --version` prints an older SDK (for example 8.0.x or 9.0.x) or
 `A compatible .NET SDK was not found`, install the .NET 10 SDK; see
@@ -196,7 +207,7 @@ deployment in [`docs/deployment-log.md`](docs/deployment-log.md).
 | Problem | What you see | Fix |
 |---|---|---|
 | Port already in use | `Failed to bind to address http://127.0.0.1:5195: address already in use`, or Docker `Bind for 0.0.0.0:8080 failed: port is already allocated` | Stop the other program (`lsof -i :5195` on macOS/Linux, `netstat -ano \| findstr :5195` on Windows). Or use another port: `dotnet run --project src/PetAdoption.Api --urls http://localhost:5200`; for Docker change the left side of `"8080:8080"` in `compose.yaml` locally, or `DEPLOY_PORT=8082 scripts/deploy-test.sh`. |
-| Wrong .NET SDK | `A compatible .NET SDK was not found` / `Requested SDK version: 10.0.404` | Install the .NET 10 SDK (10.0.404 or later 10.0.x), open a new terminal, run `dotnet --version` inside the repository. |
+| Wrong .NET SDK | `A compatible .NET SDK was not found` / `Requested SDK version: 10.0.404` | Install a .NET 10 SDK of version 10.0.404 or later (10.0.4xx, 10.0.5xx …; a 10.0.1xx SDK such as 10.0.116 is too old), open a new terminal, run `dotnet --version` inside the repository. On Linux, distribution packages give 10.0.1xx: use Microsoft's install script (see [Prerequisites](#1-prerequisites)) and check that `which dotnet` points to `~/.dotnet/dotnet`. |
 | Docker not running | `failed to connect to the docker API … check if the path is correct and if the daemon is running`, or on older versions `Cannot connect to the Docker daemon` / `error during connect` | Start Docker Desktop and wait until it says it is running; check with `docker info`. Or use option A. |
 | Staff sign-in does not stick over HTTP | You enter the right code but are sent back to sign-in | The staff cookie is HTTPS-only outside Development. Run with `ASPNETCORE_ENVIRONMENT=Development` (default for `dotnet run` and Docker Compose here) or use HTTPS. |
 | Staff sign-in "unavailable" | The sign-in page says it is unavailable or the code is wrong | No access code is set. Set `ApplicationReview__AccessCode` (or `STAFF_ACCESS_CODE` for Docker) and restart. |
