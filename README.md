@@ -378,3 +378,7 @@ Example: `PET-12: add pet listing endpoint`
 - Domain logic is developed with TDD (Red-Green-Refactor); record evidence in `docs/tdd-evidence.md`.
 - Board policies and Definition of Done: `docs/board-policies.md`.
 - Do **not** add Cursor (or any AI agent) as a git co-author, PR contributor, or reviewer. See `docs/git-commit-attribution.md`.
+
+## Delivery & Evidence Index
+
+- [Final Test & Delivery Evidence Index (PET-34 / TST-04)](docs/EVIDENCE-INDEX.md)
