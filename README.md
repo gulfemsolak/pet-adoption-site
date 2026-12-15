@@ -6,6 +6,13 @@ A web application for an animal shelter (simulated client) that connects the
 shelter's animals with people looking to adopt a pet. This is a
 university Software Engineering team project, built by a team of 5 using Kanban.
 
+## Using the site
+
+How applicants browse animals, apply and check their status, and how staff
+sign in, manage animals, review applications and finalize placements:
+[**Quick-start user guide**](docs/quick-start-user-guide.md). To install and
+start the app, see the [Setup guide](#setup-guide) below.
+
 ## Repository structure
 
 ```
@@ -38,7 +45,7 @@ phone numbers.
 | Tool | Version | Needed for | Check with |
 |---|---|---|---|
 | Git | any recent (2.30+) | getting the code | `git --version` |
-| .NET SDK | **10.0.404** or a later 10.0 SDK (10.0.4xx, 10.0.5xx …) – pinned in `global.json` | building, testing, `dotnet run` | `dotnet --version` (run it inside the repository folder) |
+| .NET SDK | **10.0.404** or a later 10.0 SDK (10.0.4xx, 10.0.5xx …; not 10.0.1xx) – pinned in `global.json` | building, testing, `dotnet run` | `dotnet --version` (run it inside the repository folder) |
 | Docker Desktop (or Docker Engine + Compose v2) | Docker 24+ | optional: option B, reset in Docker, test deployment, rollback | `docker version` and `docker compose version` |
 | curl | any | checking `/health`; used by the scripts | `curl --version` |
 
@@ -53,8 +60,24 @@ Install links: [Git](https://git-scm.com/downloads),
   because `curl` alone is an alias for `Invoke-WebRequest`).
 - **macOS:** Git and curl come with the Xcode command line tools
   (`xcode-select --install`). Start Docker Desktop before any `docker` command.
-- **Linux:** install the .NET SDK from Microsoft's packages and Docker Engine
-  with the Compose plugin; add your user to the `docker` group or use `sudo`.
+- **Linux:** install Git and curl with your package manager (Ubuntu/Debian:
+  `sudo apt install git curl`). Install Docker Engine with the Compose and
+  buildx plugins (Ubuntu: `sudo apt install docker.io docker-compose-v2 docker-buildx`,
+  then `sudo systemctl start docker`); add your user to the `docker` group or
+  use `sudo`. Without `docker-buildx` every build warns `Docker Compose is
+  configured to build using Bake, but buildx isn't installed` or `The legacy
+  builder is deprecated`; the build still works.
+  **.NET on Linux:** do not use the distribution's own package (Ubuntu's
+  `dotnet-sdk-10.0` is a 10.0.1xx SDK, for example 10.0.116, and `global.json`
+  rejects it). Use Microsoft's install script instead, which installs the
+  latest 10.0 SDK into `~/.dotnet`:
+
+  ```bash
+  curl -sSL -o dotnet-install.sh https://dot.net/v1/dotnet-install.sh
+  bash dotnet-install.sh --channel 10.0
+  export DOTNET_ROOT="$HOME/.dotnet"
+  export PATH="$HOME/.dotnet:$PATH"   # add both export lines to ~/.bashrc
+  ```
 
 If `dotnet --version` prints an older SDK (for example 8.0.x or 9.0.x) or
 `A compatible .NET SDK was not found`, install the .NET 10 SDK; see
@@ -184,6 +207,16 @@ scripts/rollback-test.sh <sha>   # back to a specific earlier image (it must sti
 `deploy-test.sh` on your machine first (it remembers it in `.deploy/last-good-tag`);
 otherwise it stops with `.deploy/last-good-tag is missing`.
 
+Staff sign-in on the test environment needs the fake code on **every**
+deploy and rollback, because each one starts a new container
+(`rollback-test.sh` redeploys with `deploy-test.sh`). Without it the sign-in
+page says `Staff access has not been configured.`:
+
+```bash
+STAFF_ACCESS_CODE=demo-only-code scripts/deploy-test.sh
+STAFF_ACCESS_CODE=demo-only-code scripts/rollback-test.sh
+```
+
 Read [`docs/operations-guide.md`](docs/operations-guide.md) before using them
 (what they check, logs, data compatibility, backups), and record every
 deployment in [`docs/deployment-log.md`](docs/deployment-log.md).
@@ -194,14 +227,15 @@ deployment in [`docs/deployment-log.md`](docs/deployment-log.md).
 
 | Problem | What you see | Fix |
 |---|---|---|
-| Port already in use | `Failed to bind to address http://127.0.0.1:5195: address already in use`, or Docker `Bind for 0.0.0.0:8080 failed: port is already allocated` | Stop the other program (`lsof -i :5195` on macOS/Linux, `netstat -ano \| findstr :5195` on Windows). Or use another port: `dotnet run --project src/PetAdoption.Api --urls http://localhost:5200`; for Docker change the left side of `"8080:8080"` in `compose.yaml` locally, or `DEPLOY_PORT=8082 scripts/deploy-test.sh`. |
-| Wrong .NET SDK | `A compatible .NET SDK was not found` / `Requested SDK version: 10.0.404` | Install the .NET 10 SDK (10.0.404 or later 10.0.x), open a new terminal, run `dotnet --version` inside the repository. |
-| Docker not running | `failed to connect to the docker API … check if the path is correct and if the daemon is running`, or on older versions `Cannot connect to the Docker daemon` / `error during connect` | Start Docker Desktop and wait until it says it is running; check with `docker info`. Or use option A. |
+| Port already in use | `Failed to bind to address http://127.0.0.1:5195: address already in use`, or Docker `Bind for 0.0.0.0:8080 failed: port is already allocated` | Stop the other program (`lsof -i :5195` on macOS, `ss -ltnp \| grep 5195` on Linux – `lsof` is often not installed there, `netstat -ano \| findstr :5195` on Windows). Or use another port: `dotnet run --project src/PetAdoption.Api --urls http://localhost:5200`; for Docker change the left side of `"8080:8080"` in `compose.yaml` locally, or `DEPLOY_PORT=8082 scripts/deploy-test.sh`. |
+| Wrong .NET SDK | `A compatible .NET SDK was not found` / `Requested SDK version: 10.0.404` | Install a .NET 10 SDK of version 10.0.404 or later (10.0.4xx, 10.0.5xx …; a 10.0.1xx SDK such as 10.0.116 is too old), open a new terminal, run `dotnet --version` inside the repository. On Linux, distribution packages give 10.0.1xx: use Microsoft's install script (see [Prerequisites](#1-prerequisites)) and check that `which dotnet` points to `~/.dotnet/dotnet`. |
+| Docker not running | Docker Desktop: `failed to connect to the docker API … check if the path is correct and if the daemon is running` (older versions: `error during connect`). Docker Engine on Linux: `Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?`. `scripts/reset-data.sh` prints `Docker is not running. Start Docker Desktop, …` on every OS. | Docker Desktop (Windows/macOS): start it and wait until it says it is running. Linux: `sudo systemctl start docker`. Check with `docker info`. Or use option A. |
 | Staff sign-in does not stick over HTTP | You enter the right code but are sent back to sign-in | The staff cookie is HTTPS-only outside Development. Run with `ASPNETCORE_ENVIRONMENT=Development` (default for `dotnet run` and Docker Compose here) or use HTTPS. |
-| Staff sign-in "unavailable" | The sign-in page says it is unavailable or the code is wrong | No access code is set. Set `ApplicationReview__AccessCode` (or `STAFF_ACCESS_CODE` for Docker) and restart. |
+| Staff sign-in "unavailable" | The sign-in page shows only `Staff access has not been configured.` (no code box), or after **Sign in** `Staff sign-in is unavailable or the access code is incorrect.` | First message: no access code is set. Set `ApplicationReview__AccessCode` (or `STAFF_ACCESS_CODE` for Docker Compose, `deploy-test.sh` and `rollback-test.sh`) and restart / redeploy. Second message: the code you typed does not match. |
 | SQLite file locked | `SQLite Error 5: 'database is locked'`, or `--local` reset cannot delete the file | Another app instance uses `App_Data/applications.db`. Stop every `dotnet run` / test run (`Ctrl+C`), then try again. On Windows also close any DB viewer that has the file open. |
 | `scripts/...sh: Permission denied` or `bad interpreter` | Script does not start | Run it with bash: `bash scripts/reset-data.sh`. On Windows use Git Bash (not PowerShell/cmd), or the `.ps1` reset script. |
 | HTTPS redirect warning in the log | `Failed to determine the https port for redirect.` | Harmless when running over plain HTTP locally. |
+| Other warnings at start-up or during tests | `No XML encryptor configured. Key {…} may be persisted to storage in unencrypted form.` (`dotnet run` on Linux), or `VSTEST_ARTIFACTS_DIRECTORY environment variable was not found …` (`dotnet test` with SDK 10.0.405 or later) | Harmless for local use: the data-protection key only protects the fake staff and receipt cookies, and the test line is only a hint. All tests still run. |
 
 ## Docker reference
 
