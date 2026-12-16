@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using PetAdoption.Api.Applications;
+using PetAdoption.Core;
 using PetAdoption.Core.Applications;
 using PetAdoption.Core.Authorization;
 using PetAdoption.Core.Decisions;
@@ -13,7 +14,9 @@ public sealed class StatusModel(
     IApplicationStore store,
     ApplicationWorkflow workflow,
     ApplicationDecisionService decisions,
-    ApplicationReceiptAccess receiptAccess) : PageModel
+    ApplicationReceiptAccess receiptAccess,
+    ApplicationHistoryService history,
+    TimeProvider timeProvider) : PageModel
 {
     public AdoptionApplication Application { get; private set; } = null!;
     public string? ErrorMessage { get; private set; }
@@ -46,13 +49,13 @@ public sealed class StatusModel(
     }
 
     public IActionResult OnPostStartReview(Guid id) =>
-        RunStaffAction(id, _ => workflow.Transition(Application, ApplicationStatus.UnderReview));
+        RunStaffAction(id, ApplicationStatus.UnderReview, _ => workflow.Transition(Application, ApplicationStatus.UnderReview));
 
     public IActionResult OnPostApprove(Guid id) =>
-        RunStaffAction(id, role => decisions.Approve(id.ToString("D"), role, DecisionReason ?? ""));
+        RunStaffAction(id, ApplicationStatus.Approved, role => decisions.Approve(id.ToString("D"), role, DecisionReason ?? ""));
 
     public IActionResult OnPostReject(Guid id) =>
-        RunStaffAction(id, role => decisions.Reject(id.ToString("D"), role, DecisionReason ?? ""));
+        RunStaffAction(id, ApplicationStatus.Rejected, role => decisions.Reject(id.ToString("D"), role, DecisionReason ?? ""));
 
     public IActionResult OnPostWithdraw(Guid id)
     {
@@ -64,17 +67,21 @@ public sealed class StatusModel(
         return ChangeStatus(id, () => workflow.Transition(Application, ApplicationStatus.Withdrawn));
     }
 
-    private IActionResult RunStaffAction(Guid id, Action<Role> action)
+    private IActionResult RunStaffAction(Guid id, string decision, Action<Role> action)
     {
         if (StaffRole is not { } role)
         {
             return NotFound();
         }
 
-        return ChangeStatus(id, () => action(role));
+        // DEF-007: a successful staff action is written to Application History. The access-code
+        // sign-in has no user name, so the role is shown as the actor.
+        var actor = string.IsNullOrWhiteSpace(User.Identity?.Name) ? role.ToString() : User.Identity.Name;
+        return ChangeStatus(id, () => action(role), () => history.RecordDecision(
+            id.ToString("D"), actor, role.ToString(), decision, DecisionReason, timeProvider.GetUtcNow()));
     }
 
-    private IActionResult ChangeStatus(Guid id, Action change)
+    private IActionResult ChangeStatus(Guid id, Action change, Action? afterChange = null)
     {
         if (store.Get(id) is not { } application)
         {
@@ -91,6 +98,7 @@ public sealed class StatusModel(
         try
         {
             change();
+            afterChange?.Invoke();
             return RedirectToPage("./Status", new { id });
         }
         catch (InvalidApplicationStatusTransitionException exception)

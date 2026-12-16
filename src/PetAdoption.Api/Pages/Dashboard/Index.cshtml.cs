@@ -1,9 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using PetAdoption.Core.Animals;
 using PetAdoption.Core.Applications;
+using PetAdoption.Core.Authorization;
 
 namespace PetAdoption.Api.Pages.Dashboard;
 
+[Authorize(Roles = nameof(Role.Staff) + "," + nameof(Role.Admin))]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class IndexModel(IApplicationStore applicationStore, AnimalService animalService) : PageModel
 {
     public IReadOnlyList<AdoptionApplication> PendingApplications { get; private set; } = [];

@@ -10,7 +10,7 @@ app, follow the [README setup guide](../README.md#setup-guide) first.
 
 Page titles and button names below are written **in bold** exactly as they
 appear in the app. They were checked in the running app on 2026-12-15
-(commit `3ebce9a`; **Dashboard** and **Application History** on `dfeecc3`).
+(commit `3ebce9a`; **Dashboard** and **Application History** on `dfeecc3`, re-checked after the DEF-006/DEF-007 fixes in PR #69).
 
 ## Open the site
 
@@ -122,7 +122,8 @@ Only an **Approved** application can be placed.
 
 ### 5. Read the dashboard
 
-Click **Dashboard**. The page is called **Staff Dashboard**:
+Click **Dashboard** (staff only: without sign-in you are sent to **Staff
+sign-in** first). The page is called **Staff Dashboard**:
 
 - **Animal Status Counts**: how many animals are **Available**, **On Hold**,
   **Adopted** and **Withdrawn**, and **Total Animals**.
@@ -134,6 +135,9 @@ Click **Dashboard**. The page is called **Staff Dashboard**:
   **Application History**, a staff-only list of decisions with **User**,
   **Date / Time (UTC)**, **Decision** and **Reason**. Type an id in
   **Filter by Application ID:** and click **Filter**; **Clear filter** shows all.
+  Every **Start review**, **Approve** and **Reject** adds one entry (a failed
+  attempt, for example without a reason, adds none). **User** shows the role
+  (`Staff`), because everyone signs in with the same access code.
 
 ### 6. Sign out
 
@@ -147,11 +151,8 @@ Click **Sign out** at the bottom of **Application review**. You go back to
 - A confirmed placement does not change the animal's badge on **Animals**.
 - Approve or Reject without a reason shows
   `A decision reason is required. (Parameter 'reason')`. Add a reason and try again.
-- **Dashboard** opens without staff sign-in and shows applicant emails. Treat
-  it as a staff page: do not leave it open on a shared screen.
-- **Application History** stays empty ("No application history entries
-  recorded yet."): approvals and rejections made on **Application status** are
-  not written to the history yet.
+- **Application History** is kept in memory: it is empty again after the app
+  restarts, and it has no entries for decisions made before the restart.
 - Animals and placements are kept in memory: they go back to the fake starting
   data whenever the app restarts. Applications are kept.
 
