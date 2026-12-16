@@ -62,7 +62,6 @@ added when its pull request is merged.
 |---|---|
 | DEF-006 (High): `/Dashboard` opens without staff sign-in and shows applicant emails | [`defect-log.md`](defect-log.md) (PR #67), PET-79 |
 | DEF-007 (Medium): Application History stays empty; decisions are not recorded | [`defect-log.md`](defect-log.md) (PR #67), PET-79 |
-| DEF-001 is still marked Open in the defect log although PET-73 (merged) is its fix – owner to confirm and close | [`defect-log.md`](defect-log.md) |
 | **Apply** lists its own demo animals, not the animals under **Animals**; a confirmed placement does not change the animal's badge | [`quick-start-user-guide.md`](quick-start-user-guide.md#known-limitations-december-2026) |
 | Decision without a reason shows the technical suffix `(Parameter 'reason')` | Quick-start guide, Trial 2 |
 | Animals and placements are in memory and reset on restart; only applications are stored (SQLite) | README "Docker reference → Notes" |

@@ -39,7 +39,7 @@ Three primary end-to-end acceptance scenarios are defined, automated in xUnit, a
 All controlled failure exercises, fault injection tests, and genuine defect reproductions are logged with root causes, reproduction steps, and fixing commits/PRs:
 
 - **Master Defect & Failed Test Log:** [`docs/defect-log.md`](defect-log.md)
-  - **`DEF-001` (High — `PET-33` / `FI-05`):** Default API host registers `UnconfiguredPlacementEligibilityPolicy`, returning `503 placement_eligibility_unavailable` on `POST /api/placements` until `ApprovedApplicationEligibilityPolicy` is wired (`PET-73`).
+  - **`DEF-001` (High — `PET-33` / `FI-05`):** Default API host registered `UnconfiguredPlacementEligibilityPolicy`, returning `503 placement_eligibility_unavailable` on `POST /api/placements`. **Closed** — fixed by `PET-73` (`PR #22`, commit `10e3253`), which registers `ApprovedApplicationEligibilityPolicy` by default; verified by `PlacementApiTests.Finalize_WhenApplicationHasNoApproval_ReturnsUnprocessableEntity` (`422`, not `503`).
   - **`DEF-002` (Low — `PET-33` / `FI-01`):** Verified negative outcome — empty `AnimalId` / `ApplicationId` inputs are rejected with HTTP `400` validation error (working as designed).
   - **`DEF-003` (Low — `PET-33` / `FI-03`, `FI-04`):** Verified negative outcome — duplicate confirmed placement attempts return HTTP `409 duplicate_placement` under sequential and concurrent requests (working as designed).
   - **`DEF-004` (Low — `PET-42`):** Controlled CI failure exercise (`PR #57`, commit `8fdad95`, CI run `49128390545`) where `PipelineExerciseTests.CiWorkflow_KeepsTheRequiredBuildTestJobName` failed on purpose and blocked `docker-image`, resolved in commit `edd4da8` (CI run `49128518646`).

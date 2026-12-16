@@ -2,7 +2,7 @@
 
 | ID | Date found | Description | Severity | Found by | Card | Status | Fixed in |
 |----|------------|-------------|----------|----------|------|--------|----------|
-| DEF-001 | 2026-12-03 | Default API registers `UnconfiguredPlacementEligibilityPolicy`, so every finalize call returns `503 placement_eligibility_unavailable` until a real eligibility policy is wired. Staff cannot complete placements in the stock host. | High | Ayşegül YILDIZ (fault injection FI-05) | PET-33 | Open (fix on PET-73) | pending PET-73 merge |
+| DEF-001 | 2026-12-03 | Default API registers `UnconfiguredPlacementEligibilityPolicy`, so every finalize call returns `503 placement_eligibility_unavailable` until a real eligibility policy is wired. Staff cannot complete placements in the stock host. | High | Ayşegül YILDIZ (fault injection FI-05) | PET-33 | Closed | `10e3253` (PR #22) |
 | DEF-002 | 2026-12-03 | Verified defence: empty `AnimalId`/`ApplicationId` are rejected with validation `400` (not a product bug; logged as tested failure outcome). | Low | Ayşegül YILDIZ | PET-33 | Closed (working as designed) | n/a — FI-01 |
 | DEF-003 | 2026-12-03 | Verified defence: duplicate confirmed placement returns `409 duplicate_placement` under sequential and concurrent load. | Low | Ayşegül YILDIZ | PET-33 | Closed (working as designed) | n/a — FI-03 / FI-04 |
 | DEF-004 | 2026-12-13 | CI pipeline failure (controlled exercise): `build-test` failed at the Test step because `PipelineExerciseTests` expected a wrong CI job name on purpose; `docker-image` was skipped. | Low | Gülfem Solak | PET-42 | Closed | `edd4da8` |
@@ -15,8 +15,10 @@
 1. Run API from `main` with default DI (`AddPlacementApi`).
 2. `POST /api/placements` with any non-empty animal/application GUIDs.
 3. **Expected (after integration):** eligibility check against approved applications.
-4. **Actual on `main`:** `503` with `code=placement_eligibility_unavailable`.
+4. **Actual on `main` before PET-73:** `503` with `code=placement_eligibility_unavailable`.
 5. **Fix verification:** PET-73 replaces default policy with `ApprovedApplicationEligibilityPolicy`; without an Approved decision the API returns `422 ineligible_application` instead of `503`.
+
+**Verification (2026-12-16):** `PlacementApiTests.Finalize_WhenApplicationHasNoApproval_ReturnsUnprocessableEntity` starts the default host (`WebApplicationFactory<Program>`, no DI overrides) and asserts `422 ineligible_application`; PET-73's commit `10e3253` changed this test from the old `503 placement_eligibility_unavailable` expectation. `ApprovedApplicationEligibilityTests` (4 tests) cover the policy itself. All 5 pass on `main` at `954c17a` (`dotnet test -c Release`). `UnconfiguredPlacementEligibilityPolicy` still exists in `src/PetAdoption.Api/Placement/` but is no longer registered.
 
 ## DEF-002 / DEF-003 notes
 
