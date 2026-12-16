@@ -56,12 +56,20 @@ Built from the titles of the 64 merged pull requests (PR numbers in brackets).
 PET-81 was reassigned from Said to Gülfem on 15 Dec. PET-44 (this release) is
 added when its pull request is merged.
 
+## Fixed defects
+
+Found in setup trial 2 (PET-81), logged in PR #67 and fixed test-first in
+PR #69 (PET-79).
+
+| Defect | Fix | Source |
+|---|---|---|
+| DEF-006 (High): `/Dashboard` opened without staff sign-in and showed applicant emails | Fixed in `0704e6d` (PR #69): the dashboard page now requires the staff role | [`defect-log.md`](defect-log.md), [`tdd-evidence.md`](tdd-evidence.md) |
+| DEF-007 (Medium): Application History stayed empty; decisions were not recorded | Fixed in `ccfe352` (PR #69): staff status changes are written to Application History | [`defect-log.md`](defect-log.md), [`tdd-evidence.md`](tdd-evidence.md) |
+
 ## Known issues and deferred items
 
 | Item | Source |
 |---|---|
-| DEF-006 (High): `/Dashboard` opens without staff sign-in and shows applicant emails | [`defect-log.md`](defect-log.md) (PR #67), PET-79 |
-| DEF-007 (Medium): Application History stays empty; decisions are not recorded | [`defect-log.md`](defect-log.md) (PR #67), PET-79 |
 | **Apply** lists its own demo animals, not the animals under **Animals**; a confirmed placement does not change the animal's badge | [`quick-start-user-guide.md`](quick-start-user-guide.md#known-limitations-december-2026) |
 | Decision without a reason shows the technical suffix `(Parameter 'reason')` | Quick-start guide, Trial 2 |
 | Animals and placements are in memory and reset on restart; only applications are stored (SQLite) | README "Docker reference → Notes" |
