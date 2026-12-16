@@ -13,6 +13,8 @@ sign in, manage animals, review applications and finalize placements:
 [**Quick-start user guide**](docs/quick-start-user-guide.md). To install and
 start the app, see the [Setup guide](#setup-guide) below.
 
+**Release v1.0:** [release notes](docs/release-notes-v1.0.md) (tested commit, CI run, NFR and rollback results, setup trials, known issues).
+
 ## Repository structure
 
 ```
