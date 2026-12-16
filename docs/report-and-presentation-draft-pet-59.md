@@ -10,7 +10,7 @@ Each person owns their section. This file stores the structure and Person 4’s 
 
 | Person | Report section | Presentation beat | Status |
 |--------|----------------|-------------------|--------|
-| P1 Gülfem | Delivery and release | Deploy, CI, Docker, setup | Stub — link PET-6/7/41… when ready |
+| **P1 Gülfem** | **Delivery and release** | Deploy, CI, Docker, setup | **Draft below** |
 | P2 Ayşe | Final requirements | SRS, CR-01/02, customer approval | Stub — [`SRS.md`](./SRS.md), [`customer-approval.md`](./customer-approval.md) |
 | P3 Helin | Architecture | Components, UML, auth table | Stub — [`architecture.md`](./architecture.md), `docs/uml/` |
 | **P4 Ayşegül** | **Kanban metrics** | WIP, bottleneck, improvements | **Draft below** |
@@ -43,6 +43,46 @@ Integrated pack: [`integrated-progress-report.md`](./integrated-progress-report.
 - [`process-improvement-2-2026-12-08.md`](./process-improvement-2-2026-12-08.md)
 - PET-27 / PET-28 PRs when merged to `main`
 
+## Person 1 — Delivery and release (draft for report)
+
+### What we delivered
+
+- **Repository and rules (PET-1, PET-2).** One GitHub repository with branch protection on `main`: changes arrive only through pull requests with one approving review and a green CI run. Branch names and commit messages carry the Jira key (`PET-n`), which links commits and PRs to the board ([`jira-github-integration.md`](./jira-github-integration.md)).
+- **Continuous integration (PET-6, PET-42).** `.github/workflows/ci.yml` runs three jobs on every pull request and every push to `main`: `build-test` (restore, build, all xUnit tests with a coverage report), `docker-image` (builds the image tagged with the commit SHA, only if tests pass) and `deploy-test` (deploys that image to a test container and smoke tests it). We captured one failing pipeline (PET-42, DEF-004) as a controlled exercise, because no Person 1 branch had failed on its own: the Test step failed, `docker-image` was skipped, and the fix commit turned the run green again ([`defect-log.md`](./defect-log.md)).
+- **Docker (PET-41).** A multi-stage `Dockerfile` and a `compose.yaml` that starts the site on port 8080 with a named data volume for the SQLite applications and a `/health` health check. CI builds the image with the commit SHA as `APP_VERSION`, and `/health` reports it as `version`, so every running container can be traced to a commit.
+- **Test deployment and health (PET-7).** `scripts/deploy-test.sh` deploys an image to a separate test container (port 8081), waits for `/health` and runs the smoke test. CI runs the same script in `deploy-test` on the exact image it built. Deployments are recorded as rows in [`deployment-log.md`](./deployment-log.md). The same work measured ANM-NFR-01: 100/100 animal-list requests within 2 s (local p95 0.31 ms, CI p95 2.29 ms).
+- **Rollback (PET-43).** Rehearsed with a deliberately broken image: the health gate stopped it, and `scripts/rollback-test.sh` restored the last good version in 3 s with the data volume kept ([`rollback-rehearsal.md`](./rollback-rehearsal.md)).
+- **Seed data and reset (PET-62).** Synthetic animals and applications load only in Development; `scripts/reset-data.sh` / `.ps1` give every tester the same starting state.
+- **Setup guide (PET-63, PET-81).** The README "Setup guide" was tried twice on clean machines (macOS, then Ubuntu 24.04 with an empty Docker cache); each trial fixed the guide (6 and 8 fixes) ([`setup-guide-trials.md`](./setup-guide-trials.md)). Trial 2 also found two defects in the staff pages (DEF-006 dashboard without sign-in, DEF-007 empty application history), which were fixed test-first in PR #69. Users get [`quick-start-user-guide.md`](./quick-start-user-guide.md).
+- **Release v1.0 (PET-44).** [`release-notes-v1.0.md`](./release-notes-v1.0.md) lists features, the quality evidence and known limits.
+
+### Evidence
+
+| Card | Evidence |
+|------|----------|
+| PET-1, PET-2, PET-6 | README "Workflow", `.github/workflows/ci.yml`, CI badge |
+| PET-41 | `Dockerfile`, `compose.yaml`, README "Docker reference" |
+| PET-7 | [`operations-guide.md`](./operations-guide.md), [`deployment-log.md`](./deployment-log.md), `scripts/deploy-test.sh`, `scripts/smoke-test.sh` |
+| PET-42 | DEF-004 in [`defect-log.md`](./defect-log.md) |
+| PET-43 | [`rollback-rehearsal.md`](./rollback-rehearsal.md), `scripts/rollback-test.sh` |
+| PET-62 | `scripts/reset-data.sh`, `scripts/reset-data.ps1` |
+| PET-63, PET-81 | README "Setup guide", [`setup-guide-trials.md`](./setup-guide-trials.md), [`quick-start-user-guide.md`](./quick-start-user-guide.md) |
+| PET-44 | [`release-notes-v1.0.md`](./release-notes-v1.0.md) |
+| Epic | [`animal-delivery-release-epic-pet-35.md`](./animal-delivery-release-epic-pet-35.md) |
+
+### Lessons
+
+- Building the image once and deploying that same image (no rebuild) made "what we tested is what we deployed" checkable through the SHA in `/health`.
+- Setup trials on clean machines found problems that our own machines hid (cached Docker images, Ubuntu's .NET SDK band rejected by `global.json`, the staff access code that every deploy and rollback must pass again).
+- Open before hand-in: the independent README check by another team member, then the `v1.0` tag.
+
+### Presentation talking points (≈3 minutes)
+
+1. Pipeline: PR → `build-test` → `docker-image` → `deploy-test`; show one green run and the PET-42 red run.
+2. One image, traced by SHA from CI to `/health`.
+3. Rollback rehearsal: broken release caught by the health gate, restored in 3 s.
+4. Setup guide tried on two clean machines; quick-start guide for users.
+
 ## Person 1 / 2 / 3 / 5 — owner stubs
 
 Paste ½–1 page each here (or link a dedicated file) before 31 December. Do not mark PET-59 Done until every row in the ownership map has a real draft or an explicit “deferred with reason” note agreed by the team.
@@ -52,3 +92,4 @@ Paste ½–1 page each here (or link a dedicated file) before 31 December. Do no
 | Date | Change | Author |
 |------|--------|--------|
 | 2026-12-08 | Structure + Person 4 Kanban section and presentation beats. | Ayşegül Yıldız |
+| 2026-12-16 | Person 1 Delivery and release section (PET-59). | Gülfem Solak |
