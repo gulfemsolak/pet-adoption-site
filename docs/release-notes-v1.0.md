@@ -11,8 +11,8 @@ tried on macOS and Linux.
 |---|---|
 | Version | `v1.0` (annotated git tag; the matching GitHub release has these notes) |
 | Date | 2026-12-15 (notes written); tag date is the date of the `v1.0` tag |
-| Tagged commit | The merge commit of the PET-44 pull request on `main`, after its push CI run is green. It contains `main` at `562febc` plus these notes. The exact SHA and run are shown on the [`v1.0` tag](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.0) and in the PET-44 Jira comment. |
-| Base checked for this release | `562febc` (merge of PR #66), push CI run [49614961878](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49614961878): `build-test`, `docker-image`, `deploy-test` all **success**; 137/137 tests |
+| Tagged commit | The merge commit on `main` of the pull request "PET-44: final release notes before v1.0", after its push CI run is green. It contains `main` at `a1435b5` plus these notes. The exact SHA and run are shown on the [`v1.0` tag](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.0) and in the PET-44 Jira comment. |
+| Base checked for this release | `a1435b5` (merge of PR #79), push CI run [49862273952](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49862273952): `build-test`, `docker-image`, `deploy-test` all **success**; 145/145 tests (`dotnet test -c Release`) |
 | Docker image | `pet-adoption-api:<tagged commit SHA>`, built by the CI `docker-image` job with `APP_VERSION=<SHA>` (not pushed to a registry); `/health` reports the same SHA as `version`. Locally: `git checkout v1.0 && scripts/deploy-test.sh` |
 | Jira board | [Online Pet Adoption Site board](https://aysegulyildizy.atlassian.net/jira/software/projects/PET/boards/1) |
 
@@ -20,7 +20,7 @@ tried on macOS and Linux.
 
 | Evidence | Result | Where |
 |---|---|---|
-| Automated tests | 137 passing on `main` (unit, page/API integration, 3 acceptance scenarios, ANM-NFR-01 timing) | CI `build-test`, [`tdd-evidence.md`](tdd-evidence.md) |
+| Automated tests | 145 passing on `main` (unit, page/API integration, 3 acceptance scenarios, ANM-NFR-01 timing) | CI `build-test`, [`tdd-evidence.md`](tdd-evidence.md) |
 | TDD | Red → Green (→ Refactor) cycles per person; every Red commit is kept reachable by an `evidence/tdd/…` tag | [`tdd-evidence.md` → Preserved Red commits](tdd-evidence.md#preserved-red-commits) |
 | ANM-NFR-01 (animal list ≤ 2 s) | **Pass** – 100/100 within 2 s. Local (macOS, PET-7): median 0.15 ms, p95 0.31 ms, max 2.25 ms. CI runner (run [49130000759](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49130000759)): p95 2.29 ms, max 12.31 ms. Trial 2 (Ubuntu): p95 0.36 ms, max 3.20 ms. | [`SRS.md`](SRS.md), [`deployment-log.md`](deployment-log.md) |
 | NFR-USA-01 (usability) | Pass, 3/3 participants, average 33.7 s (PET-80) | [`usability-evaluation.md`](usability-evaluation.md) |
@@ -34,7 +34,7 @@ tried on macOS and Linux.
 |---|---|---|
 | Trial 1 (PET-63) | Gülfem Solak, macOS 26.7.3 / Apple M2, 2026-12-13 | All steps passed after 6 fixes |
 | Trial 2 (PET-81) | Gülfem Solak (took over from Said; author of the guide), clean Ubuntu 24.04.5 LTS with an empty Docker cache, 2026-12-15 | All steps 1–7 in about 33 min after 8 fixes |
-| Independent check | Another team member, README steps 1–5 only | **Pending** – row to be signed in [`setup-guide-trials.md`](setup-guide-trials.md#independent-check) before the tag |
+| Independent check | Ayşe Yılmaz, Windows 11 Pro 26H2 (build 26300.9974), 2026-12-16 | README steps 1–5 passed (Option A) in about 11 min; smoke test run in MSYS2 UCRT64 Bash instead of Git Bash – signed row in [`setup-guide-trials.md`](setup-guide-trials.md#independent-check) (PR #79) |
 
 Details: [`setup-guide-trials.md`](setup-guide-trials.md). Using the site:
 [`quick-start-user-guide.md`](quick-start-user-guide.md).
