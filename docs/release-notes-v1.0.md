@@ -10,11 +10,13 @@ tried on macOS and Linux.
 | Item | Value |
 |---|---|
 | Version | `v1.0` (annotated git tag; the matching GitHub release has these notes) |
-| Date | 2026-12-15 (notes written); tag date is the date of the `v1.0` tag |
-| Tagged commit | The merge commit on `main` of the pull request "PET-44: final release notes before v1.0", after its push CI run is green. It contains `main` at `a1435b5` plus these notes. The exact SHA and run are shown on the [`v1.0` tag](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.0) and in the PET-44 Jira comment. |
+| Date | 2026-12-15 (notes written); tagged 2026-12-17 |
+| Tagged commit | `7ab476a` (merge of PR #80 "PET-44: final release notes before v1.0"; `main` at `a1435b5` plus these notes). Push CI run [50030852991](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/50030852991): `build-test`, `docker-image`, `deploy-test` all **success**. [GitHub release v1.0](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.0) |
 | Base checked for this release | `a1435b5` (merge of PR #79), push CI run [49862273952](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49862273952): `build-test`, `docker-image`, `deploy-test` all **success**; 145/145 tests (`dotnet test -c Release`) |
-| Docker image | `pet-adoption-api:<tagged commit SHA>`, built by the CI `docker-image` job with `APP_VERSION=<SHA>` (not pushed to a registry); `/health` reports the same SHA as `version`. Locally: `git checkout v1.0 && scripts/deploy-test.sh` |
+| Docker image | `pet-adoption-api:7ab476a573aaee6f6aef93751beeb6fa1d56728f`, built by the CI `docker-image` job of run 50030852991 with `APP_VERSION` set to that SHA (not pushed to a registry); `/health` reports the same SHA as `version`. Locally: `git checkout v1.0 && scripts/deploy-test.sh` |
 | Jira board | [Online Pet Adoption Site board](https://aysegulyildizy.atlassian.net/jira/software/projects/PET/boards/1) |
+
+Updated on `main` after tagging; the `v1.0` tag holds the notes as tagged.
 
 ## Quality evidence
 

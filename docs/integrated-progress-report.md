@@ -62,6 +62,7 @@ Summary of what runs on `main` as of this report date:
 | Process / board | WIP limits, DoD, Jira↔GitHub, metrics | PET-22, PET-49, PET-70, PET-71, PET-51, PET-27/28 |
 
 **Owner check (each person):** one-line “my increment still true on main” before submit. ☐
+- P1 Gülfem (2026-12-17): ✔ Animals, CI/Docker, test deploy, rollback, seed/reset, setup guide and v1.0 still true on main (`v1.0` = `7ab476a`).
 
 ## 4. TDD and CI
 
