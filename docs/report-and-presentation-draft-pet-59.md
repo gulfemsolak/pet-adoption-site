@@ -12,7 +12,7 @@ Each person owns their section. This file stores the structure and Person 4’s 
 |--------|----------------|-------------------|--------|
 | **P1 Gülfem** | **Delivery and release** | Deploy, CI, Docker, setup | **Draft below** |
 | P2 Ayşe | Final requirements | SRS, CR-01/02, customer approval | Stub — [`SRS.md`](./SRS.md), [`customer-approval.md`](./customer-approval.md) |
-| P3 Helin | Architecture | Components, UML, auth table | Stub — [`architecture.md`](./architecture.md), `docs/uml/` |
+| **P3 Helin** | **Architecture** | Components, UML, auth table | **Draft below** |
 | **P4 Ayşegül** | **Kanban metrics** | WIP, bottleneck, improvements | **Draft below** |
 | P5 Said | Tests and evidence index | Strategy, defects, index | Stub — [`test-strategy-and-risk-list.md`](./test-strategy-and-risk-list.md), PET-34 |
 
@@ -83,7 +83,56 @@ Integrated pack: [`integrated-progress-report.md`](./integrated-progress-report.
 3. Rollback rehearsal: broken release caught by the health gate, restored in 3 s.
 4. Setup guide tried on two clean machines; quick-start guide for users.
 
-## Person 1 / 2 / 3 / 5 — owner stubs
+## Person 3 — Architecture (draft for report)
+
+### Components
+
+The site is a layered **C# / .NET 10** application with three projects ([`architecture.md`](./architecture.md), DES-05 / PET-48, which evolved from the DES-02 / PET-16 baseline):
+
+- **`PetAdoption.Api` (UI and endpoints).** ASP.NET Core Razor Pages for animals, applications, staff review, placement finalization and the dashboard, plus HTTP endpoints. `Program.cs` wires dependency injection; `SqliteApplicationStore` and `ApplicationDecisionStatusStore` persist applications in SQLite.
+- **`PetAdoption.Core` (domain rules and services).** Entities and status enums (`Animal`, `AdoptionApplication`, `DecisionRecord`, `PlacementRecord`), the services that enforce them (`AnimalService`, `ApplicationWorkflow`, `ApplicationService`, `PlacementFinalizationService`), authorization (`AuthorizationService`, `Role`, `ProtectedAction`), the append-only `ApplicationHistoryAudit` and store/repository interfaces.
+- **`PetAdoption.Tests` (verification).** xUnit suites per area, including acceptance workflows and 20-thread concurrent placement finalization.
+
+Two decisions shape the design: business rules live in `Core`, not in page code, so authorization and status rules are unit-testable; and stores sit behind interfaces, so SQLite persistence and in-memory test fixtures are interchangeable. Placement eligibility sits behind `IPlacementEligibilityPolicy`, which is the extension point for the CR-01 / CR-02 pre-placement review ([`architecture.md` §5](./architecture.md#5-architectural-change-challenge-pre-placement-review-cr-01--cr-02)).
+
+### UML
+
+All models are in [`docs/uml/`](./uml/README.md):
+
+| Model | Card | File | What it shows |
+|-------|------|------|---------------|
+| Use case | DES-01 / PET-15 | [`use-case-diagram.puml`](./uml/use-case-diagram.puml) | Applicant, Staff and Admin actors; UC1–UC11 |
+| Class | DES-01 / PET-15 | [`class-diagram.puml`](./uml/class-diagram.puml) | Domain entities, status enums, at most one placement per animal |
+| State | DES-04 / PET-20, PET-69 | [`state-diagrams.md`](./uml/state-diagrams.md) | Application lifecycle (`Submitted → UnderReview → Approved / Rejected / Withdrawn`) and placement lifecycle with the PET-69 `Pending → UnderReview → Confirmed` review step |
+| Sequence | DES-03 / PET-19, PET-69 | [`sequence-diagram.md`](./uml/sequence-diagram.md) | Normal and unauthorized/blank-reason review flows, plus the placement review sequence |
+
+Implementation refined the models in two places, recorded in [`architecture.md` §4](./architecture.md#4-alignment-with-uml-design-artifacts-docsuml): the conceptual `User` class became role checks (`Role`, `ProtectedAction`), and persistence is split into separate stores. The placement `UnderReview` state from PET-69 is a design for CR-01 / CR-02; in the v1.0 code `PlacementStatus` is still `Pending / Confirmed / Cancelled`.
+
+### Auth
+
+- **Roles (PET-17 / AUTH-01).** `Applicant`, `Staff` and `Admin`. Staff-only operations reject Applicant or missing-role callers before any state change (AUTH-SR-01, AUTH-SR-02 in [`SRS.md`](./SRS.md)). Tested test-first ([`tdd-evidence.md`](./tdd-evidence.md), PET-17 Red `1b26b47`, Green `df8838c`).
+- **Reasoned decisions (PET-18 / AUTH-02).** Staff or Admin approve or reject an `UnderReview` application only with a non-blank reason; the decision is appended to the history audit, and terminal states cannot be reversed ([`application-status-workflow.md`](./application-status-workflow.md)).
+- **Decision table (PET-47 / AUTH-03).** [`auth/application-decision-authorization.md`](./auth/application-decision-authorization.md): Applicant is denied approve/reject (even on their own application); Staff and Admin are allowed with a reason; decision reasons are visible to staff and only for one's own application to applicants.
+- In the running site, staff sign in with a configured access code (`/Applications/StaffSignIn`, README "Setup guide").
+
+### Presentation talking points (≈3 minutes)
+
+1. Three projects, rules in `Core`: show the component list and the `IPlacementEligibilityPolicy` extension point.
+2. UML to code: application state diagram next to `ApplicationWorkflow`; what changed (`User` → roles, split stores).
+3. Auth table: one row per role, then the sequence diagram's unauthorized path.
+
+### Evidence
+
+| Card | Evidence |
+|------|----------|
+| PET-16, PET-48 | [`architecture.md`](./architecture.md) |
+| PET-15 | [`uml/README.md`](./uml/README.md), `use-case-diagram.puml`, `class-diagram.puml` |
+| PET-19, PET-20, PET-69 | [`uml/sequence-diagram.md`](./uml/sequence-diagram.md), [`uml/state-diagrams.md`](./uml/state-diagrams.md) |
+| PET-17, PET-18 | `src/PetAdoption.Core/Authorization/`, `tests/PetAdoption.Tests/Authorization/AuthorizationTests.cs`, `tests/PetAdoption.Tests/Decisions/ApplicationDecisionTest.cs` |
+| PET-47 | [`auth/application-decision-authorization.md`](./auth/application-decision-authorization.md) |
+| Epic | PET-37 (Staff approval and roles + UML and architecture) |
+
+## Person 2 / 5 — owner stubs
 
 Paste ½–1 page each here (or link a dedicated file) before 31 December. Do not mark PET-59 Done until every row in the ownership map has a real draft or an explicit “deferred with reason” note agreed by the team.
 
@@ -93,3 +142,4 @@ Paste ½–1 page each here (or link a dedicated file) before 31 December. Do no
 |------|--------|--------|
 | 2026-12-08 | Structure + Person 4 Kanban section and presentation beats. | Ayşegül Yıldız |
 | 2026-12-16 | Person 1 Delivery and release section (PET-59). | Gülfem Solak |
+| 2026-12-17 | Person 3 Architecture section (PET-59). | Helin Harman |
