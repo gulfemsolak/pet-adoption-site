@@ -123,11 +123,10 @@ cards and owners, so they are listed there as known limitations, not fixed here.
 ## Independent check
 
 PET-81 was taken over by the author of the guide, so another team member
-must still repeat **steps 1–5 of the README only** on their own machine
-(Windows preferred) and sign a row below. PET-44 (release v1.0) needs this.
-**Ayşe, Helin, Ayşegül or Said: please add one row.**
+repeated **steps 1–5 of the README only** on their own machine: Ayşe Yılmaz
+did this on Windows 11 on 2026-12-16 (PR #79), which was the last condition
+before `v1.0`.
 
 | Date | Team member | OS | Completed steps 1–5 from README only? | Problems | Signed |
 |---|---|---|---|---|---|
 | 2026-12-16, 20:17–20:28 TRT (about 11 min) | Ayşe Yılmaz | Windows 11 Pro 26H2 (build 26300.9974) | Steps 1–5 completed with Option A. Fresh clone, .NET SDK 10.0.404, configuration, and app startup worked. `/health` returned 200 (`dev`), `/Animals` showed four animals with status badges, and `/api/animals` returned three Available animals. Smoke test passed. Staff Review listed three sample applications, and `…a2` showed Under Review. | The smoke test passed in MSYS2 UCRT64 Bash. The README specifies Git Bash. | Ayşe Yılmaz |
-| | | | | | |

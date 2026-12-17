@@ -23,6 +23,7 @@ the tag, the health result and the last line (`DEPLOYED <tag> OK` or
 | 2026-12-13 15:54 | `abc91e7` (PET-7 head, rollback rehearsal good version A) | `pet-adoption-api:abc91e771842…` | Local Docker (macOS, Docker 29.8.1), port 8081 | 200 `ok`, version = tag | Pass | Gülfem Solak (PET-43) | [rollback-rehearsal.md](rollback-rehearsal.md) |
 | 2026-12-13 15:55 | `e1fdfb3` (local throwaway branch, never pushed) | `pet-adoption-api:broken-exercise` | Local Docker (macOS, Docker 29.8.1), port 8081 | **503** `broken` – health gate failed after 60 s | Not run | Gülfem Solak (PET-43) | **Failed (expected)** – [rollback-rehearsal.md](rollback-rehearsal.md) |
 | 2026-12-13 15:55 | `abc91e7` (rollback to A) | `pet-adoption-api:abc91e771842…` | Local Docker (macOS, Docker 29.8.1), port 8081 | 200 `ok`, version = tag | Pass | Gülfem Solak (PET-43, `rollback-test.sh`) | **Rollback OK** in 3 s – [rollback-rehearsal.md](rollback-rehearsal.md) |
+| 2026-12-17 10:25 | `7ab476a` = `v1.0` (merge of PR #80 on `main`) | `pet-adoption-api:7ab476a573aa…` | CI runner (`deploy-test` job, ubuntu-latest) | 200 `ok`, version = tag | Pass | GitHub Actions (PR #80 merge, Gülfem Solak) | [run 50030852991](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/50030852991) |
 
 ## Raw output
 
@@ -57,4 +58,20 @@ ok   /Animals 200 with shared layout header
 SMOKE TEST PASSED for http://localhost:8081
 Duration: 3 s
 DEPLOYED cb726f867c0959f88523e3120a36e36d2fc77daf OK
+```
+
+CI, `deploy-test` job of run 50030852991 (push to `main`, commit `7ab476a` = `v1.0`; image loaded from the `docker-image` job, not rebuilt):
+
+```text
+== Deploy pet-adoption-api:7ab476a573aaee6f6aef93751beeb6fa1d56728f to pet-adoption-test (http://localhost:8081) at 2026-12-17T10:25:33Z
+== Replacing container pet-adoption-test
+== Waiting up to 60 s for http://localhost:8081/health
+Health: {"status":"ok","version":"7ab476a573aaee6f6aef93751beeb6fa1d56728f"}
+== Smoke test
+ok   /health 200 version=7ab476a573aaee6f6aef93751beeb6fa1d56728f
+ok   /api/animals 200 (3 available animals)
+ok   /Animals 200 with shared layout header
+SMOKE TEST PASSED for http://localhost:8081
+Duration: 4 s
+DEPLOYED 7ab476a573aaee6f6aef93751beeb6fa1d56728f OK
 ```

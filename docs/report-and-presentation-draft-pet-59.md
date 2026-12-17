@@ -10,7 +10,7 @@ Each person owns their section. This file stores the structure and Person 4’s 
 
 | Person | Report section | Presentation beat | Status |
 |--------|----------------|-------------------|--------|
-| **P1 Gülfem** | **Delivery and release** | Deploy, CI, Docker, setup | **Draft below** |
+| **P1 Gülfem** | **Delivery and release** | Deploy, CI, Docker, setup | **Final below (v1.0 released 2026-12-17)** |
 | P2 Ayşe | Final requirements | SRS, CR-01/02, customer approval | Stub — [`SRS.md`](./SRS.md), [`customer-approval.md`](./customer-approval.md) |
 | **P3 Helin** | **Architecture** | Components, UML, auth table | **Draft below** |
 | **P4 Ayşegül** | **Kanban metrics** | WIP, bottleneck, improvements | **Draft below** |
@@ -53,8 +53,8 @@ Integrated pack: [`integrated-progress-report.md`](./integrated-progress-report.
 - **Test deployment and health (PET-7).** `scripts/deploy-test.sh` deploys an image to a separate test container (port 8081), waits for `/health` and runs the smoke test. CI runs the same script in `deploy-test` on the exact image it built. Deployments are recorded as rows in [`deployment-log.md`](./deployment-log.md). The same work measured ANM-NFR-01: 100/100 animal-list requests within 2 s (local p95 0.31 ms, CI p95 2.29 ms).
 - **Rollback (PET-43).** Rehearsed with a deliberately broken image: the health gate stopped it, and `scripts/rollback-test.sh` restored the last good version in 3 s with the data volume kept ([`rollback-rehearsal.md`](./rollback-rehearsal.md)).
 - **Seed data and reset (PET-62).** Synthetic animals and applications load only in Development; `scripts/reset-data.sh` / `.ps1` give every tester the same starting state.
-- **Setup guide (PET-63, PET-81).** The README "Setup guide" was tried twice on clean machines (macOS, then Ubuntu 24.04 with an empty Docker cache); each trial fixed the guide (6 and 8 fixes) ([`setup-guide-trials.md`](./setup-guide-trials.md)). Trial 2 also found two defects in the staff pages (DEF-006 dashboard without sign-in, DEF-007 empty application history), which were fixed test-first in PR #69. Users get [`quick-start-user-guide.md`](./quick-start-user-guide.md).
-- **Release v1.0 (PET-44).** [`release-notes-v1.0.md`](./release-notes-v1.0.md) lists features, the quality evidence and known limits.
+- **Setup guide (PET-63, PET-81).** The README "Setup guide" was tried twice on clean machines (macOS, then Ubuntu 24.04 with an empty Docker cache); each trial fixed the guide (6 and 8 fixes) ([`setup-guide-trials.md`](./setup-guide-trials.md)). Trial 2 also found two defects in the staff pages (DEF-006 dashboard without sign-in, DEF-007 empty application history), which were fixed test-first in PR #69. A third, independent check followed: Ayşe Yılmaz repeated README steps 1–5 on Windows 11 on 2026-12-16 (PR #79, [independent check](./setup-guide-trials.md#independent-check)). Users get [`quick-start-user-guide.md`](./quick-start-user-guide.md).
+- **Release v1.0 (PET-44).** [`release-notes-v1.0.md`](./release-notes-v1.0.md) lists features, the quality evidence and known limits. `v1.0` was tagged on 2026-12-17 on `7ab476a` (merge of PR #80), after the push CI run [50030852991](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/50030852991) on that commit was green, and published as the [GitHub release v1.0](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.0). Before tagging, Ayşe Yılmaz repeated README steps 1–5 on Windows 11 on 2026-12-16 (PR #79).
 
 ### Evidence
 
@@ -67,21 +67,22 @@ Integrated pack: [`integrated-progress-report.md`](./integrated-progress-report.
 | PET-43 | [`rollback-rehearsal.md`](./rollback-rehearsal.md), `scripts/rollback-test.sh` |
 | PET-62 | `scripts/reset-data.sh`, `scripts/reset-data.ps1` |
 | PET-63, PET-81 | README "Setup guide", [`setup-guide-trials.md`](./setup-guide-trials.md), [`quick-start-user-guide.md`](./quick-start-user-guide.md) |
-| PET-44 | [`release-notes-v1.0.md`](./release-notes-v1.0.md) |
+| PET-44 | [`release-notes-v1.0.md`](./release-notes-v1.0.md), tag and [GitHub release `v1.0`](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.0) (`7ab476a`, CI run [50030852991](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/50030852991)), independent check [#79](https://github.com/gulfemsolak/pet-adoption-site/pull/79), final notes [#80](https://github.com/gulfemsolak/pet-adoption-site/pull/80) |
 | Epic | [`animal-delivery-release-epic-pet-35.md`](./animal-delivery-release-epic-pet-35.md) |
 
 ### Lessons
 
 - Building the image once and deploying that same image (no rebuild) made "what we tested is what we deployed" checkable through the SHA in `/health`.
 - Setup trials on clean machines found problems that our own machines hid (cached Docker images, Ubuntu's .NET SDK band rejected by `global.json`, the staff access code that every deploy and rollback must pass again).
-- Open before hand-in: the independent README check by another team member, then the `v1.0` tag.
+- Tagging only after a teammate's independent README check and a green push run on `main` meant that `v1.0` points at a commit CI had built, deployed and smoke-tested (`/health` reported `7ab476a…` as `version`).
 
 ### Presentation talking points (≈3 minutes)
 
 1. Pipeline: PR → `build-test` → `docker-image` → `deploy-test`; show one green run and the PET-42 red run.
 2. One image, traced by SHA from CI to `/health`.
 3. Rollback rehearsal: broken release caught by the health gate, restored in 3 s.
-4. Setup guide tried on two clean machines; quick-start guide for users.
+4. Setup guide tried on two clean machines plus an independent Windows check; quick-start guide for users.
+5. v1.0: tag → green CI run → GitHub release.
 
 ## Person 3 — Architecture (draft for report)
 
@@ -143,3 +144,4 @@ Paste ½–1 page each here (or link a dedicated file) before 31 December. Do no
 | 2026-12-08 | Structure + Person 4 Kanban section and presentation beats. | Ayşegül Yıldız |
 | 2026-12-16 | Person 1 Delivery and release section (PET-59). | Gülfem Solak |
 | 2026-12-17 | Person 3 Architecture section (PET-59). | Helin Harman |
+| 2026-12-17 | Person 1 section final after v1.0: tag, CI run and release link, independent Windows check (PR #79), updated lesson and talking point 5; ownership map status. | Gülfem Solak |

@@ -43,7 +43,7 @@ TDD column: the Red commit from [`tdd-evidence.md`](./tdd-evidence.md) (every SH
 | PET-43 | Rehearse rollback and record the result | [`rollback-rehearsal.md`](./rollback-rehearsal.md), [`scripts/rollback-test.sh`](../scripts/rollback-test.sh) ([#60](https://github.com/gulfemsolak/pet-adoption-site/pull/60)) | – (operations rehearsal) | Done |
 | PET-63 | Write the setup guide | [README → Setup guide](../README.md#setup-guide), [`setup-guide-trials.md`](./setup-guide-trials.md#trial-1--dry-run) ([#61](https://github.com/gulfemsolak/pet-adoption-site/pull/61), [#62](https://github.com/gulfemsolak/pet-adoption-site/pull/62)) | – (documentation) | Done |
 | PET-81 | Run an independent setup attempt and write a quick-start user guide | Trial 2 in [`setup-guide-trials.md`](./setup-guide-trials.md), [`quick-start-user-guide.md`](./quick-start-user-guide.md) ([#66](https://github.com/gulfemsolak/pet-adoption-site/pull/66)); found DEF-006 / DEF-007, fixed in [#69](https://github.com/gulfemsolak/pet-adoption-site/pull/69) | – (documentation) | Done |
-| PET-44 | Tag release v1.0 and verify the setup guide | [`release-notes-v1.0.md`](./release-notes-v1.0.md), Preserved Red commits section of [`tdd-evidence.md`](./tdd-evidence.md#preserved-red-commits) ([#68](https://github.com/gulfemsolak/pet-adoption-site/pull/68)) | – (release) | Done |
+| PET-44 | Tag release v1.0 and verify the setup guide | [`release-notes-v1.0.md`](./release-notes-v1.0.md), Preserved Red commits section of [`tdd-evidence.md`](./tdd-evidence.md#preserved-red-commits) ([#68](https://github.com/gulfemsolak/pet-adoption-site/pull/68)); independent check [#79](https://github.com/gulfemsolak/pet-adoption-site/pull/79); final notes [#80](https://github.com/gulfemsolak/pet-adoption-site/pull/80); tag and [GitHub release `v1.0`](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.0) on `7ab476a` | – (release) | Done |
 
 ## Requirement coverage
 
@@ -58,13 +58,13 @@ TDD column: the Red commit from [`tdd-evidence.md`](./tdd-evidence.md) (every SH
 | ANM-SR-05 | PET-4 | Only Available animals listed, empty list, 404 for unknown Id (`AnimalQueryTests`, `AnimalApiTests`) |
 | ANM-NFR-01 | PET-7 | **Verified** – 100/100 animal-list requests within 2 s (local p95 0.31 ms; CI run [49130000759](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49130000759) p95 2.29 ms), `AnimalListPerformanceTests`; recorded in [`SRS.md`](./SRS.md) |
 
-## Open items (not blocking the child cards)
+## Open items (status on 2026-12-17)
 
 | Item | Status | Owner / card |
 |------|--------|--------------|
-| `v1.0` git tag and GitHub release | Not created yet – waiting for Gülfem's OK after the independent check below ([`release-notes-v1.0.md`](./release-notes-v1.0.md)) | Gülfem Solak / PET-44 |
-| Independent check of README steps 1–5 by another team member | Unsigned in [`setup-guide-trials.md`](./setup-guide-trials.md#independent-check) | Ayşe, Helin, Ayşegül or Said |
-| `evidence/tdd/<card>-red` tags named in [`tdd-evidence.md`](./tdd-evidence.md#preserved-red-commits) | Not pushed yet (only the `evidence/tdd/PET-79-…` tags exist on GitHub on 2026-12-16). The Red SHAs above are on `main`, so nothing is lost; push the tags with or before `v1.0`. | Gülfem Solak / PET-44 |
+| `v1.0` git tag and GitHub release | **Done** – annotated tag `v1.0` on `7ab476a` (merge of [#80](https://github.com/gulfemsolak/pet-adoption-site/pull/80)), tagged 2026-12-17 after push CI run [50030852991](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/50030852991) (`build-test`, `docker-image`, `deploy-test` all success); [GitHub release v1.0](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.0) | Gülfem Solak / PET-44 |
+| Independent check of README steps 1–5 by another team member | **Done** – Ayşe Yılmaz, Windows 11 Pro, 2026-12-16 ([#79](https://github.com/gulfemsolak/pet-adoption-site/pull/79), signed row in [`setup-guide-trials.md`](./setup-guide-trials.md#independent-check)) | Ayşe Yılmaz / PET-44 |
+| `evidence/tdd/<card>-red` tags named in [`tdd-evidence.md`](./tdd-evidence.md#preserved-red-commits) | **Done for Person 1** – on GitHub: `evidence/tdd/PET-3-red`, `PET-4-red`, `PET-5-red`, `PET-7-red`, `PET-61-red`, `PET-62-red` and `evidence/tdd/PET-79-DEF-006-red`, `-DEF-006-green`, `-DEF-007-red`, `-DEF-007-green`. **Not pushed:** the other members' tags named there (P2: `PET-12-red`, `PET-13-red`, `PET-66-red`; P3: `PET-17-red`; P4: `PET-23-24-red`, `PET-23-api-red`, `PET-25-red`, `PET-26-red`; P5: `PET-30-red`). Their Red SHAs are on `main`, so nothing is lost; each owner pushes their own tags. | Gülfem Solak (P1, done); Ayşe (P2), Helin (P3), Ayşegül (P4), Said (P5) for theirs |
 
 ## Epic completion rule
 
@@ -88,3 +88,4 @@ Open items are tracked on their own cards; children already Done are not reopene
 | Date | Change | Author |
 |------|--------|--------|
 | 2026-12-16 | Epic evidence index for PET-35 animal, delivery and release children. | Gülfem Solak |
+| 2026-12-17 | After v1.0: PET-44 row links the tag, release and PRs #79/#80; open items closed for Person 1 (tag, release, independent check, P1 evidence tags); other members' evidence tags listed with their owners. | Gülfem Solak |
