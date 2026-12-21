@@ -51,7 +51,7 @@ Applications, duplicate protection, application statuses, SRS and requirement ch
 | Item | Status | Owner / card |
 |------|--------|--------------|
 | `APP-NFR-01` timing run (100 sequential valid submissions, ≥ 95 within 2 s) | Planned in [`requirements-traceability-matrix.md`](./requirements-traceability-matrix.md#app-nfr-01-submission-performance); no automated timing test on `main` yet | PET-53 (Person 2) |
-| PET-11 Red commit SHA (`daa1b56` not found; candidate `2e9cf5e`) | Awaiting confirmation in [`tdd-evidence.md`](./tdd-evidence.md#preserved-red-commits) | Ayşe Yılmaz |
+| PET-11 Red commit SHA (`2e9cf5e`) | Confirmed on 2026-12-21. The persistence test failed on Red and passed on Green `dd88973`. See the [TDD evidence](./tdd-evidence.md#preserved-red-commits). | Ayşe Yılmaz |
 
 ## Epic completion rule
 

@@ -20,7 +20,7 @@ Each row is one Red → Green (→ Refactor) cycle. Commit SHAs link to GitHub s
 
 | Card | Test | Red failure (what was missing) | Red output | Green output | Refactor | Author |
 |------|------|--------------------------------|------------|--------------|----------|--------|
-| PET-11 | `SubmitPageTests.ValidSubmission_PersistsApplicationAfterHostStops` | A valid submission returned a receipt, but the application disappeared when the host stopped. | `daa1b56` - restart test failed because there was no database file. | `94cf6dd` - restart test passed and verified the receipt reference, animal ID, applicant email, reason, timestamp and Submitted status after creating a new host. | `70e9f78` - test host configuration isolated in a dedicated factory. | Ayşe Yılmaz (P2) |
+| PET-11 | `SubmitPageTests.ValidSubmission_PersistsApplicationAfterHostStops` | A valid submission returned a receipt, but the application disappeared when the host stopped. | `2e9cf5e` - restart test failed because there was no database file. | `dd88973` - restart test passed and verified the receipt reference, animal ID, applicant email, reason, timestamp and Submitted status after creating a new host. | `a7fd082` - test host configuration isolated in a dedicated factory. | Ayşe Yılmaz (P2) |
 | PET-12 | `SubmitPageTests` | Duplicate submissions received success redirects, including when two hosts shared one database. | `cd913d9` - both active-state rejection cases and the concurrent case failed. | `acee878` - all submission cases passed. | `1561167` - shared test setup for seeded applications. | Ayşe Yılmaz (P2) |
 | PET-13 | `ApplicationWorkflowPageTests` | Applicants could not see or withdraw applications, and staff review and decision transitions had no application status page. | `7b98f84` - three workflow cases failed because workflow routes were missing. | `461fc35` - all three workflow cases passed. | `fd403c7` - verified permissions, decision reason validation, restart persistence, and the complete transition matrix. | Ayşe Yılmaz (P2) |
 | PET-66 | `SubmitPageTests.ValidSubmission_StoresApplicationAndShowsReceiptWithoutResubmission` | A valid POST redirected to the blank submission form instead of a dedicated confirmation page. | `90803de` - the redirect-path assertion failed. | `470207a` - the receipt shows Submitted, survives refresh, and requires the submitting browser's receipt cookie. Duplicate errors remain on the form. | No separate refactor was required. | Ayşe Yılmaz (P2) |
@@ -81,7 +81,7 @@ Red commit stays reachable even if a branch is deleted.
 
 | Card | Red SHA (from the table above) | Author | Reachable from `main`? | Evidence tag |
 |------|-------------------------------|--------|------------------------|--------------|
-| PET-11 | `daa1b56` | Ayşe Yılmaz (P2) | **No – SHA not found** (not in the clone, GitHub API: "No commit found"). PR #29's first commit `2e9cf5e` "PET-11: cover application persistence after host shutdown" looks like the Red commit; **Ayşe to confirm**, then the row and tag can be added. | – (none until confirmed) |
+| PET-11 | `2e9cf5e` | Ayşe Yılmaz (P2) | Yes; verified on 2026-12-21. The persistence test failed on Red and passed on Green (`dd88973`). See [PR #29](https://github.com/gulfemsolak/pet-adoption-site/pull/29). | `evidence/tdd/PET-11-red` (pending) |
 | PET-12 | `cd913d9` | Ayşe Yılmaz (P2) | Yes | `evidence/tdd/PET-12-red` |
 | PET-13 | `7b98f84` | Ayşe Yılmaz (P2) | Yes | `evidence/tdd/PET-13-red` |
 | PET-66 | `90803de` | Ayşe Yılmaz (P2) | Yes | `evidence/tdd/PET-66-red` |
@@ -125,3 +125,4 @@ are still "Open" in the coverage table although these commits exist).
 | 2026-12-09 | PET-4: added animal listing/detail Red/Green/Refactor cycle (Person 1 API integration test). | Gülfem Solak |
 | 2026-12-15 | PET-44: added "Preserved Red commits" – reachability check of every Red SHA, evidence tag names, PET-11 SHA marked missing, five verified Red commits not yet in the table. | Gülfem Solak |
 | 2026-12-15 | PET-79: added DEF-006 (dashboard sign-in) and DEF-007 (history recording) Red/Green cycles. | Gülfem Solak |
+| 2026-12-21 | Confirmed the PET-11 Red, Green and Refactor SHAs from PR #29 and reran the persistence test at Red and Green. | Ayşe Yılmaz |

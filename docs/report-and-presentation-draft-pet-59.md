@@ -4,14 +4,14 @@ Coordinator draft: **2026-12-08**
 Owner pull: Person 4 – Ayşegül Yıldız (unassigned team card)  
 Target draft: **31 December**; last check **1 January**.
 
-Each person owns their section. This file stores the structure and Person 4’s Kanban content; teammates replace their “Owner draft” stubs before hand-in.
+Each person owns their section. Teammates add their drafts below before hand-in.
 
 ## Ownership map
 
 | Person | Report section | Presentation beat | Status |
 |--------|----------------|-------------------|--------|
 | **P1 Gülfem** | **Delivery and release** | Deploy, CI, Docker, setup | **Final below (v1.0 released 2026-12-17)** |
-| P2 Ayşe | Final requirements | SRS, CR-01/02, customer approval | Stub — [`SRS.md`](./SRS.md), [`customer-approval.md`](./customer-approval.md) |
+| **P2 Ayşe** | **Final requirements** | SRS, CR-01/02, customer approval | **Draft below** |
 | **P3 Helin** | **Architecture** | Components, UML, auth table | **Draft below** |
 | **P4 Ayşegül** | **Kanban metrics** | WIP, bottleneck, improvements | **Draft below** |
 | P5 Said | Tests and evidence index | Strategy, defects, index | Stub — [`test-strategy-and-risk-list.md`](./test-strategy-and-risk-list.md), PET-34 |
@@ -133,9 +133,33 @@ Implementation refined the models in two places, recorded in [`architecture.md` 
 | PET-47 | [`auth/application-decision-authorization.md`](./auth/application-decision-authorization.md) |
 | Epic | PET-37 (Staff approval and roles + UML and architecture) |
 
-## Person 2 / 5 — owner stubs
+## Person 2 — Final requirements (draft for report)
 
-Paste ½–1 page each here (or link a dedicated file) before 31 December. Do not mark PET-59 Done until every row in the ownership map has a real draft or an explicit “deferred with reason” note agreed by the team.
+### Requirements baseline and verification
+
+SRS revision 1.0 defines the applicant and shelter workflows and links each requirement to its Jira card, design and verification evidence. The adoption scenario walkthrough and artifact-based review clarified three required form fields (animal, contact email and adoption reason), which animals accept applications and when an applicant can withdraw their own request ([PET-65 evidence](./PET-65-elicitation-and-review.md)).
+
+| Requirements | Delivered behavior and evidence |
+|--------------|---------------------------------|
+| `APP-UR-01`, `APP-SR-01` (PET-10, PET-11, PET-66) | Invalid submissions display field errors. A valid submission for an Available animal is stored in SQLite as Submitted and opens a confirmation page with a reference number. See the [form and success scenario](./adoption-application-form.md) and [TDD evidence](./tdd-evidence.md). |
+| `APP-SR-02` (PET-12) | A second submission for the same applicant and animal is rejected while the original is Submitted or Under Review. The original is retained. The evidence includes concurrent submissions in [SubmitPageTests](../tests/PetAdoption.Tests/Applications/SubmitPageTests.cs). |
+| `APP-UR-02`, `APP-SR-03` (PET-13) | Staff can distinguish application statuses and authorized staff can approve or reject only from Under Review. An applicant can withdraw their own active request. Invalid transitions preserve the current state. See the [application workflow](./application-status-workflow.md). |
+
+### Change requests and customer decision
+
+[CR-01](./requirements-change-log.md#cr-01-pre-placement-review) added an authorized pre-placement review (`PLC-SR-04`) and was accepted in the simulated shelter-manager review. [CR-02](./requirements-change-log.md#cr-02-pre-placement-review-outcome-and-reason) proposed that staff record Cleared or Not Cleared with a non-blank reason (`PLC-SR-05`). Only a recorded Cleared decision with a reason would satisfy the proposed gate. The v1.0 placement eligibility policy checks application approval. The separate review gate and its outcome-and-reason checks are recorded as planned verification in the [traceability matrix](./requirements-traceability-matrix.md#placement).
+
+In [PET-46](./customer-approval.md), the simulated shelter manager accepted [SRS 1.0](./SRS.md) as the requirements baseline. Acceptance of the working application remained conditional on demonstrating the pre-placement review gate and supplying the requested performance and authorization evidence. The [release notes](./release-notes-v1.0.md#quality-evidence) record animal-list timing. The traceability matrix still lists submission timing (`APP-NFR-01`) and full authorization coverage (`AUTH-NFR-01`) as pending measurements.
+
+### Presentation talking points (≈3 minutes)
+
+1. Walk through a valid submission, its reference number and the staff status view. Show how one requirement links to its Jira card and test.
+2. Explain how CR-01 and CR-02 changed the placement requirements and identify the review-gate verification that remained open.
+3. Distinguish the simulated approval of the SRS baseline from acceptance of the running application.
+
+## Person 5 — owner stub
+
+Paste ½–1 page here (or link a dedicated file) before 31 December. Do not mark PET-59 Done until every row in the ownership map has a real draft or an explicit “deferred with reason” note agreed by the team.
 
 ## Change history
 
@@ -145,3 +169,4 @@ Paste ½–1 page each here (or link a dedicated file) before 31 December. Do no
 | 2026-12-16 | Person 1 Delivery and release section (PET-59). | Gülfem Solak |
 | 2026-12-17 | Person 3 Architecture section (PET-59). | Helin Harman |
 | 2026-12-17 | Person 1 section final after v1.0: tag, CI run and release link, independent Windows check (PR #79), updated lesson and talking point 5; ownership map status. | Gülfem Solak |
+| 2026-12-21 | Person 2 Final requirements section and presentation talking points (PET-59). | Ayşe Yılmaz |
