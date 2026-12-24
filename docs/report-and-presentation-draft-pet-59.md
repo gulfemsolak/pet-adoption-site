@@ -1,7 +1,7 @@
-# Report sections and presentation draft — PET-59 / TEAM-06
+# Report sections and presentation draft – PET-59 / TEAM-06
 
-Coordinator draft: **2026-12-08**  
-Owner pull: Person 4 – Ayşegül Yıldız (unassigned team card)  
+Coordinator draft: **2026-12-08**
+Owner pull: Person 4 – Ayşegül Yıldız (unassigned team card)
 Target draft: **31 December**; last check **1 January**.
 
 Each person owns their section. This file stores the structure and Person 4’s Kanban content; teammates replace their “Owner draft” stubs before hand-in.
@@ -9,16 +9,16 @@ Each person owns their section. This file stores the structure and Person 4’s 
 ## Ownership map
 
 | Person | Report section | Presentation beat | Status |
-|--------|----------------|-------------------|--------|
+|---|---|---|---|
 | **P1 Gülfem** | **Delivery and release** | Deploy, CI, Docker, setup | **Final below (v1.0 released 2026-12-17)** |
-| P2 Ayşe | Final requirements | SRS, CR-01/02, customer approval | Stub — [`SRS.md`](./SRS.md), [`customer-approval.md`](./customer-approval.md) |
+| P2 Ayşe | Final requirements | SRS, CR-01/02, customer approval | Stub – [`SRS.md`](./SRS.md), [`customer-approval.md`](./customer-approval.md) |
 | **P3 Helin** | **Architecture** | Components, UML, auth table | **Draft below** |
 | **P4 Ayşegül** | **Kanban metrics** | WIP, bottleneck, improvements | **Draft below** |
-| P5 Said | Tests and evidence index | Strategy, defects, index | Stub — [`test-strategy-and-risk-list.md`](./test-strategy-and-risk-list.md), PET-34 |
+| **P5 Said** | **Tests and evidence index** | Strategy, defects, index | **Draft below** |
 
 Integrated pack: [`integrated-progress-report.md`](./integrated-progress-report.md) (PET-76).
 
-## Person 4 — Kanban metrics (draft for report)
+## Person 4 – Kanban metrics (draft for report)
 
 ### What we measured
 
@@ -31,7 +31,7 @@ Integrated pack: [`integrated-progress-report.md`](./integrated-progress-report.
 ### Presentation talking points (≈3 minutes)
 
 1. Kanban fit for a short overlapping course calendar; WIP caps Ready 6 / In Progress 5 / Review 3.
-2. Bottleneck was Review, not coding — show PET-51 6/3 → recovery after rules.
+2. Bottleneck was Review, not coding – show PET-51 6/3 → recovery after rules.
 3. Two improvements: Review-queue rule + AI-log mergeability check.
 4. Point to board URL + metrics docs as instructor evidence.
 
@@ -43,7 +43,7 @@ Integrated pack: [`integrated-progress-report.md`](./integrated-progress-report.
 - [`process-improvement-2-2026-12-08.md`](./process-improvement-2-2026-12-08.md)
 - PET-27 / PET-28 PRs when merged to `main`
 
-## Person 1 — Delivery and release (draft for report)
+## Person 1 – Delivery and release (draft for report)
 
 ### What we delivered
 
@@ -54,12 +54,12 @@ Integrated pack: [`integrated-progress-report.md`](./integrated-progress-report.
 - **Rollback (PET-43).** Rehearsed with a deliberately broken image: the health gate stopped it, and `scripts/rollback-test.sh` restored the last good version in 3 s with the data volume kept ([`rollback-rehearsal.md`](./rollback-rehearsal.md)).
 - **Seed data and reset (PET-62).** Synthetic animals and applications load only in Development; `scripts/reset-data.sh` / `.ps1` give every tester the same starting state.
 - **Setup guide (PET-63, PET-81).** The README "Setup guide" was tried twice on clean machines (macOS, then Ubuntu 24.04 with an empty Docker cache); each trial fixed the guide (6 and 8 fixes) ([`setup-guide-trials.md`](./setup-guide-trials.md)). Trial 2 also found two defects in the staff pages (DEF-006 dashboard without sign-in, DEF-007 empty application history), which were fixed test-first in PR #69. A third, independent check followed: Ayşe Yılmaz repeated README steps 1–5 on Windows 11 on 2026-12-16 (PR #79, [independent check](./setup-guide-trials.md#independent-check)). Users get [`quick-start-user-guide.md`](./quick-start-user-guide.md).
-- **Release v1.0 (PET-44).** [`release-notes-v1.0.md`](./release-notes-v1.0.md) lists features, the quality evidence and known limits. `v1.0` was tagged on 2026-12-17 on `7ab476a` (merge of PR #80), after the push CI run [50030852991](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/50030852991) on that commit was green, and published as the [GitHub release v1.0](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.0). Before tagging, Ayşe Yılmaz repeated README steps 1–5 on Windows 11 on 2026-12-16 (PR #79).
+- **Release v1.0 (PET-44).** [`release-notes-v1.0.md`](./release-notes-v1.0.md) lists features, the quality evidence and known limits. `v1.0` was tagged on 2026-12-17 on `7ab476a` (merge of PR #80), after the push CI run [50030852991](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/50030852991) on that commit was green, and published as the [GitHub release `v1.0`](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.0). Before tagging, Ayşe Yılmaz repeated README steps 1–5 on Windows 11 on 2026-12-16 (PR #79).
 
 ### Evidence
 
 | Card | Evidence |
-|------|----------|
+|---|---|
 | PET-1, PET-2, PET-6 | README "Workflow", `.github/workflows/ci.yml`, CI badge |
 | PET-41 | `Dockerfile`, `compose.yaml`, README "Docker reference" |
 | PET-7 | [`operations-guide.md`](./operations-guide.md), [`deployment-log.md`](./deployment-log.md), `scripts/deploy-test.sh`, `scripts/smoke-test.sh` |
@@ -67,7 +67,7 @@ Integrated pack: [`integrated-progress-report.md`](./integrated-progress-report.
 | PET-43 | [`rollback-rehearsal.md`](./rollback-rehearsal.md), `scripts/rollback-test.sh` |
 | PET-62 | `scripts/reset-data.sh`, `scripts/reset-data.ps1` |
 | PET-63, PET-81 | README "Setup guide", [`setup-guide-trials.md`](./setup-guide-trials.md), [`quick-start-user-guide.md`](./quick-start-user-guide.md) |
-| PET-44 | [`release-notes-v1.0.md`](./release-notes-v1.0.md), tag and [GitHub release `v1.0`](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.0) (`7ab476a`, CI run [50030852991](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/50030852991)), independent check [#79](https://github.com/gulfemsolak/pet-adoption-site/pull/79), final notes [#80](https://github.com/gulfemsolak/pet-adoption-site/pull/80) |
+| PET-44 | [`release-notes-v1.0.md`](./release-notes-v1.0.md), tag and [GitHub release `v1.0`](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.0) (`7ab476a`), CI run [50030852991](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/50030852991), independent check [#79](https://github.com/gulfemsolak/pet-adoption-site/pull/79), final notes [#80](https://github.com/gulfemsolak/pet-adoption-site/pull/80) |
 | Epic | [`animal-delivery-release-epic-pet-35.md`](./animal-delivery-release-epic-pet-35.md) |
 
 ### Lessons
@@ -84,7 +84,7 @@ Integrated pack: [`integrated-progress-report.md`](./integrated-progress-report.
 4. Setup guide tried on two clean machines plus an independent Windows check; quick-start guide for users.
 5. v1.0: tag → green CI run → GitHub release.
 
-## Person 3 — Architecture (draft for report)
+## Person 3 – Architecture (draft for report)
 
 ### Components
 
@@ -101,10 +101,10 @@ Two decisions shape the design: business rules live in `Core`, not in page code,
 All models are in [`docs/uml/`](./uml/README.md):
 
 | Model | Card | File | What it shows |
-|-------|------|------|---------------|
+|---|---|---|---|
 | Use case | DES-01 / PET-15 | [`use-case-diagram.puml`](./uml/use-case-diagram.puml) | Applicant, Staff and Admin actors; UC1–UC11 |
 | Class | DES-01 / PET-15 | [`class-diagram.puml`](./uml/class-diagram.puml) | Domain entities, status enums, at most one placement per animal |
-| State | DES-04 / PET-20, PET-69 | [`state-diagrams.md`](./uml/state-diagrams.md) | Application lifecycle (`Submitted → UnderReview → Approved / Rejected / Withdrawn`) and placement lifecycle with the PET-69 `Pending → UnderReview → Confirmed` review step |
+| State | DES-04 / PET-20 | [`state-diagrams.md`](./uml/state-diagrams.md) | Application lifecycle (`Submitted → UnderReview → Approved / Rejected / Withdrawn`) and placement lifecycle with the PET-69 `Pending → UnderReview → Confirmed` review step |
 | Sequence | DES-03 / PET-19, PET-69 | [`sequence-diagram.md`](./uml/sequence-diagram.md) | Normal and unauthorized/blank-reason review flows, plus the placement review sequence |
 
 Implementation refined the models in two places, recorded in [`architecture.md` §4](./architecture.md#4-alignment-with-uml-design-artifacts-docsuml): the conceptual `User` class became role checks (`Role`, `ProtectedAction`), and persistence is split into separate stores. The placement `UnderReview` state from PET-69 is a design for CR-01 / CR-02; in the v1.0 code `PlacementStatus` is still `Pending / Confirmed / Cancelled`.
@@ -125,7 +125,7 @@ Implementation refined the models in two places, recorded in [`architecture.md` 
 ### Evidence
 
 | Card | Evidence |
-|------|----------|
+|---|---|
 | PET-16, PET-48 | [`architecture.md`](./architecture.md) |
 | PET-15 | [`uml/README.md`](./uml/README.md), `use-case-diagram.puml`, `class-diagram.puml` |
 | PET-19, PET-20, PET-69 | [`uml/sequence-diagram.md`](./uml/sequence-diagram.md), [`uml/state-diagrams.md`](./uml/state-diagrams.md) |
@@ -133,15 +133,45 @@ Implementation refined the models in two places, recorded in [`architecture.md` 
 | PET-47 | [`auth/application-decision-authorization.md`](./auth/application-decision-authorization.md) |
 | Epic | PET-37 (Staff approval and roles + UML and architecture) |
 
-## Person 2 / 5 — owner stubs
+## Person 5 – Tests and evidence index (draft for report)
+
+### What we tested and verified
+
+- **Automated critical-workflow tests and coverage (PET-32 / TST-02).** Added end-to-end xUnit tests in `tests/PetAdoption.Tests/Acceptance/CriticalWorkflowTests.cs` covering application lifecycle transitions (`Submitted -> UnderReview -> Approved / Rejected`), duplicate active application blocking, and single confirmed placement finalization. Configured `.github/workflows/ci.yml` to generate Cobertura/HTML coverage reports via `ReportGenerator`, publish summaries to `$GITHUB_STEP_SUMMARY`, and upload `TestResults-and-Coverage` artifacts (`docs/TEST-COVERAGE.md`).
+- **Acceptance scenarios and evidence index (PET-34 / TST-04).** Coordinated and verified the three primary acceptance tests in `MainWorkflowAcceptanceTests` (`docs/acceptance-scenarios-pet-78.md`): apply-review-approve-place, competing placement conflict, and unauthorized decision denial. Compiled all requirements, architecture/UML, test, defect, CI/CD, operational, and Kanban governance records into [`docs/EVIDENCE-INDEX.md`](./EVIDENCE-INDEX.md) and linked it from `README.md`.
+- **Defect log and failed-test outcomes (PET-52 / TST-05).** Established the defect entry template and documented failed-test outcomes across [`docs/defect-log.md`](./defect-log.md) (`DEF-001` through `DEF-005`), fault injection tests ([`docs/fault-injection.md`](./fault-injection.md)), and TDD Red/Green/Refactor history ([`docs/tdd-evidence.md`](./tdd-evidence.md)).
+- **Staff dashboard, history, and usability check (PET-79, PET-80).** Implemented the staff dashboard and application history views, and recorded measurable usability requirements and evaluation checks ([`docs/usability-evaluation.md`](./usability-evaluation.md)).
+
+### Presentation talking points (≈3 minutes)
+
+1. Test pyramid & CI gate: automated unit/acceptance suites run on every PR; coverage report is published automatically.
+2. Three acceptance scenarios (`MainWorkflowAcceptanceTests`) plus critical workflow checks (`CriticalWorkflowTests`) verify the core adoption lifecycle.
+3. Failed tests & defects: controlled CI failure (`DEF-004`), fault injection outcomes (`FI-01`–`FI-05`), and build/config fixes (`DEF-001`, `DEF-005`) are all traced in `docs/defect-log.md`.
+4. Final evidence index (`docs/EVIDENCE-INDEX.md`): single entry point linking requirements, code, tests, CI artifacts, and Kanban captures.
+
+### Evidence
+
+| Card | Evidence |
+|---|---|
+| PET-32 | [`TEST-COVERAGE.md`](./TEST-COVERAGE.md), `tests/PetAdoption.Tests/Acceptance/CriticalWorkflowTests.cs`, `.github/workflows/ci.yml` |
+| PET-34 | [`EVIDENCE-INDEX.md`](./EVIDENCE-INDEX.md), [`acceptance-scenarios-pet-78.md`](./acceptance-scenarios-pet-78.md), `README.md` |
+| PET-52 | [`defect-log.md`](./defect-log.md), [`fault-injection.md`](./fault-injection.md), [`tdd-evidence.md`](./tdd-evidence.md) |
+| PET-79, PET-80 | [`usability-evaluation.md`](./usability-evaluation.md), staff dashboard and history pages |
+| Epic | PET-39 (History, dashboard and test quality) |
+
+## Person 2 – owner stub
 
 Paste ½–1 page each here (or link a dedicated file) before 31 December. Do not mark PET-59 Done until every row in the ownership map has a real draft or an explicit “deferred with reason” note agreed by the team.
 
 ## Change history
 
 | Date | Change | Author |
-|------|--------|--------|
+|---|---|---|
 | 2026-12-08 | Structure + Person 4 Kanban section and presentation beats. | Ayşegül Yıldız |
 | 2026-12-16 | Person 1 Delivery and release section (PET-59). | Gülfem Solak |
 | 2026-12-17 | Person 3 Architecture section (PET-59). | Helin Harman |
 | 2026-12-17 | Person 1 section final after v1.0: tag, CI run and release link, independent Windows check (PR #79), updated lesson and talking point 5; ownership map status. | Gülfem Solak |
+| 2026-12-24 | Person 5 Tests and evidence index section (PET-59); ownership map status. | Said Karahasanoğlu |
+```[cite: 33]
+
+Yapıştırdıktan sonra yeşil **Commit changes...** butonuna basıp commit mesajına **`PET-59: add Person 5 tests and evidence index draft`** yazarak kaydet ve Pull Request'i aç.
