@@ -29,7 +29,7 @@ This report collects each member’s evidence into one delivery pack. Section ow
 | Team | Feasible — five owners, Kanban WIP limits, peer PR review |
 | Data | Feasible — synthetic seed / no real PII feeds |
 | Infrastructure | Feasible — local + GitHub CI; Docker image (PET-41) and test deployment with health + smoke test (PET-7, `scripts/deploy-test.sh`, CI `deploy-test` job) |
-| Time | `v1.0` released 2026-12-17; remaining hand-in work is report stubs (P2/P5) and evidence-tag pushes, not open product Backlog |
+| Time | `v1.0` released 2026-12-17; PET-59 person sections are filled on `main` (2026-12-24). Remaining hand-in is the single PDF pack, not open product Backlog |
 
 **Owner check (Helin):** confirm feasibility section still matches current MVP / deferred list before submit. ☐
 
@@ -95,8 +95,8 @@ Synced from the board on **2026-12-17** (after `v1.0` on `7ab476a`). Plan cards 
 | PET-77 | **Done** — [`process-improvement-2-2026-12-08.md`](./process-improvement-2-2026-12-08.md) |
 | PET-78 | **Done** — [`acceptance-scenarios-pet-78.md`](./acceptance-scenarios-pet-78.md) + CI acceptance tests |
 | PET-4, PET-7, PET-31, PET-32, PET-34, PET-41 | **Done** on Jira (listing UI, deploy/health, dashboard/history path, coverage, evidence index, Docker) — no longer Backlog |
-| PET-59 report stubs | P4 Kanban + P1 delivery + P3 architecture filled; **P2 (Ayşe)** and **P5 (Said)** sections still stub — fill or record an agreed deferred note before final hand-in ([`report-and-presentation-draft-pet-59.md`](./report-and-presentation-draft-pet-59.md)) |
-| Evidence tags | Owners push annotated `evidence/tdd/<card>-red` tags for their Red SHAs (see [`tdd-evidence.md`](./tdd-evidence.md)); P4 tags listed there |
+| PET-59 report sections | All five person sections are on `main` ([`report-and-presentation-draft-pet-59.md`](./report-and-presentation-draft-pet-59.md)). Single PDF pack: [`final-report.pdf`](./final-report.pdf) |
+| Evidence tags | Annotated `evidence/tdd/<card>-red` tags are on the remote for the Red SHAs listed in [`tdd-evidence.md`](./tdd-evidence.md) |
 | SRS deferred features | Advanced reporting, self-service profile edits, multi-stage approvals beyond CR-01/02 (out of MVP) |
 
 ## 7. Change management
@@ -130,3 +130,4 @@ Synced from the board on **2026-12-17** (after `v1.0` on `7ab476a`). Plan cards 
 |------|--------|--------|
 | 2026-12-08 | Initial coordinated progress report skeleton with linked evidence. | Ayşegül Yıldız |
 | 2026-12-17 | Remaining-scope table: mark PET-4/7/31/32/34/41 and PET-76/77/78 Done after v1.0; note PET-59 P2/P5 stubs. | Ayşegül Yıldız |
+| 2026-12-26 | Remaining-scope table: PET-59 sections filled; point to the single PDF report. | Ayşegül Yıldız |
