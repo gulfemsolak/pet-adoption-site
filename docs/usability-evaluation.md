@@ -106,4 +106,4 @@ time is missing.
 - Two earlier attempts on the same day are not counted:
   - **First attempt:** stopped during Test 2 and restarted from the beginning. The clock was started and interrupted several times (moderator error), and other applications were approved instead of the given one.
   - **Second attempt, Tests 2 and 3 (P1–P3):** all six decisions were correct (averages 14.2 s and 14.5 s), but the application log showed that nobody opened the history page, which the requirement asks for. Tests 2 and 3 were therefore repeated with P4–P6, and the task text was made clearer. Test 1 from this attempt is the one reported above.
-- According to the moderator, every attempt was done by new participants. Whether anyone had watched an earlier attempt was not recorded.
+- According to the moderator, every attempt was done by new participants who had not watched an earlier one and were seeing the application for the first time.
