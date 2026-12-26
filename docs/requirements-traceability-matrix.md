@@ -14,8 +14,8 @@ Each row identifies the design and verification evidence for one SRS requirement
 | PLC-SR-01 | [Eligibility precondition](placement-specification.md#form-based-specification) | [Approval eligibility tests](../tests/PetAdoption.Tests/Placement/ApprovedApplicationEligibilityTests.cs), [placement API tests](../tests/PetAdoption.Tests/Placement/PlacementApiTests.cs), and [PET-78 acceptance](../tests/PetAdoption.Tests/Acceptance/MainWorkflowAcceptanceTests.cs) | Baseline approval gate covered end-to-end. CR-01 adds a separate gate under PLC-SR-04. |
 | PLC-SR-02 | [Conflicting placement scenario](placement-specification.md#scenario-conflicting-second-placement) | [Duplicate placement service tests](../tests/PetAdoption.Tests/Placement/PlacementFinalizationServiceTests.cs), [concurrent finalization tests](../tests/PetAdoption.Tests/Placement/ConcurrentPlacementFinalizationTests.cs), and [PET-78 competing acceptance](../tests/PetAdoption.Tests/Acceptance/MainWorkflowAcceptanceTests.cs) | Uniqueness covered in-memory and via the competing acceptance scenario. |
 | PLC-SR-03 | [Placement state diagram](uml/state-diagrams.md#2-placement-state-diagram) | [Placement state tests](../tests/PetAdoption.Tests/Placement/PlacementStateTransitionTests.cs) | Covers confirmation from Pending and selected terminal-state rejections. |
-| PLC-SR-04 | [Simulated review decision](requirements-change-log.md#simulated-customer-review) and [eligibility ownership](placement-specification.md#ownership-boundaries) | [Planned pre-placement review cases](#plc-sr-04-pre-placement-review) | Accepted in simulation. Implementation and verification planned under PET-21. |
-| PLC-SR-05 | [Outcome and reason change](requirements-change-log.md#requirement-change), [placement form](placement-specification.md#form-based-specification), and [eligibility policy](../src/PetAdoption.Core/Placement/ApprovedApplicationEligibilityPolicy.cs) | [Planned outcome and reason cases](#plc-sr-05-review-outcome-and-reason). Extend the [eligibility tests](../tests/PetAdoption.Tests/Placement/ApprovedApplicationEligibilityTests.cs) and [placement API tests](../tests/PetAdoption.Tests/Placement/PlacementApiTests.cs). | Proposed under CR-02. Existing tests cover the application approval gate and placement conflicts. Outcome and reason coverage is planned. |
+| PLC-SR-04 | [Simulated review decision](requirements-change-log.md#simulated-customer-review) and [eligibility ownership](placement-specification.md#ownership-boundaries) | [Review rule tests](../tests/PetAdoption.Tests/Placement/PrePlacementReviewTests.cs), [review page and API tests](../tests/PetAdoption.Tests/Placements/PrePlacementReviewPageTests.cs), and the [review cases](#plc-sr-04-pre-placement-review) | Accepted in simulation and implemented in PET-21. Staff-only recording, blocked confirmation with an explanation, and the remaining approval and uniqueness rules covered. |
+| PLC-SR-05 | [Outcome and reason change](requirements-change-log.md#requirement-change), [placement form](placement-specification.md#form-based-specification), and [eligibility policy](../src/PetAdoption.Core/Placement/ApprovedApplicationEligibilityPolicy.cs) | [Review rule tests](../tests/PetAdoption.Tests/Placement/PrePlacementReviewTests.cs) and [review page and API tests](../tests/PetAdoption.Tests/Placements/PrePlacementReviewPageTests.cs) for the [outcome and reason cases](#plc-sr-05-review-outcome-and-reason) | Proposed under CR-02 and implemented in PET-21; no team decision recorded yet. Cases CR-02-T01 to CR-02-T05 covered. |
 | PLC-NFR-01 | [Atomic uniqueness in the placement specification](placement-specification.md#current-persistence-limitation) | [20-attempt concurrency test](../tests/PetAdoption.Tests/Placement/ConcurrentPlacementFinalizationTests.cs) and [concurrent API test](../tests/PetAdoption.Tests/Placement/PlacementApiTests.cs) | Twenty attempts against one animal covered. |
 
 ## Animal records
@@ -51,15 +51,19 @@ Each row identifies the design and verification evidence for one SRS requirement
 | AUTH-SR-02 | [Unauthorized caller scenario](SRS.md#scenario-applicant-blocked-from-staff-only-operation) | [Decision denials](../tests/PetAdoption.Tests/Decisions/ApplicationDecisionTest.cs), [PET-13 protected application actions](../tests/PetAdoption.Tests/Applications/ApplicationWorkflowPageTests.cs), and [PET-78 unauthorized acceptance](../tests/PetAdoption.Tests/Acceptance/MainWorkflowAcceptanceTests.cs) | Applicant approve denial leaves status Submitted; broader entry-point coverage still open. |
 | AUTH-NFR-01 | [Authorization decision table](auth/application-decision-authorization.md) | [Planned complete authorization check](#auth-nfr-01-authorization-coverage) | Complete 100% denial measurement pending. |
 
-## Planned checks
+## Verification cases
 
 ### PLC-SR-04 pre-placement review
+
+Automated in PET-21.
 
 1. Verify that authorized shelter staff can record completion and unauthorized actors cannot.
 2. Submit confirmation for otherwise eligible applications with missing and incomplete reviews. Verify rejection, an explanation, and unchanged placement data.
 3. Submit confirmation for an approved application with a completed review and verify success. Repeat for an application without approval and for an animal that already has a confirmed placement. Both attempts must be refused.
 
 ### PLC-SR-05 review outcome and reason
+
+Automated in PET-21; the test comments name the case IDs.
 
 | Case | Scenario | Expected result |
 | --- | --- | --- |

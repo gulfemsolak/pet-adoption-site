@@ -10,13 +10,13 @@ public sealed class PlacementFinalizationService(
         DateTimeOffset confirmedAt,
         CancellationToken cancellationToken = default)
     {
-        var isEligible = await eligibilityPolicy.IsEligibleAsync(
+        var blockReason = await eligibilityPolicy.GetBlockReasonAsync(
             applicationId,
             cancellationToken);
 
-        if (!isEligible)
+        if (blockReason is { } reason)
         {
-            throw new IneligiblePlacementApplicationException(applicationId);
+            throw new IneligiblePlacementApplicationException(applicationId, reason);
         }
 
         var placement = PlacementRecord.CreatePending(

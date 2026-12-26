@@ -48,7 +48,12 @@ public static class PlacementEndpointRouteBuilderExtensions
         {
             return Problem(
                 StatusCodes.Status422UnprocessableEntity,
-                "ineligible_application",
+                exception.Reason switch
+                {
+                    PlacementBlockReason.ReviewMissing => "review_required",
+                    PlacementBlockReason.ReviewNotCleared => "review_not_cleared",
+                    _ => "ineligible_application"
+                },
                 exception.Message);
         }
         catch (DuplicateConfirmedPlacementException exception)

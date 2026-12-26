@@ -23,8 +23,8 @@ public sealed class MainWorkflowAcceptanceTests : IDisposable
         Directory.CreateTempSubdirectory("pet-adoption-acceptance-");
 
     /// <summary>
-    /// Scenario 1 — apply → review → approve → place.
-    /// Requirements: APP-UR-01, APP-SR-03, PLC-UR-01, PLC-SR-01.
+    /// Scenario 1 — apply → review → approve → pre-placement review → place.
+    /// Requirements: APP-UR-01, APP-SR-03, PLC-UR-01, PLC-SR-01, PLC-SR-04.
     /// </summary>
     [Fact]
     public async Task Scenario_ApplyReviewApprovePlace_ConfirmsPlacement()
@@ -42,6 +42,7 @@ public sealed class MainWorkflowAcceptanceTests : IDisposable
         await SignInStaffAsync(staff);
         await StartReviewAsync(staff, applicationId);
         await ApproveAsync(staff, applicationId, "Home check passed.");
+        await ClearForPlacementAsync(staff, applicationId);
 
         using var place = await applicant.PostAsJsonAsync(
             "/api/placements",
@@ -86,8 +87,10 @@ public sealed class MainWorkflowAcceptanceTests : IDisposable
         await SignInStaffAsync(staff);
         await StartReviewAsync(staff, firstApp);
         await ApproveAsync(staff, firstApp, "First approved.");
+        await ClearForPlacementAsync(staff, firstApp);
         await StartReviewAsync(staff, secondApp);
         await ApproveAsync(staff, secondApp, "Second approved.");
+        await ClearForPlacementAsync(staff, secondApp);
 
         using var winner = await firstApplicant.PostAsJsonAsync(
             "/api/placements",
@@ -207,6 +210,20 @@ public sealed class MainWorkflowAcceptanceTests : IDisposable
             $"/Applications/Status/{applicationId}",
             new Dictionary<string, string> { ["DecisionReason"] = reason },
             "Approve");
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+    }
+
+    private static async Task ClearForPlacementAsync(HttpClient staff, Guid applicationId)
+    {
+        using var response = await PostHandlerAsync(
+            staff,
+            $"/Applications/Status/{applicationId}",
+            new Dictionary<string, string>
+            {
+                ["ReviewOutcome"] = "Cleared",
+                ["ReviewReason"] = "Final check passed."
+            },
+            "RecordReview");
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
     }
 

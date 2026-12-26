@@ -31,6 +31,36 @@
             <button type="submit" asp-page-handler="Reject">Reject</button>
         </form>
     }
+    @if (Model.Review is { } review)
+    {
+        <h2>Pre-placement review</h2>
+        <dl>
+            <dt>Outcome</dt>
+            <dd><strong>@StatusModel.Display(review.Outcome)</strong></dd>
+            <dt>Reason</dt>
+            <dd>@review.Reason</dd>
+            <dt>Recorded (UTC)</dt>
+            <dd>@review.ReviewedAtUtc.ToString("yyyy-MM-dd HH:mm") by @review.ReviewedByRole</dd>
+        </dl>
+    }
+    @if (Model.CanRecordReview)
+    {
+        <h2>Record pre-placement review</h2>
+        <p>A Cleared review is required before the placement can be finalized. A new review replaces the earlier one.</p>
+        <form method="post" asp-page-handler="RecordReview">
+            <label asp-for="ReviewOutcome">Review outcome</label>
+            <select asp-for="ReviewOutcome" required>
+                <option value="">Select an outcome</option>
+                <option value="@PrePlacementReviewOutcome.Cleared">Cleared</option>
+                <option value="@PrePlacementReviewOutcome.NotCleared">Not Cleared</option>
+            </select>
+            <span asp-validation-for="ReviewOutcome"></span>
+            <label asp-for="ReviewReason">Review reason</label>
+            <textarea asp-for="ReviewReason" required maxlength="1000"></textarea>
+            <span asp-validation-for="ReviewReason"></span>
+            <button type="submit">Save review</button>
+        </form>
+    }
     @if (Model.CanWithdraw)
     {
         <form method="post" asp-page-handler="Withdraw">
