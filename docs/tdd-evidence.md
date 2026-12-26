@@ -34,6 +34,7 @@ Each row is one Red → Green (→ Refactor) cycle. Commit SHAs link to GitHub s
 | PET-4 | `AnimalQueryTests`, `AnimalApiTests` (**Person 1 integration test**) | Animals could not be listed or fetched: there was no list/get query and `GET /api/animals` and `GET /api/animals/{id}` returned 501, so Available-only listing, the empty list and the 404 for an unknown Id were missing. | [`caba9a5`](https://github.com/gulfemsolak/pet-adoption-site/commit/caba9a5) — 9 failing tests against stubs (`dotnet test`: Failed 9, Passed 92, Total 101; `NotImplementedException` and HTTP 501). | [`e24fe21`](https://github.com/gulfemsolak/pet-adoption-site/commit/e24fe21) — `dotnet test`: Passed 101, Total 101. | [`f4fb45e`](https://github.com/gulfemsolak/pet-adoption-site/commit/f4fb45e) — dev seed moved behind one `SeedFakeAnimalsInDevelopmentAsync` check, shared `Problem` helper, simpler status filter; 101/101 green. | Gülfem Solak (P1) |
 | PET-79 (DEF-006) | `StaffDashboardAndHistoryTests.Dashboard_WithoutStaffSignIn_RedirectsToStaffSignIn` | An anonymous request to `/Dashboard` returned 200 and showed applicant emails instead of redirecting to Staff sign-in. | [`81605d1`](https://github.com/gulfemsolak/pet-adoption-site/commit/81605d1) — CI run [49622732048](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49622732048): Failed 1, Passed 137, Total 138 (expected 302, got 200). | [`0704e6d`](https://github.com/gulfemsolak/pet-adoption-site/commit/0704e6d) — staff-only attributes on the dashboard page; CI run [49623085920](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49623085920): 138/138. | No refactor needed. | Gülfem Solak (P1, fixing P5 code) |
 | PET-79 (DEF-007) | `ApplicationHistoryRecordingTests` | Start review, Approve and Reject did not write Application History entries, so the history page stayed empty. | [`f83258a`](https://github.com/gulfemsolak/pet-adoption-site/commit/f83258a) — CI run [49623632539](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49623632539): Failed 2, Passed 140, Total 142 (0 history entries). | [`ccfe352`](https://github.com/gulfemsolak/pet-adoption-site/commit/ccfe352) — `StatusModel` records successful staff actions; CI run [49623927293](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/49623927293): 142/142. | No refactor needed (one short block in `RunStaffAction`). | Gülfem Solak (P1, fixing P5 code) |
+| PET-30 | `ApplicationHistoryAuditTests` (2 tests) | There was no application history service: a staff decision could not be recorded and read back with its actor, timestamp, decision and reason, and nothing refused the Applicant role when recording or reading history (`UnauthorizedAccessException` expected). | [`fd3c1d9`](https://github.com/gulfemsolak/pet-adoption-site/commit/fd3c1d9) — compile failure, not a failing assertion: `CS0234`, the `Domain` namespace does not exist in `PetAdoption`. | [`4189240`](https://github.com/gulfemsolak/pet-adoption-site/commit/4189240) added the service, but the solution **did not build** there (same `CS0234`): the file was in `src/PetAdoption.Domain`, which has no project file. After the namespace changes [`8db3afc`](https://github.com/gulfemsolak/pet-adoption-site/commit/8db3afc) and [`847f042`](https://github.com/gulfemsolak/pet-adoption-site/commit/847f042) (still not building), the tests first pass at [`76ea51f`](https://github.com/gulfemsolak/pet-adoption-site/commit/76ea51f), which adds the service to `PetAdoption.Core` — `dotnet test`: Passed 89, Total 89, including both PET-30 tests. | [`716a5e0`](https://github.com/gulfemsolak/pet-adoption-site/commit/716a5e0) — reason and application ID normalisation tidied; made before the first passing build, so it was not covered by a green run at that commit. [`bc77499`](https://github.com/gulfemsolak/pet-adoption-site/commit/bc77499) removed the unused `PetAdoption.Domain` file; 89/89 green. | Said Karahasanoğlu (P5) |
 
 ## Team coverage (all five members)
 
@@ -45,7 +46,7 @@ Acceptance (PET-75): every teammate must have **at least one** cycle in the tabl
 | P2 | Ayşe Yılmaz | PET-11 Application submission | **Complete** - restart test covers persistence. |
 | P3 | Helin Harman | PET-17 Authorization / PET-18 decisions | **Open** — add Red/Green row when first failing domain test lands |
 | P4 | Ayşegül Yıldız | PET-23…26, PET-73 (above) | **Complete** — five cycles recorded |
-| P5 | Said Karahasanoğlu | PET-30 Audit / PET-31 dashboard domain tests | **Open** — add Red/Green row when first failing domain test lands |
+| P5 | Said Karahasanoğlu | PET-30 Audit (above) / PET-31 dashboard domain tests | **Complete** — PET-30 cycle recorded; tests first pass at `76ea51f` |
 
 Bootstrap note: `SmokeTests` ([`3c795b4`](https://github.com/gulfemsolak/pet-adoption-site/commit/3c795b4), Gülfem) only proves the runner starts; it is **not** counted as a domain Red/Green cycle for PET-75.
 
@@ -99,8 +100,9 @@ Red commit stays reachable even if a branch is deleted.
 Found with `git log origin/main` (commit messages with "failing", "red" or
 test-only commits before a Green commit). Each was checked out in a separate
 worktree and `dotnet test` was run at that commit: all are Red. They also get
-an evidence tag. The owners should add a full cycle row above (P3 and P5
-are still "Open" in the coverage table although these commits exist).
+an evidence tag. The owners should add a full cycle row above (P3
+is still "Open" in the coverage table although this commit exists; the PET-30
+row was added on 2026-12-26).
 
 | Card | Red SHA | Author | `dotnet test` at that commit | Evidence tag |
 |------|---------|--------|------------------------------|--------------|
@@ -125,3 +127,4 @@ are still "Open" in the coverage table although these commits exist).
 | 2026-12-09 | PET-4: added animal listing/detail Red/Green/Refactor cycle (Person 1 API integration test). | Gülfem Solak |
 | 2026-12-15 | PET-44: added "Preserved Red commits" – reachability check of every Red SHA, evidence tag names, PET-11 SHA marked missing, five verified Red commits not yet in the table. | Gülfem Solak |
 | 2026-12-15 | PET-79: added DEF-006 (dashboard sign-in) and DEF-007 (history recording) Red/Green cycles. | Gülfem Solak |
+| 2026-12-26 | PET-30: recorded Said Karahasanoğlu's application history Red/Green/Refactor cycle after re-running the tests at each commit; P5 coverage marked Complete. | Gülfem Solak |
