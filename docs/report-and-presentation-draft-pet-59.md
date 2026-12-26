@@ -25,7 +25,7 @@ Integrated pack: [`integrated-progress-report.md`](./integrated-progress-report.
 - First snapshot (PET-51): Review **6/3** over WIP; Ready/In Progress under limits.
 - Week-3 bottleneck (PET-27): named **Review queue** (open PRs waiting approve / conflict-free merge); added Review-queue working-agreement rule.
 - Improvement #2 (PET-77): **PR mergeability check** after open, especially `docs/ai-usage-log.md` conflicts; before/after on PRs #39–#41.
-- Final pack (PET-28): board capture + consolidated metrics (PR #40, awaiting merge at draft time).
+- Final pack (PET-28): board capture + consolidated metrics ([`kanban-final-metrics-2026-12-08.md`](./kanban-final-metrics-2026-12-08.md), PR #40 on `main`).
 - Acceptance automation (PET-78): three CI scenarios for apply→review→approve→place, competing place, unauthorized decision.
 
 ### Presentation talking points (≈3 minutes)
@@ -41,7 +41,8 @@ Integrated pack: [`integrated-progress-report.md`](./integrated-progress-report.
 - [`board-policies.md`](./board-policies.md)
 - [`kanban-metrics-snapshot-2026-12-02.md`](./kanban-metrics-snapshot-2026-12-02.md)
 - [`process-improvement-2-2026-12-08.md`](./process-improvement-2-2026-12-08.md)
-- PET-27 / PET-28 PRs when merged to `main`
+- [`kanban-final-metrics-2026-12-08.md`](./kanban-final-metrics-2026-12-08.md) (PET-28)
+- Single PDF pack: [`final-report.pdf`](./final-report.pdf)
 
 ## Person 1 – Delivery and release (draft for report)
 
@@ -195,3 +196,4 @@ Do not mark PET-59 Done until every row in the ownership map has a real draft or
 | 2026-12-17 | Person 1 section final after v1.0: tag, CI run and release link, independent Windows check (PR #79), updated lesson and talking point 5; ownership map status. | Gülfem Solak |
 | 2026-12-21 | Person 2 Final requirements section and presentation talking points (PET-59). | Ayşe Yılmaz |
 | 2026-12-24 | Person 5 Tests and evidence index section (PET-59); ownership map status. | Said Karahasanoğlu |
+| 2026-12-26 | Assembled all five sections into [`final-report.pdf`](./final-report.pdf). | Ayşegül Yıldız |
