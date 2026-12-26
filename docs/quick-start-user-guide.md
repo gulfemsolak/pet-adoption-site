@@ -104,19 +104,28 @@ A wrong code shows **Staff sign-in is unavailable or the access code is incorrec
    - Status **Submitted**: click **Start review**. The status becomes **Under Review**.
    - Status **Under Review**: type a **Decision reason**, then click
      **Approve** or **Reject**. A reason is required.
+   - Status **Approved**: under **Record pre-placement review**, choose a
+     **Review outcome** (**Cleared** or **Not Cleared**), type a **Review reason**
+     and click **Save review**. Both are required. A new review replaces the
+     earlier one.
 
 ### 4. Finalize a placement
 
-Only an **Approved** application can be placed.
+Only an **Approved** application with a **Cleared** pre-placement review can be placed.
 
 1. Click **Placements**. The page is called **Finalize placement**.
 2. Enter the **Animal ID** and the **Application ID** (the reference). Both are
    long ids such as `5eed0000-0000-4000-8000-0000000000a2`.
 3. Optional: tick **Also record staff approval before finalize (demo helper)**
-   and fill in **Approval reason (optional)** to approve and place in one step.
+   and fill in **Approval reason (optional)** to record the approval here.
+   The pre-placement review is still required.
 4. Click **Finalize placement**.
    - Success: **Placement confirmed for animal …** with a **Confirmed** badge.
    - **Application is not eligible. It must be Approved before finalization.**
+   - **The pre-placement review is missing or incomplete. Staff must record it on
+     the Application status page before finalization.**
+   - **The pre-placement review outcome is Not Cleared. Only a Cleared review
+     allows finalization.**
    - **This animal already has a confirmed placement.**
    - **Animal ID and Application ID must be non-empty GUIDs.**
 
@@ -135,7 +144,7 @@ sign-in** first). The page is called **Staff Dashboard**:
   **Application History**, a staff-only list of decisions with **User**,
   **Date / Time (UTC)**, **Decision** and **Reason**. Type an id in
   **Filter by Application ID:** and click **Filter**; **Clear filter** shows all.
-  Every **Start review**, **Approve** and **Reject** adds one entry (a failed
+  Every **Start review**, **Approve**, **Reject** and saved pre-placement review adds one entry (a failed
   attempt, for example without a reason, adds none). **User** shows the role
   (`Staff`), because everyone signs in with the same access code.
 
@@ -153,6 +162,7 @@ Click **Sign out** at the bottom of **Application review**. You go back to
   `A decision reason is required. (Parameter 'reason')`. Add a reason and try again.
 - **Application History** is kept in memory: it is empty again after the app
   restarts, and it has no entries for decisions made before the restart.
+- Pre-placement reviews are kept in memory: they are lost when the app restarts.
 - Animals and placements are kept in memory: they go back to the fake starting
   data whenever the app restarts. Applications are kept.
 
