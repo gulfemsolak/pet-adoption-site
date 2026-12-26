@@ -13,7 +13,7 @@ match the released pages: it mentions a status filter and an application
 ## Setup
 
 - **Version tested:** commit [`825261c`](https://github.com/gulfemsolak/pet-adoption-site/commit/825261c), run locally with `dotnet run`. The application code (`src/`) is the same as in `v1.0`.
-- **Session:** in person, on the moderator's laptop, in a desktop browser. Browser window size: not recorded.
+- **Session:** in person, on the moderator's laptop, in a desktop browser. The browser was full screen (stated by the moderator) on a 1440×900 display.
 - **Data:** fake data only; 9 applications before Test 1 and 18 during Tests 2 and 3. Each participant in Tests 2 and 3 got two applications of their own, already in `Under Review`, so each had one history entry to inspect.
 - **Help:** the moderator read the task aloud and gave no help. The reference number (Tests 2 and 3) or email address (Test 1) was on the clipboard, ready to paste.
 
@@ -87,7 +87,7 @@ history page, opened the correct application and approved it with a reason.
 |---|---|---|---|
 | Participants unfamiliar with the code | 3 | 3 | 3 |
 | Sample applications | at least 5 | 18 | 18 |
-| Browser window | 1280×720 or larger | not recorded | not recorded |
+| Browser window | 1280×720 or larger | full screen, 1440×900 display | full screen, 1440×900 display |
 | Find the application, inspect its history, record a valid decision | all steps | Yes, 3 / 3 | Yes, 3 / 3 |
 | Task completion | 100% | 100% | 100% |
 | Average time | at most 45 s | 25.1 s, from 2 of 3 times | 25.6 s |
@@ -102,9 +102,8 @@ time is missing.
 ## Limitations
 
 - Test 3 always came after Test 2, so participants already knew the path. A first attempt may take longer; the two recorded first attempts (Test 2) took 27.0 s and 23.2 s.
-- The browser window size was not recorded.
 - The sample is small, and all participants are engineering students, not shelter staff.
 - Two earlier attempts on the same day are not counted:
   - **First attempt:** stopped during Test 2 and restarted from the beginning. The clock was started and interrupted several times (moderator error), and other applications were approved instead of the given one.
   - **Second attempt, Tests 2 and 3 (P1–P3):** all six decisions were correct (averages 14.2 s and 14.5 s), but the application log showed that nobody opened the history page, which the requirement asks for. Tests 2 and 3 were therefore repeated with P4–P6, and the task text was made clearer. Test 1 from this attempt is the one reported above.
-- Whether P1–P3 also took part in the first attempt, and whether P4–P6 had watched an earlier one, was not recorded.
+- According to the moderator, every attempt was done by new participants. Whether anyone had watched an earlier attempt was not recorded.
