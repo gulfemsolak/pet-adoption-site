@@ -15,6 +15,8 @@ public static class PlacementServiceCollectionExtensions
         services.AddSingleton<IApplicationDecisionStore, InMemoryApplicationDecisionStore>();
         services.AddSingleton<AuthorizationService>();
         services.AddSingleton<ApplicationDecisionService>();
+        services.AddSingleton<IPrePlacementReviewStore, InMemoryPrePlacementReviewStore>();
+        services.AddSingleton<PrePlacementReviewService>();
         services.TryAddSingleton<
             IPlacementEligibilityPolicy,
             ApprovedApplicationEligibilityPolicy>();

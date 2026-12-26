@@ -2,6 +2,9 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using PetAdoption.Core.Authorization;
+using PetAdoption.Core.Placement;
 
 namespace PetAdoption.Tests.Placements;
 
@@ -34,6 +37,16 @@ public class FinalizePageTests
         var animalId = Guid.NewGuid();
         var firstApp = Guid.NewGuid();
         var secondApp = Guid.NewGuid();
+        var reviews = factory.Services.GetRequiredService<IPrePlacementReviewStore>();
+        foreach (var applicationId in new[] { firstApp, secondApp })
+        {
+            reviews.Save(new PrePlacementReviewRecord(
+                applicationId,
+                PrePlacementReviewOutcome.Cleared,
+                Role.Staff,
+                "Final check passed.",
+                DateTimeOffset.UtcNow));
+        }
 
         await PostFinalizeAsync(client, animalId, firstApp, seedApproval: true);
         using var second = await PostFinalizeAsync(
