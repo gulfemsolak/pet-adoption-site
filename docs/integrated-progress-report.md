@@ -104,7 +104,7 @@ Synced from the board on **2026-12-17** (after `v1.0` on `7ab476a`). Plan cards 
 | Change | Summary | Evidence |
 |--------|---------|----------|
 | CR-01 | Pre-placement review gate (PLC-SR-04), implemented in PET-21 | [`requirements-change-log.md`](./requirements-change-log.md) |
-| CR-02 | Review outcome + reason, implemented in PET-21; still marked Proposed | Same change log + SRS / traceability updates (PET-45) |
+| CR-02 | Review outcome + reason (PLC-SR-05), accepted by the team on 2026-12-27; implemented in PET-21 (PR #90) | Same change log + SRS / traceability updates (PET-45) |
 
 **Owner check (Ayşe):** confirm CR-01/CR-02 status lines match board (accepted vs implemented). ☐
 

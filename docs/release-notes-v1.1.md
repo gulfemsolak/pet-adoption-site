@@ -22,7 +22,7 @@ documentation and evidence updates merged since `v1.0`.
 | Requirement | Change request | Status in the [change log](https://github.com/gulfemsolak/pet-adoption-site/blob/main/docs/requirements-change-log.md) |
 |---|---|---|
 | PLC-SR-04 | CR-01 | Accepted in simulated customer review. Implemented and tested under PET-21 (2026-12-26). |
-| PLC-SR-05 | CR-02 | Proposed for team review. Implemented and tested together with CR-01 under PET-21 (2026-12-26); no team decision is recorded yet. |
+| PLC-SR-05 | CR-02 | Accepted by the team on 2026-12-27; implemented in PET-21 (PR #90). |
 
 ## Documentation and evidence updates since v1.0
 
