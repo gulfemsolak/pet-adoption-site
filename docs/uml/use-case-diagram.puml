@@ -15,6 +15,7 @@ rectangle "Online Pet Adoption System" {
 
   usecase "Review Adoption Applications" as UC6
   usecase "Approve or Reject Application" as UC7
+  usecase "Record Pre-Placement Review" as UC12
   usecase "Record Placement Status" as UC8
   usecase "View Application History" as UC9
 
@@ -32,11 +33,13 @@ Staff --> UC1
 Staff --> UC2
 Staff --> UC6
 Staff --> UC7
+Staff --> UC12
 Staff --> UC8
 Staff --> UC9
 
 Admin --> UC10
 Admin --> UC11
 Admin --> UC6
+Admin --> UC12
 Admin --> UC9
 @enduml
