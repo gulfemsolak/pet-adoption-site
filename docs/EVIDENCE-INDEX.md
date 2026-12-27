@@ -5,6 +5,8 @@
 - **Requirement / Work Reference:** `TST-04`
 - **Repository:** `gulfemsolak/pet-adoption-site`
 - **Verification Pipeline:** GitHub Actions (`.github/workflows/ci.yml` — `build-test`, `docker-image`, `deploy-test`)
+- **Release for final assessment:** [`v1.1`](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.1), source revision `76889360613d3416f513f1b95c74ff109508c53a`, CI run [52155375360](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/52155375360) (167/167 tests)
+- **Final report:** [`docs/final-report.md`](final-report.md), [`docs/final-report.pdf`](final-report.pdf)
 
 ---
 

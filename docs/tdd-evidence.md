@@ -84,7 +84,7 @@ Red commit stays reachable even if a branch is deleted.
 
 | Card | Red SHA (from the table above) | Author | Reachable from `main`? | Evidence tag |
 |------|-------------------------------|--------|------------------------|--------------|
-| PET-11 | `2e9cf5e` | Ayşe Yılmaz (P2) | Yes; verified on 2026-12-21. The persistence test failed on Red and passed on Green (`dd88973`). See [PR #29](https://github.com/gulfemsolak/pet-adoption-site/pull/29). | `evidence/tdd/PET-11-red` (pending) |
+| PET-11 | `2e9cf5e` | Ayşe Yılmaz (P2) | Yes; verified on 2026-12-21. The persistence test failed on Red and passed on Green (`dd88973`). See [PR #29](https://github.com/gulfemsolak/pet-adoption-site/pull/29). | `evidence/tdd/PET-11-red` |
 | PET-12 | `cd913d9` | Ayşe Yılmaz (P2) | Yes | `evidence/tdd/PET-12-red` |
 | PET-13 | `7b98f84` | Ayşe Yılmaz (P2) | Yes | `evidence/tdd/PET-13-red` |
 | PET-66 | `90803de` | Ayşe Yılmaz (P2) | Yes | `evidence/tdd/PET-66-red` |
@@ -96,6 +96,7 @@ Red commit stays reachable even if a branch is deleted.
 | PET-3 | `60dd004` | Gülfem Solak (P1) | Yes | `evidence/tdd/PET-3-red` |
 | PET-5 | `cd7ca40` | Gülfem Solak (P1) | Yes | `evidence/tdd/PET-5-red` |
 | PET-4 | `caba9a5` | Gülfem Solak (P1) | Yes | `evidence/tdd/PET-4-red` |
+| PET-21 | `1671bbd` | Helin Harman (P3) | Yes; `dotnet test`: Failed 23, Passed 144, Total 167. | `evidence/tdd/PET-21-red` |
 
 ### Red commits on `main` that are not in the cycles table yet
 
@@ -132,3 +133,4 @@ PET-17 rows were added on 2026-12-26).
 | 2026-12-26 | PET-30: recorded Said Karahasanoğlu's application history Red/Green/Refactor cycle after re-running the tests at each commit; P5 coverage marked Complete. | Gülfem Solak |
 | 2026-12-26 | PET-17: recorded the authorization Red/Green cycle after re-running the tests at both commits; P3 coverage marked Complete. | Helin Harman |
 | 2026-12-26 | PET-21: added the pre-placement review Red/Green cycle. | Helin Harman |
+| 2026-12-27 | PET-44: pushed the PET-21 and PET-11 Red evidence tags and added PET-21 to "Preserved Red commits". | Gülfem Solak |
