@@ -49,10 +49,11 @@ def export_pdf(report: str, chrome: str) -> None:
         re.sub(r"```mermaid\n(.*?)```", diagram, report, flags=re.S),
         extensions=["fenced_code"],
     )
-    style = """@page { size: A4; margin: 15mm 17mm; }
-    body { font: 10.5pt/1.43 system-ui, sans-serif; color: #172033; }
-    h1 { font-size: 24pt; } h2 { font-size: 14pt; break-after: avoid; }
-    a { color: #174e87; } p { orphans: 3; widows: 3; }
+    style = """@page { size: A4; margin: 14mm 17mm; }
+    body { font: 10.5pt/1.38 system-ui, sans-serif; color: #172033; }
+    h1 { font-size: 24pt; margin: 0 0 .45em; }
+    h2 { font-size: 14pt; margin: .75em 0 .35em; break-after: avoid; }
+    a { color: #174e87; } p { margin: .45em 0 .7em; orphans: 3; widows: 3; }
     figure { margin: 0 0 1em; break-inside: avoid; }
     svg { width: 100%; max-height: 135px; } svg rect { fill: #eef4fa; stroke: #334155; }
     svg text { text-anchor: middle; font: 14px system-ui, sans-serif; }
