@@ -1,5 +1,7 @@
 # Release notes – v1.0 (PET-44 / OPS-07)
 
+> Newer release: [v1.1 release notes](release-notes-v1.1.md).
+
 First release of the Online Pet Adoption Site course project: animals,
 adoption applications with staff review, placement, a staff dashboard,
 Docker packaging, a test deployment with rollback, and a setup guide that was
