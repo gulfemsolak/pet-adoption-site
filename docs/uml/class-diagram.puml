@@ -28,6 +28,11 @@ enum PlacementStatus {
   CANCELLED
 }
 
+enum PrePlacementReviewOutcome {
+  CLEARED
+  NOT_CLEARED
+}
+
 class User {
   +id: string
   +name: string
@@ -55,6 +60,12 @@ class DecisionRecord {
   +decidedAt: datetime
 }
 
+class PrePlacementReviewRecord {
+  +outcome: PrePlacementReviewOutcome
+  +reason: string
+  +reviewedAt: datetime
+}
+
 class Placement {
   +id: string
   +status: PlacementStatus
@@ -65,6 +76,8 @@ User "1" --> "0..*" AdoptionApplication : submits >
 Animal "1" --> "0..*" AdoptionApplication : receives >
 AdoptionApplication "1" --> "0..*" DecisionRecord : has >
 User "1" --> "0..*" DecisionRecord : records >
+AdoptionApplication "1" --> "0..1" PrePlacementReviewRecord : has latest >
+User "1" --> "0..*" PrePlacementReviewRecord : records >
 AdoptionApplication "0..1" --> "0..1" Placement : leads to >
 Animal "1" --> "0..1" Placement : finalized in >
 @enduml
