@@ -16,3 +16,4 @@
 
 - **Scope boundary:** Covers application decision authorization (`AUTH-03`) alongside the staff decision workflow; does not implement decision logic or define placement state transitions.
 - **Explicit denials:** Any `Applicant` attempt to call or trigger approve/reject actions is denied (`Unauthorized`).
+- **Pre-placement review (`PET-21`):** only `Staff` or `Admin` may record the `Cleared` / `Not Cleared` review outcome, with a non-empty reason; an `Applicant` or unauthenticated caller is denied and the stored review is unchanged.

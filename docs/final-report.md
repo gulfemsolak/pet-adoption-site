@@ -1,14 +1,14 @@
 # Online Pet Adoption Site
 
-**Final Project Report — working draft**
+**Final Project Report**
 
 **Team:** Gülfem Solak (delivery), Ayşe Yılmaz (requirements), Helin Harman (architecture), Ayşegül Yıldız (process and coordination), Said Karahasanoğlu (testing)
 
-**Draft date:** 26 December 2026
+**Date:** 27 December 2026
 
 **Repository:** [GitHub](https://github.com/gulfemsolak/pet-adoption-site) · **Project board:** [Jira](https://aysegulyildizy.atlassian.net/jira/software/projects/PET/boards/1)
 
-**Latest published version:** [v1.0](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.0) (`7ab476a`). The submission version will be recorded after [PET-21 / PR #90](https://github.com/gulfemsolak/pet-adoption-site/pull/90) is merged and a new release is published.
+**Submission version:** [v1.1](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.1) (`7688936`).
 
 ## 2. Product scope
 
@@ -18,7 +18,7 @@ Shelter staff need a consistent way to publish available animals, track adoption
 
 Ayşe’s SRS baseline links each requirement to Jira, design and verification. A scenario walkthrough clarified the required fields (animal, email and reason), which animals accept applications, and when applicants can withdraw. Valid requests receive a reference number and are stored in SQLite; invalid requests receive field errors, and a second active request for the same applicant and animal is rejected.
 
-[CR-01](https://github.com/gulfemsolak/pet-adoption-site/blob/main/docs/requirements-change-log.md#cr-01-pre-placement-review) was accepted in the simulated shelter-manager review: staff must complete an additional review before confirming placement. [CR-02](https://github.com/gulfemsolak/pet-adoption-site/blob/main/docs/requirements-change-log.md#cr-02-pre-placement-review-outcome-and-reason) proposes a `Cleared` or `Not Cleared` outcome with a non-blank reason; only `Cleared` satisfies the proposed gate. The v1.0 policy checks application approval; PET-21 adds the separate gate and is pending merge in this draft. The [simulated customer decision](https://github.com/gulfemsolak/pet-adoption-site/blob/main/docs/customer-approval.md) accepted the SRS baseline, not the running application unconditionally.
+[CR-01](https://github.com/gulfemsolak/pet-adoption-site/blob/main/docs/requirements-change-log.md#cr-01-pre-placement-review) added an authorized pre-placement review (`PLC-SR-04`) and was accepted in the simulated shelter-manager review. [CR-02](https://github.com/gulfemsolak/pet-adoption-site/blob/main/docs/requirements-change-log.md#cr-02-pre-placement-review-outcome-and-reason) required staff to record Cleared or Not Cleared with a non-blank reason (PLC-SR-05). The team accepted it on 2026-12-27. Both changes were implemented in PET-21 ([PR gulfemsolak/pet-adoption-site#90](https://github.com/gulfemsolak/pet-adoption-site/pull/90)) and released in v1.1: placement is blocked unless a Cleared review with a reason is recorded.
 
 ## 4. Architecture and key decisions
 
@@ -47,19 +47,20 @@ Ayşegül tracked Kanban WIP against limits of Ready 6, In Progress 5 and Review
 
 ## 6. Testing outcomes
 
-Said’s test evidence covers the application lifecycle, duplicate active submissions, competing placement attempts, and denial of unauthorized decisions. CI publishes xUnit results and coverage. PET-33 separately confirmed that the existing uniqueness test failed when the duplicate-placement guard was removed in an isolated copy; restoring it made the test and the full baseline suite pass (**145/145** on `6a7837e`). The submission test total will be taken from CI on the newly tagged release, not from the baseline or the unmerged PR.
+Said’s test evidence covers the application lifecycle, duplicate active submissions, competing placement attempts, and denial of unauthorized decisions. The [v1.1 release-base CI run](https://github.com/gulfemsolak/pet-adoption-site/actions/runs/52151877388) passed **167/167 tests** on `383bcca`, including the PET-21 review gate. PET-33 separately confirmed that the uniqueness test failed when the duplicate-placement guard was removed in an isolated copy; restoring it made the test and the full baseline suite pass (**145/145** on `6a7837e`).
 
 In the 26 December [usability evaluation](https://github.com/gulfemsolak/pet-adoption-site/blob/main/docs/usability-evaluation.md), all three participants completed the reject task with no critical navigation errors and a mean time of **25.6 seconds** against a **45-second** target. All three completed the approve task too, but one time was missing, so only the reject task was counted as a pass for `NFR-USA-01`.
 
 ## 7. Delivery and release
 
-Gülfem’s delivery workflow uses reviewed pull requests and GitHub Actions to build and test the code, build a SHA-tagged Docker image, and deploy that same image to a test container for smoke checks. `/health` reports the commit version. A rollback rehearsal restored the last known good image in three seconds and preserved the data volume. The setup guide was tried on macOS and Ubuntu and independently checked on Windows. The [v1.0 release notes](https://github.com/gulfemsolak/pet-adoption-site/blob/main/docs/release-notes-v1.0.md) record this baseline; the submission release and its CI run will be linked after publication.
+Gülfem’s delivery workflow uses reviewed pull requests and GitHub Actions to build and test the code, build a SHA-tagged Docker image, and deploy that same image to a test container for smoke checks. `/health` reports the commit version. A rollback rehearsal restored the last known good image in three seconds and preserved the data volume. The setup guide was tried on macOS and Ubuntu and independently checked on Windows. The [v1.1 release notes](https://github.com/gulfemsolak/pet-adoption-site/blob/main/docs/release-notes-v1.1.md) explain what changed since v1.0.
 
 ## 8. Limitations
 
 - The MVP excludes advanced reporting, profile editing, attachments and additional approval stages. It was verified in a test deployment.
 - The usability sample was small, consisted of engineering students rather than shelter staff, and participants completed rejection after practicing the same path for approval.
-- Submission timing (`APP-NFR-01`) and full authorization coverage (`AUTH-NFR-01`) are still listed as pending in the [traceability matrix](https://github.com/gulfemsolak/pet-adoption-site/blob/main/docs/requirements-traceability-matrix.md). Before export, recheck those items, the PET-21 implementation and CR-02 decision status against the release.
+- Pre-placement reviews are stored in memory and lost on restart.
+- Submission timing (`APP-NFR-01`) and full authorization coverage (`AUTH-NFR-01`) are still listed as pending in the [traceability matrix](https://github.com/gulfemsolak/pet-adoption-site/blob/main/docs/requirements-traceability-matrix.md).
 
 ## 9. Links
 

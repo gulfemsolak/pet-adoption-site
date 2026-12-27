@@ -6,7 +6,7 @@ Automated in CI via [`MainWorkflowAcceptanceTests`](../tests/PetAdoption.Tests/A
 
 | # | Scenario | Requirement IDs | Test method |
 |---|----------|-----------------|-------------|
-| 1 | apply → review → approve → place | APP-UR-01, APP-SR-03, PLC-UR-01, PLC-SR-01 | `Scenario_ApplyReviewApprovePlace_ConfirmsPlacement` |
+| 1 | apply → review → approve → pre-placement review (PET-21) → place | APP-UR-01, APP-SR-03, PLC-UR-01, PLC-SR-01, PLC-SR-04 | `Scenario_ApplyReviewApprovePlace_ConfirmsPlacement` |
 | 2 | competing placement (second finalize conflicts) | PLC-SR-02, PLC-NFR-01 | `Scenario_CompetingPlacement_SecondRequestConflicts` |
 | 3 | unauthorized decision denied; status unchanged | AUTH-SR-02, AUTH-UR-01 | `Scenario_UnauthorizedDecision_IsDeniedAndLeavesStatusUnchanged` |
 

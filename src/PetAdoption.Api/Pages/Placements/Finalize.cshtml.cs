@@ -74,10 +74,16 @@ public class FinalizeModel(
             ResultStatus = "error";
             return Page();
         }
-        catch (IneligiblePlacementApplicationException)
+        catch (IneligiblePlacementApplicationException exception)
         {
-            ErrorMessage =
-                "Application is not eligible. It must be Approved before finalization.";
+            ErrorMessage = exception.Reason switch
+            {
+                PlacementBlockReason.ReviewMissing =>
+                    "The pre-placement review is missing or incomplete. Staff must record it on the Application status page before finalization.",
+                PlacementBlockReason.ReviewNotCleared =>
+                    "The pre-placement review outcome is Not Cleared. Only a Cleared review allows finalization.",
+                _ => "Application is not eligible. It must be Approved before finalization."
+            };
             ResultStatus = "error";
             return Page();
         }

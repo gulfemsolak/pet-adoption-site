@@ -80,6 +80,7 @@ All controlled failure exercises, fault injection tests, and genuine defect repr
 | Container & Compose Packaging | [`Dockerfile`](../Dockerfile), [`compose.yaml`](../compose.yaml), [`global.json`](../global.json) | Reproducible `.NET 10.0` container build and deployment |
 | Operational & Smoke Scripts | [`scripts/deploy-test.sh`](../scripts/deploy-test.sh), [`scripts/smoke-test.sh`](../scripts/smoke-test.sh), [`scripts/rollback-test.sh`](../scripts/rollback-test.sh), [`scripts/reset-data.sh`](../scripts/reset-data.sh), [`scripts/reset-data.ps1`](../scripts/reset-data.ps1), [`scripts/check-fake-data.sh`](../scripts/check-fake-data.sh) | Automated deployment, health verification, rollback, and test data reset |
 | Operations, Deployment & Rollback Logs | [`docs/operations-guide.md`](operations-guide.md), [`docs/quick-start-user-guide.md`](quick-start-user-guide.md), [`docs/setup-guide-trials.md`](setup-guide-trials.md), [`docs/deployment-log.md`](deployment-log.md), [`docs/rollback-rehearsal.md`](rollback-rehearsal.md) | Deployment and recovery verification evidence |
+| Release Notes | [`docs/release-notes-v1.1.md`](release-notes-v1.1.md), [`docs/release-notes-v1.0.md`](release-notes-v1.0.md) | Release identity, changes, and known issues per version (`PET-44`) |
 
 ### 3.4 Project Governance, Kanban Metrics & Delivery Package
 | Artifact | Repository Path | Scope / Reference |

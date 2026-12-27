@@ -95,7 +95,7 @@ Synced from the board on **2026-12-17** (after `v1.0` on `7ab476a`). Plan cards 
 | PET-77 | **Done** — [`process-improvement-2-2026-12-08.md`](./process-improvement-2-2026-12-08.md) |
 | PET-78 | **Done** — [`acceptance-scenarios-pet-78.md`](./acceptance-scenarios-pet-78.md) + CI acceptance tests |
 | PET-4, PET-7, PET-31, PET-32, PET-34, PET-41 | **Done** on Jira (listing UI, deploy/health, dashboard/history path, coverage, evidence index, Docker) — no longer Backlog |
-| PET-59 report sections | All five person sections are on `main` ([`report-and-presentation-draft-pet-59.md`](./report-and-presentation-draft-pet-59.md)). Consolidated [English draft](./final-report.md); PDF export waits for PET-21 and the next release. |
+| PET-59 report sections | All five person sections are on `main` ([`report-and-presentation-draft-pet-59.md`](./report-and-presentation-draft-pet-59.md)). Consolidated [English report](./final-report.md) and [v1.1 submission PDF](./final-report.pdf). |
 | Evidence tags | Annotated `evidence/tdd/<card>-red` tags are on the remote for the Red SHAs listed in [`tdd-evidence.md`](./tdd-evidence.md) |
 | SRS deferred features | Advanced reporting, self-service profile edits, multi-stage approvals beyond CR-01/02 (out of MVP) |
 
@@ -103,8 +103,8 @@ Synced from the board on **2026-12-17** (after `v1.0` on `7ab476a`). Plan cards 
 
 | Change | Summary | Evidence |
 |--------|---------|----------|
-| CR-01 | Pre-placement review gate (PLC-SR-04) | [`requirements-change-log.md`](./requirements-change-log.md) |
-| CR-02 | Review outcome + reason | Same change log + SRS / traceability updates (PET-45) |
+| CR-01 | Pre-placement review gate (PLC-SR-04), implemented in PET-21 | [`requirements-change-log.md`](./requirements-change-log.md) |
+| CR-02 | Review outcome + reason (PLC-SR-05), accepted by the team on 2026-12-27; implemented in PET-21 (PR #90) | Same change log + SRS / traceability updates (PET-45) |
 
 **Owner check (Ayşe):** confirm CR-01/CR-02 status lines match board (accepted vs implemented). ☐
 

@@ -42,7 +42,7 @@ Integrated pack: [`integrated-progress-report.md`](./integrated-progress-report.
 - [`kanban-metrics-snapshot-2026-12-02.md`](./kanban-metrics-snapshot-2026-12-02.md)
 - [`process-improvement-2-2026-12-08.md`](./process-improvement-2-2026-12-08.md)
 - [`kanban-final-metrics-2026-12-08.md`](./kanban-final-metrics-2026-12-08.md) (PET-28)
-- Consolidated English report: [`final-report.md`](./final-report.md). Export to PDF after PET-21 merges and the next release is published.
+- Consolidated English report: [`final-report.md`](./final-report.md) and [submission PDF](./final-report.pdf) for [v1.1](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.1).
 
 ## Person 1 – Delivery and release (draft for report)
 
@@ -108,7 +108,7 @@ All models are in [`docs/uml/`](./uml/README.md):
 | State | DES-04 / PET-20 | [`state-diagrams.md`](./uml/state-diagrams.md) | Application lifecycle (`Submitted → UnderReview → Approved / Rejected / Withdrawn`) and placement lifecycle with the PET-69 `Pending → UnderReview → Confirmed` review step |
 | Sequence | DES-03 / PET-19, PET-69 | [`sequence-diagram.md`](./uml/sequence-diagram.md) | Normal and unauthorized/blank-reason review flows, plus the placement review sequence |
 
-Implementation refined the models in two places, recorded in [`architecture.md` §4](./architecture.md#4-alignment-with-uml-design-artifacts-docsuml): the conceptual `User` class became role checks (`Role`, `ProtectedAction`), and persistence is split into separate stores. The placement `UnderReview` state from PET-69 is a design for CR-01 / CR-02; in the v1.0 code `PlacementStatus` is still `Pending / Confirmed / Cancelled`.
+Implementation refined the models in two places, recorded in [`architecture.md` §4](./architecture.md#4-alignment-with-uml-design-artifacts-docsuml): the conceptual `User` class became role checks (`Role`, `ProtectedAction`), and persistence is split into separate stores. The placement `UnderReview` state from PET-69 is a design for CR-01 / CR-02; in the v1.0 code `PlacementStatus` is still `Pending / Confirmed / Cancelled`. PET-21 added the review after v1.0 as a separate record checked by the eligibility policy, so `PlacementStatus` did not change.
 
 ### Auth
 
@@ -174,14 +174,14 @@ SRS revision 1.0 defines the applicant and shelter workflows and links each requ
 
 ### Change requests and customer decision
 
-[CR-01](./requirements-change-log.md#cr-01-pre-placement-review) added an authorized pre-placement review (`PLC-SR-04`) and was accepted in the simulated shelter-manager review. [CR-02](./requirements-change-log.md#cr-02-pre-placement-review-outcome-and-reason) proposed that staff record Cleared or Not Cleared with a non-blank reason (`PLC-SR-05`). Only a recorded Cleared decision with a reason would satisfy the proposed gate. The v1.0 placement eligibility policy checks application approval. The separate review gate and its outcome-and-reason checks are recorded as planned verification in the [traceability matrix](./requirements-traceability-matrix.md#placement).
+[CR-01](./requirements-change-log.md#cr-01-pre-placement-review) added an authorized pre-placement review (`PLC-SR-04`) and was accepted in the simulated shelter-manager review. [CR-02](./requirements-change-log.md#cr-02-pre-placement-review-outcome-and-reason) required staff to record Cleared or Not Cleared with a non-blank reason (PLC-SR-05). The team accepted it on 2026-12-27. Both changes were implemented in PET-21 ([PR gulfemsolak/pet-adoption-site#90](https://github.com/gulfemsolak/pet-adoption-site/pull/90)) and released in v1.1: placement is blocked unless a Cleared review with a reason is recorded.
 
-In [PET-46](./customer-approval.md), the simulated shelter manager accepted [SRS 1.0](./SRS.md) as the requirements baseline. Acceptance of the working application remained conditional on demonstrating the pre-placement review gate and supplying the requested performance and authorization evidence. The [release notes](./release-notes-v1.0.md#quality-evidence) record animal-list timing. The traceability matrix still lists submission timing (`APP-NFR-01`) and full authorization coverage (`AUTH-NFR-01`) as pending measurements.
+In [PET-46](./customer-approval.md), the simulated shelter manager accepted [SRS 1.0](./SRS.md) as the requirements baseline. That decision did not constitute unconditional acceptance of the running application. The [release notes](./release-notes-v1.0.md#quality-evidence) record animal-list timing. The traceability matrix still lists submission timing (`APP-NFR-01`) and full authorization coverage (`AUTH-NFR-01`) as pending measurements.
 
 ### Presentation talking points (≈3 minutes)
 
 1. Walk through a valid submission, its reference number and the staff status view. Show how one requirement links to its Jira card and test.
-2. Explain how CR-01 and CR-02 changed the placement requirements and identify the review-gate verification that remained open.
+2. Explain how CR-01 and CR-02 changed the placement requirements and point to the PET-21 verification.
 3. Distinguish the simulated approval of the SRS baseline from acceptance of the running application.
 
 Do not mark PET-59 Done until every row in the ownership map has a real draft or an explicit “deferred with reason” note agreed by the team.
