@@ -1,0 +1,17 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  PetAdoption.Core -> /private/tmp/pet-adoption-pet-33-copy/src/PetAdoption.Core/bin/Debug/net10.0/PetAdoption.Core.dll
+  PetAdoption.Api -> /private/tmp/pet-adoption-pet-33-copy/src/PetAdoption.Api/bin/Debug/net10.0/PetAdoption.Api.dll
+  PetAdoption.Tests -> /private/tmp/pet-adoption-pet-33-copy/tests/PetAdoption.Tests/bin/Debug/net10.0/PetAdoption.Tests.dll
+Test run for /private/tmp/pet-adoption-pet-33-copy/tests/PetAdoption.Tests/bin/Debug/net10.0/PetAdoption.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.29]     PetAdoption.Tests.Placement.PlacementFinalizationServiceTests.FinalizeAsync_WhenAnimalAlreadyHasConfirmedPlacement_RejectsDuplicate [FAIL]
+  Failed PetAdoption.Tests.Placement.PlacementFinalizationServiceTests.FinalizeAsync_WhenAnimalAlreadyHasConfirmedPlacement_RejectsDuplicate [10 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(PetAdoption.Core.Placement.DuplicateConfirmedPlacementException)
+  Stack Trace:
+     at PetAdoption.Tests.Placement.PlacementFinalizationServiceTests.FinalizeAsync_WhenAnimalAlreadyHasConfirmedPlacement_RejectsDuplicate() in /private/tmp/pet-adoption-pet-33-copy/tests/PetAdoption.Tests/Placement/PlacementFinalizationServiceTests.cs:line 53
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 29 ms - PetAdoption.Tests.dll (net10.0)

@@ -25,7 +25,7 @@ Integrated pack: [`integrated-progress-report.md`](./integrated-progress-report.
 - First snapshot (PET-51): Review **6/3** over WIP; Ready/In Progress under limits.
 - Week-3 bottleneck (PET-27): named **Review queue** (open PRs waiting approve / conflict-free merge); added Review-queue working-agreement rule.
 - Improvement #2 (PET-77): **PR mergeability check** after open, especially `docs/ai-usage-log.md` conflicts; before/after on PRs #39–#41.
-- Final pack (PET-28): board capture + consolidated metrics (PR #40, awaiting merge at draft time).
+- Final pack (PET-28): board capture + consolidated metrics ([`kanban-final-metrics-2026-12-08.md`](./kanban-final-metrics-2026-12-08.md), PR #40 on `main`).
 - Acceptance automation (PET-78): three CI scenarios for apply→review→approve→place, competing place, unauthorized decision.
 
 ### Presentation talking points (≈3 minutes)
@@ -41,7 +41,8 @@ Integrated pack: [`integrated-progress-report.md`](./integrated-progress-report.
 - [`board-policies.md`](./board-policies.md)
 - [`kanban-metrics-snapshot-2026-12-02.md`](./kanban-metrics-snapshot-2026-12-02.md)
 - [`process-improvement-2-2026-12-08.md`](./process-improvement-2-2026-12-08.md)
-- PET-27 / PET-28 PRs when merged to `main`
+- [`kanban-final-metrics-2026-12-08.md`](./kanban-final-metrics-2026-12-08.md) (PET-28)
+- Consolidated English report: [`final-report.md`](./final-report.md) and [submission PDF](./final-report.pdf) for [v1.1](https://github.com/gulfemsolak/pet-adoption-site/releases/tag/v1.1).
 
 ## Person 1 – Delivery and release (draft for report)
 
@@ -173,14 +174,14 @@ SRS revision 1.0 defines the applicant and shelter workflows and links each requ
 
 ### Change requests and customer decision
 
-[CR-01](./requirements-change-log.md#cr-01-pre-placement-review) added an authorized pre-placement review (`PLC-SR-04`) and was accepted in the simulated shelter-manager review. [CR-02](./requirements-change-log.md#cr-02-pre-placement-review-outcome-and-reason) proposed that staff record Cleared or Not Cleared with a non-blank reason (`PLC-SR-05`). Only a recorded Cleared decision with a reason would satisfy the proposed gate. The v1.0 placement eligibility policy checks application approval. The separate review gate and its outcome-and-reason checks are recorded as planned verification in the [traceability matrix](./requirements-traceability-matrix.md#placement).
+[CR-01](./requirements-change-log.md#cr-01-pre-placement-review) added an authorized pre-placement review (`PLC-SR-04`) and was accepted in the simulated shelter-manager review. [CR-02](./requirements-change-log.md#cr-02-pre-placement-review-outcome-and-reason) required staff to record Cleared or Not Cleared with a non-blank reason (PLC-SR-05). The team accepted it on 2026-12-27. Both changes were implemented in PET-21 ([PR gulfemsolak/pet-adoption-site#90](https://github.com/gulfemsolak/pet-adoption-site/pull/90)) and released in v1.1: placement is blocked unless a Cleared review with a reason is recorded.
 
-In [PET-46](./customer-approval.md), the simulated shelter manager accepted [SRS 1.0](./SRS.md) as the requirements baseline. Acceptance of the working application remained conditional on demonstrating the pre-placement review gate and supplying the requested performance and authorization evidence. The [release notes](./release-notes-v1.0.md#quality-evidence) record animal-list timing. The traceability matrix still lists submission timing (`APP-NFR-01`) and full authorization coverage (`AUTH-NFR-01`) as pending measurements.
+In [PET-46](./customer-approval.md), the simulated shelter manager accepted [SRS 1.0](./SRS.md) as the requirements baseline. That decision did not constitute unconditional acceptance of the running application. The [release notes](./release-notes-v1.0.md#quality-evidence) record animal-list timing. The traceability matrix still lists submission timing (`APP-NFR-01`) and full authorization coverage (`AUTH-NFR-01`) as pending measurements.
 
 ### Presentation talking points (≈3 minutes)
 
 1. Walk through a valid submission, its reference number and the staff status view. Show how one requirement links to its Jira card and test.
-2. Explain how CR-01 and CR-02 changed the placement requirements and identify the review-gate verification that remained open.
+2. Explain how CR-01 and CR-02 changed the placement requirements and point to the PET-21 verification.
 3. Distinguish the simulated approval of the SRS baseline from acceptance of the running application.
 
 Do not mark PET-59 Done until every row in the ownership map has a real draft or an explicit “deferred with reason” note agreed by the team.
@@ -195,3 +196,4 @@ Do not mark PET-59 Done until every row in the ownership map has a real draft or
 | 2026-12-17 | Person 1 section final after v1.0: tag, CI run and release link, independent Windows check (PR #79), updated lesson and talking point 5; ownership map status. | Gülfem Solak |
 | 2026-12-21 | Person 2 Final requirements section and presentation talking points (PET-59). | Ayşe Yılmaz |
 | 2026-12-24 | Person 5 Tests and evidence index section (PET-59); ownership map status. | Said Karahasanoğlu |
+| 2026-12-26 | Consolidated all five sections in [`final-report.md`](./final-report.md); PDF deferred until the next release. | Ayşegül Yıldız |
