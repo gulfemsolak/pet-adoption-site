@@ -42,7 +42,7 @@ Integrated pack: [`integrated-progress-report.md`](./integrated-progress-report.
 - [`kanban-metrics-snapshot-2026-12-02.md`](./kanban-metrics-snapshot-2026-12-02.md)
 - [`process-improvement-2-2026-12-08.md`](./process-improvement-2-2026-12-08.md)
 - [`kanban-final-metrics-2026-12-08.md`](./kanban-final-metrics-2026-12-08.md) (PET-28)
-- Single PDF pack: [`final-report.pdf`](./final-report.pdf)
+- Consolidated English report: [`final-report.md`](./final-report.md). Export to PDF after PET-21 merges and the next release is published.
 
 ## Person 1 – Delivery and release (draft for report)
 
@@ -196,4 +196,4 @@ Do not mark PET-59 Done until every row in the ownership map has a real draft or
 | 2026-12-17 | Person 1 section final after v1.0: tag, CI run and release link, independent Windows check (PR #79), updated lesson and talking point 5; ownership map status. | Gülfem Solak |
 | 2026-12-21 | Person 2 Final requirements section and presentation talking points (PET-59). | Ayşe Yılmaz |
 | 2026-12-24 | Person 5 Tests and evidence index section (PET-59); ownership map status. | Said Karahasanoğlu |
-| 2026-12-26 | Assembled all five sections into [`final-report.pdf`](./final-report.pdf). | Ayşegül Yıldız |
+| 2026-12-26 | Consolidated all five sections in [`final-report.md`](./final-report.md); PDF deferred until the next release. | Ayşegül Yıldız |
