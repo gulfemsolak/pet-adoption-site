@@ -41,13 +41,14 @@ This review is a simulated course-project exercise using stakeholder roles.
 | Recorded on | 2026-12-06 |
 | Owner | Ayşe Yılmaz, Person 2 |
 | Work reference | [PET-45 / REQ-04](https://aysegulyildizy.atlassian.net/browse/PET-45), Week 4 |
-| Status | Proposed for team review. Implemented and tested together with CR-01 under PET-21 (2026-12-26); no team decision is recorded yet. |
+| Decision date | 2026-12-27 |
+| Status | Accepted by the team on 2026-12-27; implemented in PET-21 (PR #90) |
 | Requirement impact | New PLC-SR-05, which specifies the outcome and reason for the review required by PLC-SR-04 |
 | Reason | A review marked complete can represent either a favorable or an unfavorable decision. A recorded outcome and reason let staff explain why a placement was permitted or blocked. |
 
 ### Requirement change
 
-CR-01 requires authorized staff to complete a pre-placement review. CR-02 proposes that staff record an explicit outcome, `Cleared` or `Not Cleared`, and a non-blank reason for that outcome. A submission with a missing outcome or a blank or whitespace-only reason is rejected and retains any existing review record. Only a recorded `Cleared` outcome with a reason satisfies this review gate. Other placement eligibility and uniqueness rules still apply.
+CR-01 requires authorized staff to complete a pre-placement review. CR-02 requires that staff record an explicit outcome, `Cleared` or `Not Cleared`, and a non-blank reason for that outcome. A submission with a missing outcome or a blank or whitespace-only reason is rejected and retains any existing review record. Only a recorded `Cleared` outcome with a reason satisfies this review gate. Other placement eligibility and uniqueness rules still apply.
 
 ### Design and verification impact
 
