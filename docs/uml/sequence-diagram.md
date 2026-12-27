@@ -104,3 +104,5 @@ sequenceDiagram
 ## Change Note (`PET-69` / `NEW-06`)
 
 Added the placement review sequence (Pending -> UnderReview -> Confirmed) so authorized Staff/Admin must complete an explicit review step before confirming a placement and marking the animal Adopted.
+
+**Implementation note (`PET-21`):** in the code the review is recorded by `PrePlacementReviewService` as a separate record, and `ApprovedApplicationEligibilityPolicy` checks it at confirmation. There is no stored `UnderReview` placement state.

@@ -6,6 +6,7 @@ using PetAdoption.Core;
 using PetAdoption.Core.Applications;
 using PetAdoption.Core.Authorization;
 using PetAdoption.Core.Decisions;
+using PetAdoption.Core.Placement;
 
 namespace PetAdoption.Api.Pages.Applications;
 
@@ -14,6 +15,8 @@ public sealed class StatusModel(
     IApplicationStore store,
     ApplicationWorkflow workflow,
     ApplicationDecisionService decisions,
+    PrePlacementReviewService reviews,
+    IPrePlacementReviewStore reviewStore,
     ApplicationReceiptAccess receiptAccess,
     ApplicationHistoryService history,
     TimeProvider timeProvider) : PageModel
@@ -25,6 +28,13 @@ public sealed class StatusModel(
     [StringLength(1000, ErrorMessage = "Use 1,000 characters or fewer for the decision reason.")]
     public string? DecisionReason { get; set; }
 
+    [BindProperty]
+    public PrePlacementReviewOutcome? ReviewOutcome { get; set; }
+
+    [BindProperty]
+    [StringLength(1000, ErrorMessage = "Use 1,000 characters or fewer for the review reason.")]
+    public string? ReviewReason { get; set; }
+
     private Role? StaffRole => User.IsInRole(nameof(Role.Admin)) ? Role.Admin
         : User.IsInRole(nameof(Role.Staff)) ? Role.Staff : null;
 
@@ -33,6 +43,17 @@ public sealed class StatusModel(
 
     public bool CanDecide => StaffRole.HasValue
         && ApplicationStatus.CanTransition(Application.Status, ApplicationStatus.Approved);
+
+    public bool CanRecordReview => StaffRole.HasValue
+        && Application.Status == ApplicationStatus.Approved;
+
+    /// <summary>The latest pre-placement review; shown to staff only.</summary>
+    public PrePlacementReviewRecord? Review => StaffRole.HasValue
+        ? reviewStore.GetLatest(Application.Id)
+        : null;
+
+    public static string Display(PrePlacementReviewOutcome outcome) =>
+        outcome == PrePlacementReviewOutcome.NotCleared ? "Not Cleared" : outcome.ToString();
 
     public bool CanWithdraw => receiptAccess.Owns(HttpContext, Application.Id)
         && ApplicationStatus.CanTransition(Application.Status, ApplicationStatus.Withdrawn);
@@ -49,13 +70,45 @@ public sealed class StatusModel(
     }
 
     public IActionResult OnPostStartReview(Guid id) =>
-        RunStaffAction(id, ApplicationStatus.UnderReview, _ => workflow.Transition(Application, ApplicationStatus.UnderReview));
+        RunStaffAction(id, ApplicationStatus.UnderReview, _ => workflow.Transition(Application, ApplicationStatus.UnderReview), DecisionReason);
 
     public IActionResult OnPostApprove(Guid id) =>
-        RunStaffAction(id, ApplicationStatus.Approved, role => decisions.Approve(id.ToString("D"), role, DecisionReason ?? ""));
+        RunStaffAction(id, ApplicationStatus.Approved, role => decisions.Approve(id.ToString("D"), role, DecisionReason ?? ""), DecisionReason);
 
     public IActionResult OnPostReject(Guid id) =>
-        RunStaffAction(id, ApplicationStatus.Rejected, role => decisions.Reject(id.ToString("D"), role, DecisionReason ?? ""));
+        RunStaffAction(id, ApplicationStatus.Rejected, role => decisions.Reject(id.ToString("D"), role, DecisionReason ?? ""), DecisionReason);
+
+    public IActionResult OnPostRecordReview(Guid id)
+    {
+        if (!StaffRole.HasValue || store.Get(id) is not { } application)
+        {
+            return NotFound();
+        }
+
+        if (application.Status != ApplicationStatus.Approved)
+        {
+            Application = application;
+            ErrorMessage = "Only an Approved application can have a pre-placement review.";
+            Response.StatusCode = StatusCodes.Status409Conflict;
+            return Page();
+        }
+
+        if (ReviewOutcome is null)
+        {
+            ModelState.AddModelError(nameof(ReviewOutcome), "A review outcome is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(ReviewReason))
+        {
+            ModelState.AddModelError(nameof(ReviewReason), "A review reason is required.");
+        }
+
+        return RunStaffAction(
+            id,
+            $"Pre-placement review: {Display(ReviewOutcome.GetValueOrDefault())}",
+            role => reviews.Record(id, role, ReviewOutcome, ReviewReason),
+            ReviewReason);
+    }
 
     public IActionResult OnPostWithdraw(Guid id)
     {
@@ -67,7 +120,7 @@ public sealed class StatusModel(
         return ChangeStatus(id, () => workflow.Transition(Application, ApplicationStatus.Withdrawn));
     }
 
-    private IActionResult RunStaffAction(Guid id, string decision, Action<Role> action)
+    private IActionResult RunStaffAction(Guid id, string decision, Action<Role> action, string? reason)
     {
         if (StaffRole is not { } role)
         {
@@ -78,7 +131,7 @@ public sealed class StatusModel(
         // sign-in has no user name, so the role is shown as the actor.
         var actor = string.IsNullOrWhiteSpace(User.Identity?.Name) ? role.ToString() : User.Identity.Name;
         return ChangeStatus(id, () => action(role), () => history.RecordDecision(
-            id.ToString("D"), actor, role.ToString(), decision, DecisionReason, timeProvider.GetUtcNow()));
+            id.ToString("D"), actor, role.ToString(), decision, reason, timeProvider.GetUtcNow()));
     }
 
     private IActionResult ChangeStatus(Guid id, Action change, Action? afterChange = null)

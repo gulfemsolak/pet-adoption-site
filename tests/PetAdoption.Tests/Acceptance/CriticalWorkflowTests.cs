@@ -13,8 +13,9 @@ public sealed class CriticalWorkflowTests
     {
         var applicationStore = new TestApplicationStore();
         var decisionStore = new InMemoryApplicationDecisionStore();
+        var reviewStore = new InMemoryPrePlacementReviewStore();
         var workflow = new ApplicationWorkflow(applicationStore);
-        var eligibilityPolicy = new ApprovedApplicationEligibilityPolicy(decisionStore);
+        var eligibilityPolicy = new ApprovedApplicationEligibilityPolicy(decisionStore, reviewStore);
         var placementRepository = new InMemoryPlacementRepository();
         var finalizationService = new PlacementFinalizationService(eligibilityPolicy, placementRepository);
 
@@ -42,6 +43,12 @@ public sealed class CriticalWorkflowTests
             Role.Staff,
             "Verified home environment and references.",
             DateTimeOffset.UtcNow));
+        reviewStore.Save(new PrePlacementReviewRecord(
+            applicationId,
+            PrePlacementReviewOutcome.Cleared,
+            Role.Staff,
+            "Final check passed.",
+            DateTimeOffset.UtcNow));
 
         var confirmedAt = new DateTimeOffset(2026, 12, 15, 19, 0, 0, TimeSpan.Zero);
         var placement = await finalizationService.FinalizeAsync(animalId, applicationId, confirmedAt);
@@ -67,6 +74,12 @@ public sealed class CriticalWorkflowTests
             Role.Staff,
             "Eligible backup applicant.",
             DateTimeOffset.UtcNow));
+        reviewStore.Save(new PrePlacementReviewRecord(
+            secondApplicationId,
+            PrePlacementReviewOutcome.Cleared,
+            Role.Staff,
+            "Final check passed.",
+            DateTimeOffset.UtcNow));
 
         await Assert.ThrowsAsync<DuplicateConfirmedPlacementException>(() =>
             finalizationService.FinalizeAsync(animalId, secondApplicationId, confirmedAt.AddMinutes(5)));
@@ -77,8 +90,9 @@ public sealed class CriticalWorkflowTests
     {
         var applicationStore = new TestApplicationStore();
         var decisionStore = new InMemoryApplicationDecisionStore();
+        var reviewStore = new InMemoryPrePlacementReviewStore();
         var workflow = new ApplicationWorkflow(applicationStore);
-        var eligibilityPolicy = new ApprovedApplicationEligibilityPolicy(decisionStore);
+        var eligibilityPolicy = new ApprovedApplicationEligibilityPolicy(decisionStore, reviewStore);
         var placementRepository = new InMemoryPlacementRepository();
         var finalizationService = new PlacementFinalizationService(eligibilityPolicy, placementRepository);
 

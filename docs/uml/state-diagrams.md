@@ -60,6 +60,8 @@ stateDiagram-v2
     end note
 ```
 
+**Implementation note (PET-21):** the code stores the review as a separate `PrePlacementReviewRecord` and checks it in the eligibility policy. `PlacementStatus` has no `UnderReview` value.
+
 ## 3. Animal Status State Diagram
 
 **Work reference:** PET-5 (Person 1)
